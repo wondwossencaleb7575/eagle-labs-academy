@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="<%= lang %>">
+<head>
+<%- include('/partials/head') %>
+<meta name="robots" content="noindex">
+</head>
+<body>
+<%- include('/partials/icons') %>
+<a class="skip-link" href="#main"><%= t('common.skip_to_content') %></a>
+<%- include('/partials/header', { solidHeader: true }) %>
+<%
+  const active = typeof nav !== 'undefined' ? nav : '';
+  const groups = [];
+  if (hasRole('student')) groups.push([t('side.learning'), [
+    ['dashboard', '/dashboard', 'grid', t('nav.my_applications')],
+    ['courses', '/courses', 'book', t('nav.browse_courses')],
+  ]]);
+  if (hasRole('instructor')) groups.push([t('side.teaching'), [
+    ['teach', '/teach', 'book', t('side.my_teaching')],
+    ['teach-profile', '/teach/profile', 'user', t('side.instructor_profile')],
+  ]]);
+  if (hasRole('admin')) groups.push([t('side.administration'), [
+    ['admin', '/admin', 'grid', t('side.overview')],
+    ['admin-applications', '/admin/applications', 'inbox', t('side.applications')],
+    ['admin-courses', '/admin/courses', 'book', t('side.courses')],
+    ['admin-cohorts', '/admin/cohorts', 'calendar', t('side.cohorts')],
+    ['admin-categories', '/admin/categories', 'tag', t('side.categories')],
+    ['admin-users', '/admin/users', 'users', t('side.users')],
+  ]], [t('side.content'), [
+    ['admin-faqs', '/admin/faqs', 'chat', t('side.faqs')],
+    ['admin-page-privacy', '/admin/pages/privacy', 'file', t('side.privacy')],
+    ['admin-page-terms', '/admin/pages/terms', 'file', t('side.terms')],
+    ['admin-messages', '/admin/messages', 'mail', t('side.messages')],
+    ['admin-audit', '/admin/audit', 'history', t('side.audit')],
+  ]]);
+  groups.push([t('side.account'), [['account', '/account', 'user', t('nav.account')]]]);
+  const all = groups.flatMap(g => g[1]);
+%>
+<nav class="app-tabs" aria-label="<%= t('side.sections') %>">
+  <% for (const [key, path, , label] of all) { %><a href="<%= href(path) %>"<% if (active === key) { %> aria-current="page"<% } %>><%= label %></a><% } %>
+</nav>
+<div class="app">
+  <aside class="sidebar" aria-label="<%= t('side.sections') %>">
+    <% for (const [label, items] of groups) { %>
+      <div class="sidebar__group">
+        <p class="sidebar__label"><%= label %></p>
+        <ul>
+          <% for (const [key, path, ic, text] of items) { %>
+            <li><a class="side-link" href="<%= href(path) %>"<% if (active === key) { %> aria-current="page"<% } %>><%- icon(ic) %><span><%= text %></span></a></li>
+          <% } %>
+        </ul>
+      </div>
+    <% } %>
+  </aside>
+  <main id="main" tabindex="-1" class="app-main">
+    <%- include('/partials/flash') %>
+    <%- body %>
+  </main>
+</div>
+<%- include('/partials/confirm') %>
+</body>
+</html>

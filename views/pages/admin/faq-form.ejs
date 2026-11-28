@@ -1,0 +1,18 @@
+<a class="back-link" href="<%= href('/admin/faqs') %>"><%- icon('arrow-left', 'icon--sm') %><%= t('admin.faqs.title') %></a>
+<div class="page-title"><div><h1><%= faq ? t('admin.faqs.edit') : t('admin.faqs.new') %></h1></div></div>
+<form class="card form" method="post" action="<%= href(faq ? `/admin/faqs/${faq.id}` : '/admin/faqs') %>" novalidate>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="form-row form-row--2">
+    <%- include('/partials/field', { form, name: 'course_id', label: t('admin.faqs.where'), type: 'select', options: [['', t('admin.faqs.general')], ...courseRows.map(c => [c.id, c.title || c.slug])] }) %>
+    <%- include('/partials/field', { form, name: 'position', label: t('admin.common.position'), type: 'number', optional: true, min: 0 }) %>
+  </div>
+  <%- include('/partials/field', { form, name: 'question_en', label: t('admin.faqs.question_en'), required: true, maxlength: 300 }) %>
+  <%- include('/partials/field', { form, name: 'answer_en', label: t('admin.faqs.answer_en'), type: 'textarea', rows: 5, required: true, maxlength: 4000 }) %>
+  <%- include('/partials/field', { form, name: 'question_am', label: t('admin.faqs.question_am'), optional: true, maxlength: 300 }) %>
+  <%- include('/partials/field', { form, name: 'answer_am', label: t('admin.faqs.answer_am'), type: 'textarea', rows: 5, optional: true, maxlength: 4000 }) %>
+  <label class="check"><input type="checkbox" name="is_published" value="on"<% if (form.values.is_published) { %> checked<% } %>><span><%= t('admin.faqs.publish_label') %></span></label>
+  <div class="form-actions">
+    <button class="btn btn--primary" type="submit"><%= t('common.save') %></button>
+    <% if (faq) { %><button class="btn btn--danger" type="submit" formaction="<%= href(`/admin/faqs/${faq.id}/delete`) %>" data-confirm="<%= t('admin.faqs.confirm_delete') %>"><%= t('common.delete') %></button><% } %>
+  </div>
+</form>

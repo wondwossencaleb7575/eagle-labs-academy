@@ -1,0 +1,39 @@
+<div class="page-title"><div><h1><%= t('admin.overview.title') %></h1><p><%= t('admin.overview.subtitle') %></p></div>
+  <div class="actions-bar"><a class="btn" href="<%= href('/admin/cohorts/new') %>"><%- icon('plus') %><%= t('admin.cohorts.new') %></a><a class="btn btn--primary" href="<%= href('/admin/courses/new') %>"><%- icon('plus') %><%= t('admin.courses.new') %></a></div>
+</div>
+
+<div class="stat-grid stat-grid--6 mb-6">
+  <a class="stat" href="<%= href('/admin/users') %>"><span class="stat__label"><%= t('admin.overview.users') %></span><span class="stat__value"><%= num(overview.users) %></span></a>
+  <a class="stat" href="<%= href('/admin/users?role=student') %>"><span class="stat__label"><%= t('admin.overview.students') %></span><span class="stat__value"><%= num(overview.students) %></span></a>
+  <a class="stat" href="<%= href('/admin/users?role=instructor') %>"><span class="stat__label"><%= t('admin.overview.instructors') %></span><span class="stat__value"><%= num(overview.instructors) %></span></a>
+  <a class="stat" href="<%= href('/admin/courses?status=published') %>"><span class="stat__label"><%= t('admin.overview.published_courses') %></span><span class="stat__value"><%= num(overview.published_courses) %></span></a>
+  <a class="stat" href="<%= href('/admin/cohorts') %>"><span class="stat__label"><%= t('admin.overview.active_cohorts') %></span><span class="stat__value"><%= num(overview.active_cohorts) %></span></a>
+  <a class="stat<%= overview.pending_applications ? ' stat--alert' : '' %>" href="<%= href('/admin/applications?status=submitted') %>"><span class="stat__label"><%= t('admin.overview.pending') %></span><span class="stat__value"><%= num(overview.pending_applications) %></span></a>
+</div>
+
+<div class="panel-grid">
+  <section class="card">
+    <div class="flex-between mb-4"><h2 class="card__title"><%= t('admin.overview.to_review') %></h2><a class="link-arrow small" href="<%= href('/admin/applications') %>"><%= t('admin.overview.all_applications') %><%- icon('arrow-right', 'icon--sm') %></a></div>
+    <% if (pending.length) { %>
+      <div class="table-wrap"><table class="table"><thead><tr><th><%= t('admin.applications.applicant') %></th><th><%= t('admin.applications.course') %></th><th><%= t('admin.applications.submitted') %></th></tr></thead><tbody>
+        <% for (const a of pending) { %><tr><td><a class="row-link" href="<%= href(`/admin/applications/${a.id}`) %>"><%= a.full_name %></a><span class="cell-sub"><%= a.email %></span></td><td><%= a.course_title_en %><span class="cell-sub"><%= a.cohort_name %></span></td><td class="nowrap"><%= date(a.created_at) %></td></tr><% } %>
+      </tbody></table></div>
+    <% } else { %><div class="empty"><span class="icon-tile"><%- icon('check-circle') %></span><h3><%= t('admin.overview.nothing_pending') %></h3></div><% } %>
+  </section>
+  <aside class="stack stack--lg">
+    <div class="card">
+      <h2 class="card__title mb-4"><%= t('admin.overview.at_a_glance') %></h2>
+      <ul class="key-facts">
+        <li><span class="k"><%= t('admin.overview.open_cohorts') %></span><span class="v"><%= overview.open_cohorts %></span></li>
+        <li><span class="k"><%= t('admin.overview.awaiting_students') %></span><span class="v"><%= overview.awaiting_students %></span></li>
+        <li><span class="k"><%= t('admin.overview.new_messages') %></span><span class="v"><a href="<%= href('/admin/messages?status=new') %>"><%= overview.new_messages %></a></span></li>
+      </ul>
+    </div>
+    <% if (messages.length) { %>
+      <div class="card">
+        <h2 class="card__title mb-4"><%= t('admin.messages.title') %></h2>
+        <ul class="history"><% for (const m of messages) { %><li><div><strong><%= m.name %></strong><div class="when"><%= datetime(m.created_at) %> · <%= t(`contact.topics.${m.topic}`) %></div></div></li><% } %></ul>
+      </div>
+    <% } %>
+  </aside>
+</div>

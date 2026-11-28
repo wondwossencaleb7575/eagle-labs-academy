@@ -1,0 +1,22 @@
+<div class="page-title"><div><h1><%= t('admin.users.title') %></h1><p><%= t('admin.users.subtitle') %></p></div></div>
+<form class="toolbar" method="get" action="<%= href('/admin/users') %>" data-autosubmit>
+  <div class="field field--grow"><label for="q"><%= t('common.search') %></label><div class="search-input"><%- icon('search') %><input class="input" id="q" name="q" type="search" value="<%= filters.q %>" placeholder="<%= t('admin.users.search_placeholder') %>"></div></div>
+  <div class="field"><label for="role"><%= t('admin.users.role') %></label><select class="select" id="role" name="role"><option value=""><%= t('catalog.all') %></option><% for (const r of ['student', 'instructor', 'admin']) { %><option value="<%= r %>"<% if (filters.role === r) { %> selected<% } %>><%= t(`role.${r}`) %></option><% } %></select></div>
+  <div class="field"><label for="status"><%= t('admin.users.status') %></label><select class="select" id="status" name="status"><option value=""><%= t('catalog.all') %></option><% for (const s of ['active', 'suspended']) { %><option value="<%= s %>"<% if (filters.status === s) { %> selected<% } %>><%= t(`user_status.${s}`) %></option><% } %></select></div>
+  <button class="btn" type="submit"><%= t('catalog.apply_filters') %></button>
+</form>
+<% if (rows.length) { %>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th><%= t('admin.users.name') %></th><th><%= t('admin.users.roles') %></th><th><%= t('admin.users.status') %></th><th><%= t('admin.users.joined') %></th><th><%= t('admin.users.last_login') %></th></tr></thead>
+    <tbody><% for (const u of rows) { %><tr>
+      <td><a class="row-link" href="<%= href(`/admin/users/${u.id}`) %>"><%= u.full_name %></a><span class="cell-sub break"><%= u.email %><% if (!u.email_verified_at) { %> · <%= t('admin.users.unverified') %><% } %></span></td>
+      <td><span class="cluster"><% for (const r of u.roles) { %><span class="tag"><%= t(`role.${r}`) %></span><% } %></span></td>
+      <td><%- badge(u.status, t(`user_status.${u.status}`)) %></td>
+      <td class="nowrap"><%= date(u.created_at) %></td>
+      <td class="nowrap subtle"><%= u.last_login_at ? date(u.last_login_at) : '—' %></td>
+    </tr><% } %></tbody>
+  </table></div>
+  <%- include('/partials/pager', { page, hasNext, base: '/admin/users', params: filters }) %>
+<% } else { %>
+  <div class="empty"><span class="icon-tile"><%- icon('users') %></span><h3><%= t('admin.users.none') %></h3></div>
+<% } %>

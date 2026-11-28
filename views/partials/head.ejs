@@ -1,0 +1,17 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title><%= typeof title !== 'undefined' && title ? `${title} · ${t('brand.name')}` : `${t('brand.name')}: ${t('brand.tagline')}` %></title>
+<meta name="description" content="<%= typeof description !== 'undefined' && description ? description : t('meta.description') %>">
+<meta name="theme-color" content="#07080a">
+<meta property="og:site_name" content="<%= t('brand.name') %>">
+<meta property="og:title" content="<%= typeof title !== 'undefined' && title ? title : t('brand.name') %>">
+<meta property="og:description" content="<%= typeof description !== 'undefined' && description ? description : t('meta.description') %>">
+<meta property="og:image" content="/img/brand/emblem-512.webp">
+<link rel="alternate" hreflang="en" href="/en<%= pathNoLang === '/' ? '' : pathNoLang %>">
+<link rel="alternate" hreflang="am" href="/am<%= pathNoLang === '/' ? '' : pathNoLang %>">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/brand/emblem-32.png">
+<link rel="apple-touch-icon" href="/img/brand/apple-touch-icon.png">
+<link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<% if (lang === 'am') { %><link rel="preload" href="/fonts/noto-sans-ethiopic.woff2" as="font" type="font/woff2" crossorigin><% } %>
+<link rel="stylesheet" href="/css/app.css">
+<script src="/js/app.js" defer></script>

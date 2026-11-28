@@ -1,0 +1,64 @@
+'use strict';
+const config = require('../config');
+const cookies = require('../lib/cookies');
+const { randomToken, safeEqual } = require('../lib/crypto');
+const { AppError } = require('../lib/errors');
+
+// Strict Content Security Policy: no inline scripts, no third-party scripts, no framing.
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self'",
+  "img-src 'self' data: https:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  "base-uri 'none'",
+  "object-src 'none'",
+].join('; ');
+
+function headers(req, res, next) {
+  res.set({
+    'Content-Security-Policy': CSP,
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
+    'Cross-Origin-Opener-Policy': 'same-origin',
+    'Cross-Origin-Resource-Policy': 'same-origin',
+  });
+  if (config.isProd) res.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  next();
+}
+
+function parseCookies(req, res, next) { req.cookies = cookies.parse(req.headers.cookie); next(); }
+
+// CSRF protection (double-submit token + origin check). Every form carries the token from the csrf cookie in a hidden
+// field; a cross-site page can neither read that cookie nor make the browser send a matching field.
+function csrf(req, res, next) {
+  let token = cookies.get(req, 'csrf');
+  if (!token || !/^[A-Za-z0-9_-]{32,64}$/.test(token)) {
+    token = randomToken(24);
+    cookies.set(res, 'csrf', token, { maxAge: 60 * 60 * 24 * 30 });
+  }
+  res.locals.csrfToken = token;
+  if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
+
+  const origin = req.headers.origin;
+  if (origin && origin !== 'null') {
+    let host = null;
+    try { host = new URL(origin).host; } catch { host = null; }
+    if (host !== req.headers.host) return next(new AppError(403, 'errors.csrf'));
+  } else if (req.headers['sec-fetch-site'] && !['same-origin', 'none'].includes(req.headers['sec-fetch-site'])) {
+    return next(new AppError(403, 'errors.csrf'));
+  }
+  const sent = (req.body && req.body._csrf) || req.headers['x-csrf-token'];
+  if (!sent || !safeEqual(sent, token)) return next(new AppError(403, 'errors.csrf'));
+  next();
+}
+
+// Pages that show personal data must never be stored by shared caches or the browser's back-forward cache on a shared PC.
+function noStore(req, res, next) { res.set('Cache-Control', 'no-store'); next(); }
+
+module.exports = { headers, parseCookies, csrf, noStore, CSP };

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="<%= lang %>">
+<head>
+<%- include('/partials/head') %>
+<meta name="robots" content="noindex">
+</head>
+<body>
+<%- include('/partials/icons') %>
+<a class="skip-link" href="#main"><%= t('common.skip_to_content') %></a>
+<header class="site-header site-header--solid">
+  <div class="container site-header__bar">
+    <a class="brand" href="<%= href('/') %>" aria-label="<%= t('brand.home_label') %>">
+      <img src="/img/brand/emblem-64.png" width="32" height="32" alt="">
+      <span class="brand__text"><%= t('brand.short') %><small><%= t('brand.academy') %></small></span>
+    </a>
+    <div class="header-actions">
+      <a class="lang-switch" href="/<%= otherLang %><%= pathNoLang === '/' ? '' : pathNoLang %>" hreflang="<%= otherLang %>" lang="<%= otherLang %>"><%- icon('globe', 'icon--sm') %><span><%= t('lang.switch_to') %></span></a>
+    </div>
+  </div>
+</header>
+<main id="main" tabindex="-1" class="auth-shell">
+  <div class="auth-card<%= typeof wide !== 'undefined' && wide ? ' auth-card--wide' : '' %>">
+    <%- include('/partials/flash') %>
+    <%- body %>
+  </div>
+</main>
+<footer class="site-footer mt-0">
+  <div class="container"><div class="site-footer__bottom mt-0">
+    <span>© <%= new Date().getFullYear() %> <%= t('footer.copyright') %></span>
+    <span class="cluster"><a href="<%= href('/privacy') %>"><%= t('footer.privacy') %></a><a href="<%= href('/terms') %>"><%= t('footer.terms') %></a></span>
+  </div></div>
+</footer>
+</body>
+</html>

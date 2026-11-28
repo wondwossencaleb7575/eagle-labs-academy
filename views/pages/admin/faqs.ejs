@@ -1,0 +1,13 @@
+<div class="page-title"><div><h1><%= t('admin.faqs.title') %></h1><p><%= t('admin.faqs.subtitle') %></p></div>
+  <a class="btn btn--primary" href="<%= href('/admin/faqs/new') %>"><%- icon('plus') %><%= t('admin.faqs.new') %></a></div>
+<% if (rows.length) { %>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th><%= t('admin.faqs.question') %></th><th><%= t('admin.faqs.where') %></th><th><%= t('admin.users.status') %></th><th class="num"><%= t('admin.common.position') %></th></tr></thead>
+    <tbody><% for (const f of rows) { %><tr>
+      <td><a class="row-link" href="<%= href(`/admin/faqs/${f.id}`) %>"><%= f.question_en %></a><% if (!f.question_am) { %><span class="cell-sub"><%= t('admin.faqs.no_am') %></span><% } %></td>
+      <td><%= f.course_title || t('admin.faqs.general') %></td>
+      <td><%- badge(f.is_published ? 'published' : 'draft', f.is_published ? t('admin.faqs.visible') : t('admin.faqs.hidden')) %></td>
+      <td class="num"><%= f.position %></td>
+    </tr><% } %></tbody>
+  </table></div>
+<% } else { %><div class="empty"><span class="icon-tile"><%- icon('chat') %></span><h3><%= t('admin.faqs.none') %></h3></div><% } %>

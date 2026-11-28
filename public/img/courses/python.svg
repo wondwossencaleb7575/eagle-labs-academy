@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="">
+  <defs>
+    <radialGradient id="g" cx="78%" cy="18%" r="80%"><stop offset="0" stop-color="#1b2a8f"/><stop offset=".55" stop-color="#0c1020"/><stop offset="1" stop-color="#07080a"/></radialGradient>
+    <pattern id="p" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0v32" fill="none" stroke="#ffffff" stroke-opacity=".05"/></pattern>
+  </defs>
+  <rect width="640" height="360" fill="url(#g)"/><rect width="640" height="360" fill="url(#p)"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="17" fill="#8fa2ff" fill-opacity=".9">
+    <text x="48" y="92"><tspan fill="#5fd4f4">def</tspan> <tspan fill="#f3f5f8">solve</tspan>(problem):</text>
+    <text x="80" y="126"><tspan fill="#5fd4f4">for</tspan> step <tspan fill="#5fd4f4">in</tspan> problem.steps:</text>
+    <text x="112" y="160">build(step)</text>
+    <text x="80" y="194"><tspan fill="#5fd4f4">return</tspan> <tspan fill="#f3f5f8">launch</tspan>()</text>
+  </g>
+  <g fill="none" stroke="#3d5cff" stroke-width="2" stroke-opacity=".9">
+    <circle cx="512" cy="232" r="64"/><circle cx="512" cy="232" r="38" stroke-opacity=".5"/>
+  </g>
+  <text x="512" y="243" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="30" font-weight="700" fill="#f3f5f8">py</text>
+</svg>

@@ -1,0 +1,37 @@
+<section class="page-hero">
+  <div class="container">
+    <ol class="breadcrumbs"><li><a href="<%= href('/') %>"><%= t('nav.home') %></a></li><li aria-current="page"><%= t('nav.contact') %></li></ol>
+    <div class="stack stack--lg"><span class="eyebrow"><%= t('contact.eyebrow') %></span><h1 class="h1"><%= t('contact.title') %></h1><p class="lead"><%= t('contact.lead') %></p></div>
+  </div>
+</section>
+<section class="section section--tight">
+  <div class="container split">
+    <div class="stack stack--lg">
+      <div class="card card--flat">
+        <ul class="key-facts">
+          <li><span class="k"><%- icon('mail', 'icon--sm') %><%= t('contact.email') %></span><a class="v break" href="mailto:<%= config.contactEmail %>"><%= config.contactEmail %></a></li>
+          <li><span class="k"><%- icon('chat', 'icon--sm') %>Telegram</span><a class="v" href="https://t.me/Yahweh_calu" target="_blank" rel="noopener">@Yahweh_calu</a></li>
+          <li><span class="k"><%- icon('in_person', 'icon--sm') %><%= t('contact.location') %></span><span class="v"><%= t('contact.location_value') %></span></li>
+        </ul>
+      </div>
+      <p class="muted small"><%= t('contact.response_note') %></p>
+    </div>
+    <div class="card">
+      <form class="form" method="post" action="<%= href('/contact') %>" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="sr-only" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+        <div class="form-row form-row--2">
+          <%- include('/partials/field', { form, name: 'name', label: t('contact.name'), required: true, autocomplete: 'name', maxlength: 120 }) %>
+          <%- include('/partials/field', { form, name: 'email', label: t('contact.email'), type: 'email', required: true, autocomplete: 'email' }) %>
+        </div>
+        <div class="form-row form-row--2">
+          <%- include('/partials/field', { form, name: 'phone', label: t('contact.phone'), type: 'tel', optional: true, autocomplete: 'tel', inputmode: 'tel' }) %>
+          <%- include('/partials/field', { form, name: 'topic', label: t('contact.topic'), type: 'select', options: topics.map(x => [x, t(`contact.topics.${x}`)]) }) %>
+        </div>
+        <%- include('/partials/field', { form, name: 'message', label: t('contact.message'), type: 'textarea', rows: 6, required: true, maxlength: 4000 }) %>
+        <div class="form-actions"><button class="btn btn--primary btn--lg" type="submit"><%= t('contact.send') %><%- icon('launch') %></button></div>
+        <p class="xsmall subtle"><%= t('contact.privacy_note') %> <a href="<%= href('/privacy') %>"><%= t('footer.privacy') %></a></p>
+      </form>
+    </div>
+  </div>
+</section>

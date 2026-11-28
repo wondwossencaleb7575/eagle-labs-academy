@@ -1,0 +1,66 @@
+# Eagle Labs Academy
+
+**Build. Solve. Launch.**
+
+The website and course platform of Eagle Labs Academy, the education division of Eagle Labs: a public site with a
+database-driven course catalog, student accounts and enrollment applications, an instructor area and an
+administration dashboard. English and Amharic.
+
+This is **Phase 1 (Foundation)**. Lessons, assignments and grading (Phase 2) and payments and certificates
+(Phase 3) are not built yet, but the database already has the tables they need.
+
+## Stack
+
+| Part | Choice |
+|---|---|
+| Server | Node.js 22, Express 5, server-rendered EJS pages (works without JavaScript; small progressive-enhancement script) |
+| Database | PostgreSQL on Supabase, private `academy` schema, plain SQL migrations |
+| Hosting | Vercel (serverless function `api/index.js` + static files from `public/`); also runs as a normal Node server |
+| Email | SMTP via Nodemailer (Gmail with an App Password by default) |
+| Tests | `node:test` against a real PostgreSQL; Playwright + Chromium for the browser checks |
+
+Runtime dependencies: `express`, `ejs`, `pg`, `nodemailer`. Nothing else.
+
+## Quick start (local)
+
+```bash
+cp .env.example .env              # then fill in DATABASE_URL and APP_SECRET
+npm install
+MIGRATION_DATABASE_URL=postgresql://postgres@localhost/academy_dev npm run migrate
+psql -c "alter role academy_app with password 'dev-app-password'"   # once
+ADMIN_EMAIL=you@example.com ADMIN_PASSWORD='a-long-password-1' npm run create-admin
+npm run dev                       # http://localhost:3000
+```
+
+Without email settings, development prints verification and reset links to the console.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `npm start` / `npm run dev` | Run the server (dev restarts on file changes) |
+| `npm run migrate` | Apply `migrations/*.sql` (needs `MIGRATION_DATABASE_URL`, a privileged role) |
+| `npm run create-admin` | Create the first administrator, or give an existing account the admin role |
+| `npm test` | 45 workflow and security tests against a throw-away database |
+| `npm run test:ui` | Browser tests: every page at phone, tablet and desktop widths |
+
+## Documentation
+
+* [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how it is built, the data model and the decisions behind it
+* [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): Supabase + Vercel, step by step
+* [docs/TESTING.md](docs/TESTING.md): running the tests
+* [docs/PHASE1_REPORT.md](docs/PHASE1_REPORT.md): what Phase 1 delivers, test results and known limitations
+
+## Layout
+
+```
+api/index.js            Vercel entry point          server.js        local Node entry point
+src/app.js              Express app: security, locales, routing, errors
+src/routes/             public, auth, student, teach (instructor), admin
+src/services/           business logic and all SQL (courses, cohorts, enrollments, users, auth, content, ...)
+src/middleware/         security headers + CSRF, authentication/authorisation, flash messages
+src/lib/                validation, crypto, cookies, errors       src/i18n.js   language helpers
+views/                  EJS layouts, partials and pages             locales/      en.json, am.json
+public/                 CSS design system, JS, fonts, images        migrations/   SQL, applied in order
+scripts/                migrate, create-admin                       tests/        node:test + Playwright
+```

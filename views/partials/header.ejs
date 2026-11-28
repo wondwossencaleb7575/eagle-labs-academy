@@ -1,0 +1,73 @@
+<%
+  const navItems = [
+    ['courses', '/courses', t('nav.courses')],
+    ['about', '/about', t('nav.about')],
+    ['faq', '/faq', t('nav.faq')],
+    ['contact', '/contact', t('nav.contact')],
+  ];
+  const active = typeof nav !== 'undefined' ? nav : '';
+  const home = user ? (hasRole('admin') ? '/admin' : hasRole('instructor') && !hasRole('student') ? '/teach' : '/dashboard') : null;
+%>
+<header class="site-header<%= typeof solidHeader !== 'undefined' && solidHeader ? ' site-header--solid' : '' %>">
+  <div class="container site-header__bar">
+    <a class="brand" href="<%= href('/') %>" aria-label="<%= t('brand.home_label') %>">
+      <img src="/img/brand/emblem-64.png" width="32" height="32" alt="">
+      <span class="brand__text"><%= t('brand.short') %><small><%= t('brand.academy') %></small></span>
+    </a>
+    <nav class="nav" aria-label="<%= t('nav.main') %>">
+      <ul class="nav__list">
+        <% for (const [key, path, label] of navItems) { %>
+          <li><a class="nav__link" href="<%= href(path) %>"<% if (active === key) { %> aria-current="page"<% } %>><%= label %></a></li>
+        <% } %>
+      </ul>
+    </nav>
+    <div class="header-actions">
+      <a class="lang-switch" href="/<%= otherLang %><%= pathNoLang === '/' ? '' : pathNoLang %>" hreflang="<%= otherLang %>" lang="<%= otherLang %>">
+        <%- icon('globe', 'icon--sm') %><span><%= t('lang.switch_to') %></span>
+      </a>
+      <% if (user) { %>
+        <details class="dropdown">
+          <summary class="dropdown__trigger" aria-label="<%= t('nav.account_menu') %>">
+            <span class="avatar" aria-hidden="true"><%= initials(user.full_name) %></span>
+            <span class="hide-sm"><%= user.full_name.split(' ')[0] %></span>
+            <%- icon('chevron-down', 'icon--sm') %>
+          </summary>
+          <div class="dropdown__menu">
+            <div class="dropdown__head"><strong><%= user.full_name %></strong><span><%= user.email %></span></div>
+            <% if (hasRole('student')) { %><a class="dropdown__item" href="<%= href('/dashboard') %>"><%- icon('grid') %><%= t('nav.my_applications') %></a><% } %>
+            <% if (hasRole('instructor')) { %><a class="dropdown__item" href="<%= href('/teach') %>"><%- icon('book') %><%= t('nav.teaching') %></a><% } %>
+            <% if (hasRole('admin')) { %><a class="dropdown__item" href="<%= href('/admin') %>"><%- icon('shield') %><%= t('nav.admin') %></a><% } %>
+            <a class="dropdown__item" href="<%= href('/account') %>"><%- icon('user') %><%= t('nav.account') %></a>
+            <form method="post" action="<%= href('/logout') %>">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button class="dropdown__item" type="submit"><%- icon('logout') %><%= t('nav.logout') %></button>
+            </form>
+          </div>
+        </details>
+      <% } else { %>
+        <a class="btn btn--ghost btn--desktop" href="<%= href('/login') %>"><%= t('nav.login') %></a>
+        <a class="btn btn--primary btn--desktop" href="<%= href('/register') %>"><%= t('nav.register') %></a>
+      <% } %>
+      <button class="menu-btn" type="button" data-menu-toggle aria-expanded="false" aria-controls="mobile-nav">
+        <span class="sr-only"><%= t('nav.menu') %></span>
+        <svg class="icon icon-open" aria-hidden="true"><use href="#i-menu"/></svg>
+        <svg class="icon icon-close" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="mobile-nav" id="mobile-nav">
+    <ul class="mobile-nav__list">
+      <li><a href="<%= href('/') %>"><%= t('nav.home') %><%- icon('arrow-right') %></a></li>
+      <% for (const [key, path, label] of navItems) { %>
+        <li><a href="<%= href(path) %>"<% if (active === key) { %> aria-current="page"<% } %>><%= label %><%- icon('arrow-right') %></a></li>
+      <% } %>
+      <% if (home) { %><li><a href="<%= href(home) %>"><%= t('nav.my_area') %><%- icon('arrow-right') %></a></li><% } %>
+    </ul>
+    <% if (!user) { %>
+      <div class="mobile-nav__actions">
+        <a class="btn btn--primary btn--lg" href="<%= href('/register') %>"><%= t('nav.register') %></a>
+        <a class="btn btn--lg" href="<%= href('/login') %>"><%= t('nav.login') %></a>
+      </div>
+    <% } %>
+  </div>
+</header>

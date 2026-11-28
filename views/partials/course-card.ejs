@@ -1,0 +1,33 @@
+<%# Params: c (row from courses.listPublished) %>
+<article class="card card--interactive course-card">
+  <a class="card-link" href="<%= href(`/courses/${c.slug}`) %>" aria-label="<%= c.title_l %>">
+    <div class="course-card__media">
+      <% if (c.cover_image_url) { %><img src="<%= c.cover_image_url %>" alt="" loading="lazy" decoding="async" width="640" height="360"><% } %>
+    </div>
+    <div class="course-card__body">
+      <div class="course-card__top">
+        <span class="eyebrow"><%= c.category_name_en ? pick({ name_en: c.category_name_en, name_am: c.category_name_am }, 'name') : t(`level.${c.level}`) %></span>
+        <% if (c.has_open_cohort) { %><span class="badge badge--ok"><%= t('course.enrolling_now') %></span>
+        <% } else { %><span class="badge badge--muted"><%= t('course.intake_tba') %></span><% } %>
+      </div>
+      <h3 class="course-card__title"><%= c.title_l %></h3>
+      <% if (c.summary_l) { %><p class="course-card__summary"><%= c.summary_l %></p><% } %>
+      <div class="course-card__meta">
+        <span><%- icon(c.delivery_mode, 'icon--sm') %><%= t(`delivery.${c.delivery_mode}`) %></span>
+        <% if (c.duration_weeks) { %><span><%- icon('clock', 'icon--sm') %><%= t('course.weeks', { n: c.duration_weeks }) %></span><% } %>
+        <% if (c.schedule_days && c.schedule_days.length) { %><span><%- icon('calendar', 'icon--sm') %><%= weekdays(c.schedule_days) %></span><% } %>
+        <span><%- icon('globe', 'icon--sm') %><%= c.languages.map(l => t(`language.${l}`)).join(' · ') %></span>
+      </div>
+    </div>
+    <div class="course-card__foot">
+      <% if (c.monthly_price != null) { %>
+        <span class="price"><%= money(c.monthly_price, c.currency) %> <small><%= t('course.per_month') %></small></span>
+      <% } else if (c.full_price != null) { %>
+        <span class="price"><%= money(c.full_price, c.currency) %></span>
+      <% } else { %>
+        <span class="price subtle small"><%= t('course.price_tba') %></span>
+      <% } %>
+      <span class="link-arrow small"><%= t('course.view') %><%- icon('arrow-right', 'icon--sm') %></span>
+    </div>
+  </a>
+</article>

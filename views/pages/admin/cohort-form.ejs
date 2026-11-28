@@ -1,0 +1,103 @@
+<%
+  const v = form.values;
+  const isEdit = Boolean(cohort);
+  const slots = (v.slots && v.slots.length) ? v.slots : [{ weekday: '', start: '', end: '' }];
+  const assigned = v.instructors || [];
+  const has = (arr, x) => Array.isArray(arr) && arr.map(String).includes(String(x));
+  const errCount = Object.keys(form.errors).length;
+%>
+<a class="back-link" href="<%= href('/admin/cohorts') %>"><%- icon('arrow-left', 'icon--sm') %><%= t('admin.cohorts.title') %></a>
+<div class="page-title">
+  <div><h1><%= isEdit ? cohort.name : t('admin.cohorts.new') %></h1><% if (isEdit) { %><p><%= cohort.course.title %></p><% } %></div>
+  <% if (isEdit) { %><div class="actions-bar"><%- badge(cohort.status, t(`cohort_status.${cohort.status}`)) %><%- badge(cohort.enrollment_status, t(`enrollment_status.${cohort.enrollment_status}`)) %></div><% } %>
+</div>
+<% if (typeof error !== 'undefined' && error) { %><div class="alert alert--error mb-5" role="alert"><%- icon('alert') %><div><%= error %></div></div><% } %>
+<% if (errCount) { %><div class="form-error-summary mb-5" role="alert"><strong><%= t('admin.common.fix_errors', { n: errCount }) %></strong></div><% } %>
+
+<div class="panel-grid">
+  <form class="stack stack--lg" method="post" action="<%= href(isEdit ? `/admin/cohorts/${cohort.id}` : '/admin/cohorts') %>" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <section class="card form">
+      <h2 class="card__title"><%= t('admin.cohorts.details') %></h2>
+      <div class="form-row form-row--2">
+        <%- include('/partials/field', { form, name: 'course_id', label: t('admin.applications.course'), type: 'select', required: true, options: [['', t('apply.choose')], ...courseRows.map(c => [c.id, `${c.title || c.slug}${c.status !== 'published' ? ` (${t(`course_status.${c.status}`)})` : ''}`])] }) %>
+        <%- include('/partials/field', { form, name: 'name', label: t('admin.cohorts.name'), required: true, hint: t('admin.cohorts.name_hint'), maxlength: 120 }) %>
+      </div>
+      <div class="form-row form-row--3">
+        <%- include('/partials/field', { form, name: 'starts_on', label: t('admin.cohorts.starts_on'), type: 'date', optional: true }) %>
+        <%- include('/partials/field', { form, name: 'ends_on', label: t('admin.cohorts.ends_on'), type: 'date', optional: true }) %>
+        <%- include('/partials/field', { form, name: 'enrollment_deadline', label: t('admin.cohorts.deadline'), type: 'date', optional: true }) %>
+      </div>
+      <div class="form-row form-row--3">
+        <%- include('/partials/field', { form, name: 'capacity', label: t('admin.cohorts.capacity'), type: 'number', required: true, min: 1, max: 10000, hint: isEdit ? t('admin.cohorts.capacity_hint', { taken: cohort.seats_taken }) : '' }) %>
+        <%- include('/partials/field', { form, name: 'enrollment_status', label: t('admin.cohorts.enrollment'), type: 'select', options: [['closed', t('enrollment_status.closed')], ['open', t('enrollment_status.open')]] }) %>
+        <%- include('/partials/field', { form, name: 'status', label: t('admin.users.status'), type: 'select', options: ['planned', 'active', 'completed', 'cancelled'].map(s => [s, t(`cohort_status.${s}`)]) }) %>
+      </div>
+      <div class="form-row form-row--2">
+        <%- include('/partials/field', { form, name: 'delivery_mode', label: t('course.format'), type: 'select', options: [['', t('admin.cohorts.same_as_course')], ...['online', 'in_person', 'hybrid'].map(d => [d, t(`delivery.${d}`)])] }) %>
+        <%- include('/partials/field', { form, name: 'location', label: t('admin.cohorts.location'), optional: true, hint: t('admin.cohorts.location_hint'), maxlength: 200 }) %>
+      </div>
+      <fieldset>
+        <legend><%= t('course.languages') %></legend>
+        <div class="cluster mt-3"><% for (const l of ['en', 'am']) { %><label class="check"><input type="checkbox" name="languages" value="<%= l %>"<% if (has(v.languages, l)) { %> checked<% } %>><span><%= t(`language.${l}`) %></span></label><% } %></div>
+        <p class="hint mt-2"><%= t('admin.cohorts.languages_hint') %></p>
+      </fieldset>
+    </section>
+
+    <section class="card form">
+      <div class="flex-between"><h2 class="card__title"><%= t('admin.cohorts.weekly_schedule') %></h2><button class="btn btn--sm no-loading" type="button" data-add-slot><%- icon('plus', 'icon--sm') %><%= t('admin.cohorts.add_slot') %></button></div>
+      <p class="hint"><%= t('admin.cohorts.schedule_hint') %></p>
+      <div class="stack" data-slots>
+        <% for (const s of slots) { %>
+          <div class="slot-row">
+            <div class="field"><label><%= t('admin.cohorts.day') %></label><select class="select" name="slot_day"><option value=""><%= t('apply.choose') %></option><% for (const d of [1, 2, 3, 4, 5, 6, 7]) { %><option value="<%= d %>"<% if (String(s.weekday) === String(d)) { %> selected<% } %>><%= t(`weekday.${d}`) %></option><% } %></select></div>
+            <div class="field"><label><%= t('admin.cohorts.start') %></label><input class="input" type="time" name="slot_start" value="<%= s.start %>"></div>
+            <div class="field"><label><%= t('admin.cohorts.end') %></label><input class="input" type="time" name="slot_end" value="<%= s.end %>"></div>
+            <button class="btn btn--ghost btn--sm no-loading" type="button" data-remove-slot aria-label="<%= t('admin.cohorts.remove_slot') %>"><%- icon('trash', 'icon--sm') %></button>
+          </div>
+        <% } %>
+      </div>
+      <% if (form.errors.slots) { %><p class="error-text"><%- icon('alert', 'icon--sm') %><%= t(form.errors.slots) %></p><% } %>
+      <template id="slot-template">
+        <div class="slot-row">
+          <div class="field"><label><%= t('admin.cohorts.day') %></label><select class="select" name="slot_day"><option value=""><%= t('apply.choose') %></option><% for (const d of [1, 2, 3, 4, 5, 6, 7]) { %><option value="<%= d %>"><%= t(`weekday.${d}`) %></option><% } %></select></div>
+          <div class="field"><label><%= t('admin.cohorts.start') %></label><input class="input" type="time" name="slot_start"></div>
+          <div class="field"><label><%= t('admin.cohorts.end') %></label><input class="input" type="time" name="slot_end"></div>
+          <button class="btn btn--ghost btn--sm no-loading" type="button" data-remove-slot aria-label="<%= t('admin.cohorts.remove_slot') %>"><%- icon('trash', 'icon--sm') %></button>
+        </div>
+      </template>
+    </section>
+
+    <section class="card form">
+      <h2 class="card__title"><%= t('admin.courses.instructors') %></h2>
+      <% if (instructors.length) { %>
+        <% for (const i of instructors) { const cur = assigned.find(a => a.userId === i.id); %>
+          <div class="flex-between">
+            <label class="check"><input type="checkbox" name="instructor_ids" value="<%= i.id %>"<% if (cur) { %> checked<% } %>><span><%= i.full_name %> <span class="subtle xsmall"><%= i.email %></span></span></label>
+            <select class="select select--sm" name="role_<%= i.id %>" aria-label="<%= t('admin.courses.instructor_role') %>"><option value="lead"<% if (!cur || cur.role === 'lead') { %> selected<% } %>><%= t('teach.role_lead') %></option><option value="assistant"<% if (cur && cur.role === 'assistant') { %> selected<% } %>><%= t('teach.role_assistant') %></option></select>
+          </div>
+        <% } %>
+      <% } else { %><p class="small subtle"><%= t('admin.courses.no_instructors') %></p><% } %>
+    </section>
+
+    <div class="form-actions"><button class="btn btn--primary btn--lg" type="submit"><%= isEdit ? t('common.save_changes') : t('admin.cohorts.create') %></button><a class="btn btn--ghost" href="<%= href('/admin/cohorts') %>"><%= t('common.cancel') %></a></div>
+  </form>
+
+  <% if (isEdit) { %>
+  <aside class="stack stack--lg">
+    <section class="card">
+      <h2 class="card__title mb-4"><%= t('teach.seats') %></h2>
+      <p class="stat__value"><%= cohort.seats_taken %> <span class="subtle small">/ <%= cohort.capacity %></span></p>
+      <progress class="meter mt-3<%= cohort.is_full ? ' meter--full' : '' %>" max="<%= cohort.capacity %>" value="<%= cohort.seats_taken %>" aria-label="<%= t('course.seats_label') %>"></progress>
+      <p class="xsmall subtle mt-3"><%= t('admin.cohorts.seats_note') %></p>
+    </section>
+    <section class="card">
+      <div class="flex-between mb-4"><h2 class="card__title"><%= t('admin.applications.title') %></h2><a class="small" href="<%= href(`/admin/applications`) %>"><%= t('admin.overview.all_applications') %></a></div>
+      <% if (apps.length) { %>
+        <ul class="key-facts"><% for (const a of apps) { %><li><a href="<%= href(`/admin/applications/${a.id}`) %>"><%= a.full_name %></a><%- badge(a.status, t(`status.${a.status}`)) %></li><% } %></ul>
+      <% } else { %><p class="small subtle"><%= t('admin.cohorts.no_applications') %></p><% } %>
+    </section>
+    <% if (cohort.course.status === 'published') { %><a class="btn btn--block" href="<%= href(`/courses/${cohort.course.slug}#intakes`) %>" target="_blank" rel="noopener"><%- icon('external', 'icon--sm') %><%= t('admin.courses.view_live') %></a><% } %>
+  </aside>
+  <% } %>
+</div>

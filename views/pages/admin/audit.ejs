@@ -1,0 +1,14 @@
+<div class="page-title"><div><h1><%= t('admin.audit.title') %></h1><p><%= t('admin.audit.subtitle') %></p></div></div>
+<% if (rows.length) { %>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th><%= t('admin.audit.when') %></th><th><%= t('admin.audit.who') %></th><th><%= t('admin.audit.action') %></th><th><%= t('admin.audit.target') %></th><th><%= t('admin.audit.detail') %></th></tr></thead>
+    <tbody><% for (const r of rows) { %><tr>
+      <td class="nowrap subtle"><%= datetime(r.created_at) %></td>
+      <td><%= r.actor_name || t('admin.audit.system') %><span class="cell-sub break"><%= r.actor_email || '' %></span></td>
+      <td class="mono xsmall"><%= r.action %></td>
+      <td class="xsmall"><%= r.entity_type || '' %><span class="cell-sub mono break"><%= r.entity_id || '' %></span></td>
+      <td class="mono xsmall break"><%= r.detail ? JSON.stringify(r.detail) : '' %></td>
+    </tr><% } %></tbody>
+  </table></div>
+  <%- include('/partials/pager', { page, hasNext, base: '/admin/audit', params: {} }) %>
+<% } else { %><div class="empty"><span class="icon-tile"><%- icon('history') %></span><h3><%= t('admin.audit.none') %></h3></div><% } %>

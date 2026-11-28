@@ -1,0 +1,15 @@
+<div class="auth-head">
+  <span class="icon-tile"><%- icon('shield') %></span>
+  <h1 class="h3"><%= t('auth.forgot.title') %></h1>
+  <p class="muted small"><%= t('auth.forgot.subtitle') %></p>
+</div>
+<div class="card">
+  <% if (!mailConfigured) { %><div class="alert alert--warn mb-5"><%- icon('alert') %><div><%= t('auth.forgot.mail_off', { email: config.contactEmail }) %></div></div><% } %>
+  <form class="form" method="post" action="<%= href('/forgot-password') %>" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <% if (typeof error !== 'undefined' && error) { %><div class="alert alert--error" role="alert"><%- icon('alert') %><div><%= t(error) %></div></div><% } %>
+    <%- include('/partials/field', { form, name: 'email', label: t('auth.email'), type: 'email', required: true, autocomplete: 'email' }) %>
+    <button class="btn btn--primary btn--lg btn--block" type="submit"><%= t('auth.forgot.submit') %></button>
+  </form>
+</div>
+<p class="auth-foot"><a href="<%= href('/login') %>"><%= t('auth.back_to_login') %></a></p>

@@ -1,0 +1,200 @@
+<%# Homepage. Every figure shown is computed from the live catalog; nothing is invented. %>
+<section class="hero">
+  <div class="container hero__grid">
+    <div>
+      <span class="eyebrow rise"><%= t('home.hero.eyebrow') %></span>
+      <h1 class="display hero__title rise rise-2">
+        <span class="line"><%= t('home.hero.line1') %></span>
+        <span class="line accent-line"><%= t('home.hero.line2') %></span>
+      </h1>
+      <p class="lead rise rise-3"><%= t('home.hero.lead') %></p>
+      <div class="hero__actions rise rise-4">
+        <a class="btn btn--primary btn--lg" href="<%= href('/courses') %>"><%= t('home.hero.cta_primary') %><%- icon('arrow-right') %></a>
+        <a class="btn btn--lg btn--outline" href="#how-it-works"><%= t('home.hero.cta_secondary') %></a>
+      </div>
+      <div class="hero__facts rise rise-4">
+        <% if (facts.beginner) { %><span class="tag"><%- icon('check', 'icon--sm') %><%= t('home.hero.fact_beginner') %></span><% } %>
+        <span class="tag"><%- icon('users', 'icon--sm') %><%= t('home.hero.fact_instructor') %></span>
+        <% if (facts.languages.length > 1) { %><span class="tag"><%- icon('globe', 'icon--sm') %><%= facts.languages.map(l => t(`language.${l}`)).join(' · ') %></span><% } %>
+      </div>
+    </div>
+    <div class="hero-visual rise rise-3" aria-hidden="true">
+      <span class="hero-visual__corner"><span class="pulse"></span><%= t('home.hero.visual_label') %></span>
+      <img src="/img/brand/eagle-network.webp" alt="" width="705" height="386" fetchpriority="high">
+      <% if (featured.length) { %>
+        <div class="hero-visual__ticker">
+          <% for (const c of featured.slice(0, 3)) { %>
+            <div class="hero-visual__row"><b><%= c.title_l %></b><span><%= t(`delivery.${c.delivery_mode}`) %><% if (c.schedule_days.length) { %> · <%= weekdays(c.schedule_days) %><% } %></span></div>
+          <% } %>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<% if (facts.courses) { %>
+<div class="facts-strip">
+  <div class="container facts-strip__grid">
+    <div class="fact"><b><%= t('home.facts.programs', { n: facts.courses }) %></b><span><%= t('home.facts.programs_note') %></span></div>
+    <div class="fact"><b><%= facts.modes.map(m => t(`delivery.${m}`)).join(' · ') %></b><span><%= t('home.facts.formats_note') %></span></div>
+    <div class="fact"><b><%= facts.languages.map(l => t(`language.${l}`)).join(' · ') %></b><span><%= t('home.facts.languages_note') %></span></div>
+    <div class="fact"><b><%= t('home.facts.project_based') %></b><span><%= t('home.facts.project_note') %></span></div>
+  </div>
+</div>
+<% } %>
+
+<section class="section">
+  <div class="container split">
+    <div class="stack reveal">
+      <span class="eyebrow"><%= t('home.intro.eyebrow') %></span>
+      <h2 class="h2"><%= t('home.intro.title') %></h2>
+    </div>
+    <div class="stack stack--lg reveal">
+      <p class="lead"><%= t('home.intro.p1') %></p>
+      <p class="muted"><%= t('home.intro.p2') %></p>
+      <a class="link-arrow" href="<%= href('/about') %>"><%= t('home.intro.link') %><%- icon('arrow-right', 'icon--sm') %></a>
+    </div>
+  </div>
+</section>
+
+<section class="section section--line" id="courses">
+  <div class="container">
+    <div class="section-head section-head--row reveal">
+      <div class="stack">
+        <span class="eyebrow"><%= t('home.courses.eyebrow') %></span>
+        <h2 class="h2"><%= t('home.courses.title') %></h2>
+      </div>
+      <a class="btn btn--outline" href="<%= href('/courses') %>"><%= t('home.courses.all') %><%- icon('arrow-right') %></a>
+    </div>
+    <% if (featured.length) { %>
+      <div class="grid grid--3">
+        <% for (const c of featured) { %><%- include('/partials/course-card', { c }) %><% } %>
+      </div>
+    <% } else { %>
+      <div class="empty"><span class="icon-tile"><%- icon('book') %></span><h3><%= t('catalog.empty_title') %></h3><p><%= t('catalog.empty_soon') %></p></div>
+    <% } %>
+  </div>
+</section>
+
+<section class="section section--line">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow"><%= t('home.why.eyebrow') %></span>
+      <h2 class="h2"><%= t('home.why.title') %></h2>
+      <p class="lead"><%= t('home.why.lead') %></p>
+    </div>
+    <div class="pillars pillars--4 reveal">
+      <% for (const [ic, key] of [['tool', 'practical'], ['users', 'instructor'], ['layers', 'projects'], ['globe', 'bilingual']]) { %>
+        <div class="pillar">
+          <span class="icon-tile"><%- icon(ic) %></span>
+          <h3><%= t(`home.why.${key}.title`) %></h3>
+          <p><%= t(`home.why.${key}.text`) %></p>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<section class="section section--line" id="how-it-works">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow"><%= t('home.method.eyebrow') %></span>
+      <h2 class="h2"><%= t('home.method.title') %></h2>
+      <p class="lead"><%= t('home.method.lead') %></p>
+    </div>
+    <ol class="steps steps--row reveal">
+      <% ['learn', 'practise', 'build', 'launch'].forEach((key, i) => { %>
+        <li class="step">
+          <span class="step__num">0<%= i + 1 %></span>
+          <h3 class="method-word"><%= t(`home.method.${key}.title`) %></h3>
+          <p><%= t(`home.method.${key}.text`) %></p>
+        </li>
+      <% }) %>
+    </ol>
+  </div>
+</section>
+
+<section class="section section--line">
+  <div class="container split">
+    <div class="stack reveal">
+      <span class="eyebrow"><%= t('home.benefits.eyebrow') %></span>
+      <h2 class="h2"><%= t('home.benefits.title') %></h2>
+      <p class="muted"><%= t('home.benefits.lead') %></p>
+    </div>
+    <ul class="checklist reveal">
+      <% for (const item of t('home.benefits.items')) { %><li><%- icon('check') %><span><%= item %></span></li><% } %>
+    </ul>
+  </div>
+</section>
+
+<% if (instructors.length) { %>
+<section class="section section--line">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow"><%= t('home.instructors.eyebrow') %></span>
+      <h2 class="h2"><%= t('home.instructors.title') %></h2>
+    </div>
+    <div class="grid grid--2">
+      <% for (const p of instructors) { %>
+        <article class="card instructor reveal">
+          <% if (p.photo_url) { %><img class="instructor__photo" src="<%= p.photo_url %>" alt="<%= p.full_name %>" loading="lazy" width="120" height="120"><% } else { %><span class="instructor__initials" aria-hidden="true"><%= initials(p.full_name) %></span><% } %>
+          <div class="stack stack--sm">
+            <h3 class="h4"><%= p.full_name %></h3>
+            <% if (pick(p, 'headline')) { %><p class="accent small"><%= pick(p, 'headline') %></p><% } %>
+            <% if (pick(p, 'bio')) { %><p class="muted small pre-line"><%= pick(p, 'bio') %></p><% } %>
+          </div>
+        </article>
+      <% } %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<section class="section section--line">
+  <div class="container split">
+    <div class="stack reveal">
+      <span class="eyebrow"><%= t('home.journey.eyebrow') %></span>
+      <h2 class="h2"><%= t('home.journey.title') %></h2>
+      <p class="muted"><%= t('home.journey.lead') %></p>
+    </div>
+    <ol class="timeline reveal">
+      <% ['choose', 'apply', 'review', 'confirm', 'learn', 'launch'].forEach((key, i) => { %>
+        <li><span class="timeline__dot"><%= i + 1 %></span><div><h3><%= t(`home.journey.${key}.title`) %></h3><p><%= t(`home.journey.${key}.text`) %></p></div></li>
+      <% }) %>
+    </ol>
+  </div>
+</section>
+
+<% if (faqs.length) { %>
+<section class="section section--line">
+  <div class="container split">
+    <div class="stack reveal">
+      <span class="eyebrow"><%= t('home.faq.eyebrow') %></span>
+      <h2 class="h2"><%= t('home.faq.title') %></h2>
+      <a class="link-arrow" href="<%= href('/faq') %>"><%= t('home.faq.all') %><%- icon('arrow-right', 'icon--sm') %></a>
+    </div>
+    <div class="faq reveal">
+      <% for (const f of faqs) { %>
+        <details><summary><%= pick(f, 'question') %><%- icon('plus') %></summary><div class="pre-line"><%= pick(f, 'answer') %></div></details>
+      <% } %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<section class="section section--tight">
+  <div class="container">
+    <div class="cta-panel reveal">
+      <img class="cta-panel__mark" src="/img/brand/emblem-512.webp" alt="" width="260" height="260" loading="lazy">
+      <div class="stack">
+        <span class="eyebrow"><%= t('brand.tagline') %></span>
+        <h2 class="h2"><%= t('home.cta.title') %></h2>
+        <p class="lead"><%= t('home.cta.lead') %></p>
+      </div>
+      <div class="cluster">
+        <a class="btn btn--primary btn--lg" href="<%= href('/courses') %>"><%= t('home.cta.primary') %><%- icon('arrow-right') %></a>
+        <a class="btn btn--lg btn--outline" href="<%= href('/contact') %>"><%= t('home.cta.secondary') %></a>
+      </div>
+    </div>
+  </div>
+</section>

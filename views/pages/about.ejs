@@ -1,0 +1,74 @@
+<section class="page-hero">
+  <div class="container">
+    <ol class="breadcrumbs"><li><a href="<%= href('/') %>"><%= t('nav.home') %></a></li><li aria-current="page"><%= t('nav.about') %></li></ol>
+    <div class="stack stack--lg">
+      <span class="eyebrow"><%= t('about.eyebrow') %></span>
+      <h1 class="h1"><%= t('about.title') %></h1>
+      <p class="lead"><%= t('about.lead') %></p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container split">
+    <div class="stack"><span class="eyebrow"><%= t('about.what.eyebrow') %></span><h2 class="h3"><%= t('about.what.title') %></h2></div>
+    <div class="prose"><p><%= t('about.what.p1') %></p><p><%= t('about.what.p2') %></p></div>
+  </div>
+</section>
+
+<section class="section section--line">
+  <div class="container split">
+    <div class="stack"><span class="eyebrow"><%= t('about.mission.eyebrow') %></span><h2 class="h3"><%= t('about.mission.title') %></h2></div>
+    <div class="prose"><p class="lead"><%= t('about.mission.text') %></p></div>
+  </div>
+</section>
+
+<section class="section section--line">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow"><%= t('about.philosophy.eyebrow') %></span>
+      <h2 class="h2"><%= t('about.philosophy.title') %></h2>
+    </div>
+    <div class="pillars pillars--3">
+      <% for (const [ic, key] of [['tool', 'practice'], ['target', 'clarity'], ['launch', 'outcomes']]) { %>
+        <div class="pillar"><span class="icon-tile"><%- icon(ic) %></span><h3><%= t(`about.philosophy.${key}.title`) %></h3><p><%= t(`about.philosophy.${key}.text`) %></p></div>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<section class="section section--line">
+  <div class="container split">
+    <div class="stack"><span class="eyebrow"><%= t('about.parent.eyebrow') %></span><h2 class="h3"><%= t('about.parent.title') %></h2></div>
+    <div class="prose"><p><%= t('about.parent.p1') %></p><p><%= t('about.parent.p2') %></p></div>
+  </div>
+</section>
+
+<% if (instructors.length) { %>
+<section class="section section--line">
+  <div class="container">
+    <div class="section-head"><span class="eyebrow"><%= t('home.instructors.eyebrow') %></span><h2 class="h2"><%= t('home.instructors.title') %></h2></div>
+    <div class="grid grid--2">
+      <% for (const p of instructors) { %>
+        <article class="card instructor">
+          <% if (p.photo_url) { %><img class="instructor__photo" src="<%= p.photo_url %>" alt="<%= p.full_name %>" loading="lazy" width="120" height="120"><% } else { %><span class="instructor__initials" aria-hidden="true"><%= initials(p.full_name) %></span><% } %>
+          <div class="stack stack--sm">
+            <h3 class="h4"><%= p.full_name %></h3>
+            <% if (pick(p, 'headline')) { %><p class="accent small"><%= pick(p, 'headline') %></p><% } %>
+            <% if (pick(p, 'bio')) { %><p class="muted small pre-line"><%= pick(p, 'bio') %></p><% } %>
+          </div>
+        </article>
+      <% } %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<section class="section section--tight">
+  <div class="container">
+    <div class="cta-panel">
+      <div class="stack"><h2 class="h2"><%= t('about.cta.title') %></h2><p class="lead"><%= t('about.cta.lead') %></p></div>
+      <div class="cluster"><a class="btn btn--primary btn--lg" href="<%= href('/courses') %>"><%= t('home.cta.primary') %><%- icon('arrow-right') %></a></div>
+    </div>
+  </div>
+</section>

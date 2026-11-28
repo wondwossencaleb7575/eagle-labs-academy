@@ -1,0 +1,22 @@
+<div class="page-title"><div><h1><%= t('admin.applications.title') %></h1><p><%= t('admin.applications.subtitle') %></p></div></div>
+<form class="toolbar" method="get" action="<%= href('/admin/applications') %>" data-autosubmit>
+  <div class="field field--grow"><label for="q"><%= t('common.search') %></label><div class="search-input"><%- icon('search') %><input class="input" id="q" name="q" type="search" value="<%= filters.q %>" placeholder="<%= t('admin.applications.search_placeholder') %>"></div></div>
+  <div class="field"><label for="status"><%= t('admin.users.status') %></label><select class="select" id="status" name="status"><option value=""><%= t('catalog.all') %></option><% for (const s of statuses) { %><option value="<%= s %>"<% if (filters.status === s) { %> selected<% } %>><%= t(`status.${s}`) %></option><% } %></select></div>
+  <div class="field"><label for="course"><%= t('admin.applications.course') %></label><select class="select" id="course" name="course"><option value=""><%= t('catalog.all') %></option><% for (const c of courseRows) { %><option value="<%= c.id %>"<% if (filters.courseId === c.id) { %> selected<% } %>><%= c.title || c.slug %></option><% } %></select></div>
+  <button class="btn" type="submit"><%= t('catalog.apply_filters') %></button>
+</form>
+<% if (rows.length) { %>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th><%= t('admin.applications.applicant') %></th><th><%= t('admin.applications.course') %></th><th><%= t('admin.users.status') %></th><th><%= t('admin.applications.price') %></th><th><%= t('admin.applications.submitted') %></th></tr></thead>
+    <tbody><% for (const a of rows) { %><tr>
+      <td><a class="row-link" href="<%= href(`/admin/applications/${a.id}`) %>"><%= a.full_name %></a><span class="cell-sub break"><%= a.email %></span></td>
+      <td><%= a.course_title_en %><span class="cell-sub"><%= a.cohort_name %></span></td>
+      <td><%- badge(a.status, t(`status.${a.status}`)) %></td>
+      <td class="nowrap"><%= a.quoted_amount ? money(a.quoted_amount, a.quoted_currency) : '—' %><span class="cell-sub"><%= a.quoted_months ? (a.quoted_months === 1 ? t('apply.plan_monthly') : t('apply.plan_full', { n: a.quoted_months })) : '' %></span></td>
+      <td class="nowrap subtle"><%= date(a.created_at) %></td>
+    </tr><% } %></tbody>
+  </table></div>
+  <%- include('/partials/pager', { page, hasNext, base: '/admin/applications', params: filters }) %>
+<% } else { %>
+  <div class="empty"><span class="icon-tile"><%- icon('inbox') %></span><h3><%= t('admin.applications.none') %></h3></div>
+<% } %>

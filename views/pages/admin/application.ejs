@@ -1,0 +1,71 @@
+<%
+  const canDecide = ['submitted', 'info_requested'].includes(a.status);
+  const full = a.cohort.seats_taken >= a.cohort.capacity;
+%>
+<a class="back-link" href="<%= href('/admin/applications') %>"><%- icon('arrow-left', 'icon--sm') %><%= t('admin.applications.title') %></a>
+<div class="page-title">
+  <div><h1><%= a.full_name %></h1><p><%= a.course_title_en %> · <%= a.cohort_name %></p></div>
+  <%- badge(a.status, t(`status.${a.status}`)) %>
+</div>
+
+<div class="panel-grid">
+  <div class="stack stack--lg">
+    <section class="card">
+      <h2 class="card__title mb-4"><%= t('admin.applications.applicant') %></h2>
+      <dl class="dl">
+        <dt><%= t('auth.email') %></dt><dd><a href="mailto:<%= a.email %>"><%= a.email %></a></dd>
+        <dt><%= t('auth.phone') %></dt><dd><%= a.phone || '—' %></dd>
+        <dt><%= t('admin.applications.profile') %></dt><dd><a href="<%= href(`/admin/users/${a.user_id}`) %>"><%= t('admin.applications.open_profile') %></a></dd>
+        <dt><%= t('admin.applications.price') %></dt><dd><%= a.quoted_amount ? `${money(a.quoted_amount, a.quoted_currency)} · ${a.quoted_months === 1 ? t('apply.plan_monthly') : t('apply.plan_full', { n: a.quoted_months })}` : '—' %></dd>
+        <dt><%= t('apply.preferred_language') %></dt><dd><%= a.preferred_language ? t(`language.${a.preferred_language}`) : '—' %></dd>
+        <dt><%= t('apply.has_laptop') %></dt><dd><%= a.has_laptop == null ? '—' : a.has_laptop ? t('common.yes') : t('common.no') %></dd>
+        <dt><%= t('apply.motivation') %></dt><dd class="pre-line"><%= a.motivation || '—' %></dd>
+        <dt><%= t('apply.experience') %></dt><dd class="pre-line"><%= a.experience || '—' %></dd>
+        <dt><%= t('admin.applications.submitted') %></dt><dd><%= datetime(a.created_at) %></dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2 class="card__title mb-4"><%= t('applications.history') %></h2>
+      <ol class="history">
+        <% for (const ev of a.events) { %>
+          <li><div><strong><%= t(`status.${ev.to_status}`) %></strong> <span class="subtle small"><%= ev.actor_name ? `· ${ev.actor_name}` : '' %></span><div class="when"><%= datetime(ev.created_at) %></div><% if (ev.message) { %><p class="quote mt-2"><%= ev.message %></p><% } %></div></li>
+        <% } %>
+      </ol>
+    </section>
+
+    <form class="card form" method="post" action="<%= href(`/admin/applications/${a.id}/note`) %>">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <h2 class="card__title"><%= t('admin.applications.internal_note') %></h2>
+      <div class="field"><label for="note" class="sr-only"><%= t('admin.applications.internal_note') %></label><textarea class="textarea" id="note" name="internal_note" rows="3" maxlength="4000"><%= a.internal_note || '' %></textarea><p class="hint"><%= t('admin.applications.internal_note_hint') %></p></div>
+      <div class="form-actions"><button class="btn btn--sm" type="submit"><%= t('common.save') %></button></div>
+    </form>
+  </div>
+
+  <aside class="stack stack--lg">
+    <section class="card stack">
+      <h2 class="card__title"><%= t('admin.applications.decision') %></h2>
+      <p class="small muted"><%= t('admin.applications.seats', { taken: a.cohort.seats_taken, total: a.cohort.capacity }) %></p>
+      <% if (canDecide || a.status === 'approved') { %>
+        <form class="form" method="post" action="<%= href(`/admin/applications/${a.id}/action`) %>">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="field"><label for="msg"><%= t('admin.applications.message') %></label><textarea class="textarea" id="msg" name="message" rows="4" maxlength="2000"></textarea><p class="hint"><%= t('admin.applications.message_hint') %></p></div>
+          <div class="stack stack--sm">
+            <% if (canDecide) { %>
+              <button class="btn btn--success btn--block" name="action" value="approve" type="submit"<% if (full) { %> disabled<% } %> data-confirm="<%= t('admin.applications.confirm_approve') %>"><%- icon('check') %><%= t('admin.applications.approve') %></button>
+              <% if (full) { %><p class="xsmall accent"><%= t('admin.applications.full_note') %></p><% } %>
+              <button class="btn btn--block" name="action" value="request_info" type="submit"><%- icon('chat') %><%= t('admin.applications.request_info') %></button>
+              <button class="btn btn--danger btn--block" name="action" value="reject" type="submit" data-confirm="<%= t('admin.applications.confirm_reject') %>"><%- icon('close') %><%= t('admin.applications.reject') %></button>
+            <% } else { %>
+              <button class="btn btn--danger btn--block" name="action" value="cancel" type="submit" data-confirm="<%= t('admin.applications.confirm_cancel') %>"><%= t('admin.applications.cancel') %></button>
+            <% } %>
+          </div>
+        </form>
+      <% } else { %>
+        <p class="small subtle"><%= t('admin.applications.no_actions') %></p>
+      <% } %>
+      <% if (a.status === 'approved') { %><div class="alert alert--info"><%- icon('info') %><div class="xsmall"><%= t('admin.applications.approved_note') %></div></div><% } %>
+    </section>
+    <a class="btn btn--ghost btn--block" href="<%= href(`/admin/cohorts/${a.cohort_id}`) %>"><%= t('admin.applications.open_cohort') %></a>
+  </aside>
+</div>

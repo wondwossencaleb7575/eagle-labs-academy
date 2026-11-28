@@ -1,0 +1,34 @@
+<div class="page-title"><div><h1><%= t('admin.categories.title') %></h1><p><%= t('admin.categories.subtitle') %></p></div></div>
+<div class="panel-grid">
+  <div class="stack">
+    <% if (rows.length) { %>
+      <% for (const c of rows) { %>
+        <form class="card form" method="post" action="<%= href(`/admin/categories/${c.id}`) %>">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="form-row form-row--2">
+            <div class="field"><label for="ne-<%= c.id %>"><%= t('admin.categories.name_en') %></label><input class="input" id="ne-<%= c.id %>" name="name_en" value="<%= c.name_en %>" required maxlength="80"></div>
+            <div class="field"><label for="na-<%= c.id %>"><%= t('admin.categories.name_am') %></label><input class="input" id="na-<%= c.id %>" name="name_am" value="<%= c.name_am || '' %>" maxlength="80"></div>
+          </div>
+          <div class="form-row form-row--2">
+            <div class="field"><label for="sl-<%= c.id %>"><%= t('admin.courses.slug') %></label><input class="input" id="sl-<%= c.id %>" name="slug" value="<%= c.slug %>" required maxlength="60"></div>
+            <div class="field"><label for="po-<%= c.id %>"><%= t('admin.common.position') %></label><input class="input" id="po-<%= c.id %>" name="position" type="number" min="0" value="<%= c.position %>"></div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn--sm btn--primary" type="submit"><%= t('common.save') %></button>
+            <button class="btn btn--sm btn--danger" type="submit" formaction="<%= href(`/admin/categories/${c.id}/delete`) %>" data-confirm="<%= t('admin.categories.confirm_delete', { name: c.name_en }) %>"><%= t('common.delete') %></button>
+          </div>
+        </form>
+      <% } %>
+    <% } else { %><div class="empty"><span class="icon-tile"><%- icon('tag') %></span><h3><%= t('admin.categories.none') %></h3></div><% } %>
+  </div>
+  <form class="card form" method="post" action="<%= href('/admin/categories') %>">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <h2 class="card__title"><%= t('admin.categories.new') %></h2>
+    <div class="field"><label for="n-ne"><%= t('admin.categories.name_en') %></label><input class="input" id="n-ne" name="name_en" required maxlength="80"></div>
+    <div class="field"><label for="n-na"><%= t('admin.categories.name_am') %> <span class="optional">(<%= t('common.optional') %>)</span></label><input class="input" id="n-na" name="name_am" maxlength="80"></div>
+    <div class="field"><label for="n-sl"><%= t('admin.courses.slug') %></label><input class="input" id="n-sl" name="slug" required maxlength="60"><p class="hint"><%= t('admin.courses.slug_hint') %></p></div>
+    <div class="field"><label for="n-po"><%= t('admin.common.position') %></label><input class="input" id="n-po" name="position" type="number" min="0" value="0"></div>
+    <button class="btn btn--primary" type="submit"><%= t('admin.categories.add') %></button>
+    <p class="xsmall subtle"><%= t('admin.categories.delete_note') %></p>
+  </form>
+</div>

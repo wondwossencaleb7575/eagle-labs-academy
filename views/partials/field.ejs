@@ -1,0 +1,43 @@
+<%#
+  A labelled form control with hint and error text.
+  Params: form ({values, errors}), name, label, type (text|email|tel|password|number|date|time|url|textarea|select),
+          hint, required, optional, autocomplete, options ([[value, label]...]), rows, placeholder, inputmode, value, cls, maxlength, min, max, step
+%>
+<%
+  const _id = `f-${name}`;
+  const _err = form && form.errors ? form.errors[name] : null;
+  const _v = typeof value !== 'undefined' ? value : (form && form.values && form.values[name] != null ? form.values[name] : '');
+  const _type = typeof type !== 'undefined' ? type : 'text';
+  const _desc = [typeof hint !== 'undefined' && hint ? `${_id}-hint` : null, _err ? `${_id}-err` : null].filter(Boolean).join(' ');
+  const _req = typeof required !== 'undefined' && required;
+  const _attrs = [
+    _req ? 'required' : '',
+    typeof autocomplete !== 'undefined' ? `autocomplete="${autocomplete}"` : '',
+    typeof inputmode !== 'undefined' ? `inputmode="${inputmode}"` : '',
+    typeof maxlength !== 'undefined' ? `maxlength="${maxlength}"` : '',
+    typeof min !== 'undefined' ? `min="${min}"` : '',
+    typeof max !== 'undefined' ? `max="${max}"` : '',
+    typeof step !== 'undefined' ? `step="${step}"` : '',
+    _desc ? `aria-describedby="${_desc}"` : '',
+    _err ? 'aria-invalid="true"' : '',
+  ].filter(Boolean).join(' ');
+%>
+<div class="field<%= _err ? ' has-error' : '' %><%= typeof cls !== 'undefined' ? ` ${cls}` : '' %>">
+  <label for="<%= _id %>"><%= label %><% if (typeof optional !== 'undefined' && optional) { %> <span class="optional">(<%= t('common.optional') %>)</span><% } %></label>
+  <% if (_type === 'textarea') { %>
+    <textarea class="textarea<%= typeof tall !== 'undefined' && tall ? ' textarea--tall' : '' %>" id="<%= _id %>" name="<%= name %>" rows="<%= typeof rows !== 'undefined' ? rows : 4 %>"<% if (typeof placeholder !== 'undefined') { %> placeholder="<%= placeholder %>"<% } %> <%- _attrs %>><%= _v %></textarea>
+  <% } else if (_type === 'select') { %>
+    <select class="select" id="<%= _id %>" name="<%= name %>" <%- _attrs %>>
+      <% for (const [ov, ol] of options) { %><option value="<%= ov %>"<% if (String(_v) === String(ov)) { %> selected<% } %>><%= ol %></option><% } %>
+    </select>
+  <% } else if (_type === 'password') { %>
+    <div class="password-wrap">
+      <input class="input" id="<%= _id %>" name="<%= name %>" type="password" <%- _attrs %>>
+      <button class="password-toggle" type="button" hidden data-password-toggle aria-controls="<%= _id %>" aria-pressed="false" aria-label="<%= t('common.show_password') %>" data-show-label="<%= t('common.show_password') %>" data-hide-label="<%= t('common.hide_password') %>"><%- icon('eye') %></button>
+    </div>
+  <% } else { %>
+    <input class="input" id="<%= _id %>" name="<%= name %>" type="<%= _type %>" value="<%= _v %>"<% if (typeof placeholder !== 'undefined') { %> placeholder="<%= placeholder %>"<% } %> <%- _attrs %>>
+  <% } %>
+  <% if (typeof hint !== 'undefined' && hint) { %><p class="hint" id="<%= _id %>-hint"><%= hint %></p><% } %>
+  <% if (_err) { %><p class="error-text" id="<%= _id %>-err"><%- icon('alert', 'icon--sm') %><%= t(_err) %></p><% } %>
+</div>

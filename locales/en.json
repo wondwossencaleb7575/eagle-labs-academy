@@ -1,0 +1,482 @@
+{
+  "brand": { "name": "Eagle Labs Academy", "short": "Eagle Labs", "academy": "Academy", "tagline": "Build. Solve. Launch.", "home_label": "Eagle Labs Academy home" },
+  "meta": { "description": "Eagle Labs Academy offers practical, instructor-led courses in Python programming, artificial intelligence and web development, taught in English and Amharic." },
+  "lang": { "switch_to": "አማርኛ" },
+  "language": { "en": "English", "am": "Amharic" },
+  "delivery": { "online": "Live online", "in_person": "In person", "hybrid": "Hybrid" },
+  "level": { "beginner": "Beginner", "intermediate": "Intermediate", "advanced": "Advanced" },
+  "weekday": { "1": "Mon", "2": "Tue", "3": "Wed", "4": "Thu", "5": "Fri", "6": "Sat", "7": "Sun" },
+  "currency": { "ETB": "ETB" },
+  "role": { "student": "Student", "instructor": "Instructor", "admin": "Administrator" },
+  "user_status": { "active": "Active", "suspended": "Suspended" },
+  "course_status": { "draft": "Draft", "published": "Published", "archived": "Archived" },
+  "cohort_status": { "planned": "Planned", "active": "In progress", "completed": "Completed", "cancelled": "Cancelled" },
+  "enrollment_status": { "open": "Applications open", "closed": "Applications closed" },
+  "message_status": { "new": "New", "read": "Read", "archived": "Archived" },
+  "education": { "secondary": "Secondary school", "diploma": "Diploma / TVET", "undergraduate": "Undergraduate", "graduate": "Postgraduate", "other": "Other" },
+  "status": {
+    "submitted": "Submitted", "info_requested": "More information needed", "approved": "Approved", "rejected": "Not accepted",
+    "withdrawn": "Withdrawn", "active": "Enrolled", "completed": "Completed", "cancelled": "Cancelled"
+  },
+  "status_help": {
+    "submitted": "Our team is reviewing your application.",
+    "info_requested": "We need a little more information. Please reply on your application page.",
+    "approved": "You have been accepted. We will contact you with payment instructions; your place is confirmed after payment.",
+    "rejected": "We could not offer you a place this time.",
+    "withdrawn": "You withdrew this application.",
+    "active": "You are enrolled in this course.",
+    "completed": "You completed this course.",
+    "cancelled": "This enrollment was cancelled."
+  },
+
+  "common": {
+    "optional": "optional", "show_password": "Show password", "hide_password": "Hide password", "skip_to_content": "Skip to content",
+    "are_you_sure": "Are you sure?", "cancel": "Cancel", "confirm": "Confirm", "save": "Save", "save_changes": "Save changes", "delete": "Delete",
+    "yes": "Yes", "no": "No", "search": "Search", "money": "{amount} {currency}", "pagination": "Pagination", "page": "Page {n}",
+    "previous": "Previous", "next": "Next"
+  },
+
+  "nav": {
+    "home": "Home", "courses": "Courses", "about": "About", "faq": "FAQ", "contact": "Contact", "login": "Sign in", "register": "Get started",
+    "logout": "Sign out", "account": "Account", "account_menu": "Account menu", "admin": "Administration", "teaching": "Teaching",
+    "my_applications": "My applications", "browse_courses": "Browse courses", "menu": "Menu", "main": "Main", "my_area": "My dashboard"
+  },
+  "side": {
+    "learning": "Learning", "teaching": "Teaching", "my_teaching": "Courses and cohorts", "instructor_profile": "Instructor profile",
+    "administration": "Administration", "overview": "Overview", "applications": "Applications", "courses": "Courses", "cohorts": "Cohorts",
+    "categories": "Categories", "users": "Users", "content": "Content", "faqs": "FAQs", "privacy": "Privacy policy", "terms": "Terms",
+    "messages": "Messages", "audit": "Audit log", "account": "Account", "sections": "Sections"
+  },
+  "footer": {
+    "about": "The education division of Eagle Labs. Practical, instructor-led technology courses, starting in Ethiopia.",
+    "learn": "Learn", "academy": "Academy", "contact": "Contact", "privacy": "Privacy policy", "terms": "Terms and conditions",
+    "telegram": "Telegram", "copyright": "Eagle Labs. All rights reserved."
+  },
+
+  "home": {
+    "hero": {
+      "eyebrow": "Build. Solve. Launch.",
+      "line1": "Practical tech skills,",
+      "line2": "taught by builders.",
+      "lead": "Eagle Labs Academy teaches programming, artificial intelligence and web development through live, instructor-led, project-based courses. Start as a beginner. Finish with skills you can use.",
+      "cta_primary": "Explore courses",
+      "cta_secondary": "How it works",
+      "fact_beginner": "Made for beginners",
+      "fact_instructor": "Live, instructor-led",
+      "visual_label": "Programs"
+    },
+    "facts": {
+      "programs": "{n} programs", "programs_note": "Designed for beginners",
+      "formats_note": "Ways to learn", "languages_note": "Teaching languages",
+      "project_based": "Project-based", "project_note": "Learn by doing, not by watching"
+    },
+    "intro": {
+      "eyebrow": "The academy",
+      "title": "An academy from a team that builds.",
+      "p1": "Eagle Labs Academy is the education division of Eagle Labs, a technology organization working in education, software development and artificial intelligence.",
+      "p2": "Our courses teach the skills behind that work: writing code, building for the web and putting AI to use. Every course is practical, so you spend your time making things, not memorising theory.",
+      "link": "More about the academy"
+    },
+    "courses": { "eyebrow": "Programs", "title": "Start with one of our courses", "all": "All courses" },
+    "why": {
+      "eyebrow": "Why Eagle Labs Academy",
+      "title": "Short, focused courses built around doing the work",
+      "lead": "Everything about the way we teach is designed to get you building quickly and keep you building.",
+      "practical": { "title": "Practical from day one", "text": "Every session includes hands-on work. You use real tools and write real code from the start." },
+      "instructor": { "title": "Taught live by an instructor", "text": "Learn in real time with an instructor who answers questions, reviews your work and keeps you moving." },
+      "projects": { "title": "Built around projects", "text": "Exercises, assignments and projects turn each idea into something you have made yourself." },
+      "bilingual": { "title": "English and Amharic", "text": "Learn in the language that works best for you. Every course lists its teaching languages up front." }
+    },
+    "method": {
+      "eyebrow": "How you learn",
+      "title": "Learn. Practise. Build. Launch.",
+      "lead": "Every course follows the same rhythm, so you always know what comes next.",
+      "learn": { "title": "Learn", "text": "Short, clear explanations in live sessions, one idea at a time." },
+      "practise": { "title": "Practise", "text": "Exercises straight away, while the idea is fresh, with help when you get stuck." },
+      "build": { "title": "Build", "text": "Assignments and projects that combine what you have learned into working results." },
+      "launch": { "title": "Launch", "text": "Finish with work you can use, share and keep improving." }
+    },
+    "benefits": {
+      "eyebrow": "What you leave with",
+      "title": "Skills you can put to work",
+      "lead": "The goal of every course is simple: when it ends, you can do something new on your own.",
+      "items": [
+        "Programs, websites or AI workflows that you built yourself",
+        "The habit of reading errors and fixing problems on your own",
+        "Work you have made, not just notes you have taken",
+        "The confidence to keep learning after the course",
+        "A clear next step when you are ready for more"
+      ]
+    },
+    "instructors": { "eyebrow": "Your instructors", "title": "Learn from people who build" },
+    "journey": {
+      "eyebrow": "Your journey",
+      "title": "From application to launch",
+      "lead": "Exactly what happens once you decide to join a course.",
+      "choose": { "title": "Choose a course", "text": "Compare courses, formats, schedules and prices in the catalog." },
+      "apply": { "title": "Apply for an intake", "text": "Create a free account and send a short application for the intake that suits you." },
+      "review": { "title": "We review your application", "text": "Our team reads every application and may ask you a question or two." },
+      "confirm": { "title": "Confirm your place", "text": "Once approved, you receive payment instructions. Your place is confirmed after payment." },
+      "learn": { "title": "Learn and build", "text": "Join the live sessions, complete the exercises and build your projects." },
+      "launch": { "title": "Launch", "text": "Finish with real skills and work you can show." }
+    },
+    "faq": { "eyebrow": "Questions", "title": "Frequently asked questions", "all": "See all questions" },
+    "cta": { "title": "Ready to start building?", "lead": "Browse the courses, pick an intake and apply in a few minutes.", "primary": "Explore courses", "secondary": "Ask a question" }
+  },
+
+  "about": {
+    "eyebrow": "About us",
+    "title": "About Eagle Labs Academy",
+    "lead": "A practical technology academy, starting in Ethiopia.",
+    "what": {
+      "eyebrow": "What we are", "title": "A practical technology academy",
+      "p1": "Eagle Labs Academy offers paid, instructor-led courses in programming, artificial intelligence and web development. Courses run live: online, in person or in a hybrid of both.",
+      "p2": "We start with beginners: people who want to use technology to solve real problems but do not yet know where to begin."
+    },
+    "mission": { "eyebrow": "Mission", "title": "Our mission", "text": "To help people gain practical technology skills and use them to solve real-world problems." },
+    "philosophy": {
+      "eyebrow": "How we teach", "title": "Our educational philosophy",
+      "practice": { "title": "Practice over theory", "text": "Ideas are introduced briefly and practised immediately. Understanding comes from doing." },
+      "clarity": { "title": "Clear and focused", "text": "Each course has a defined audience, clear objectives and a set schedule, so you know what you will learn and when." },
+      "outcomes": { "title": "Built to launch", "text": "Courses end with real results: programs that run, workflows that save time and projects you can show." }
+    },
+    "parent": {
+      "eyebrow": "Eagle Labs", "title": "Part of Eagle Labs",
+      "p1": "Eagle Labs is a technology organization working across education, software development and artificial intelligence. Its tagline, Build. Solve. Launch., describes how it works.",
+      "p2": "Eagle Labs Academy is its education division. It brings the same practical approach to teaching, so what you learn reflects how technology is actually built and used."
+    },
+    "cta": { "title": "Find your course", "lead": "Explore the current programs and their upcoming intakes." }
+  },
+
+  "catalog": {
+    "eyebrow": "Courses", "title": "Course catalog", "lead": "Live, practical courses for beginners. Filter by topic, format or language.",
+    "search": "Search", "search_placeholder": "Search courses", "category": "Category", "format": "Format", "language": "Language",
+    "all": "All", "apply_filters": "Apply", "clear": "Clear filters", "count": "Courses found: {n}",
+    "no_results_title": "No courses match your filters", "no_results_text": "Try a different search or clear the filters.",
+    "empty_title": "No courses are published yet", "empty_soon": "New courses will appear here soon. Contact us to hear about upcoming programs."
+  },
+
+  "course": {
+    "view": "View course", "enrolling_now": "Enrolling now", "intake_tba": "Next intake to be announced",
+    "weeks": "{n} weeks", "sessions": "{n} sessions", "per_month": "per month", "price_tba": "Price to be announced",
+    "sections": "Course sections", "overview": "Overview", "objectives": "What you will learn", "curriculum": "Curriculum",
+    "intakes": "Intakes and schedule", "faq": "Questions about this course", "audience": "Who this course is for",
+    "outcome": "What you will achieve", "prerequisites": "Before you start", "dates_tba": "Dates to be announced",
+    "schedule_tba": "Schedule to be announced", "apply": "Apply", "full": "Full", "not_open": "Applications closed",
+    "seats_label": "Seats filled", "no_seats": "No seats left", "seats_left": "{n} of {total} seats left", "apply_by": "Apply by {date}",
+    "no_intakes_title": "No open intake yet",
+    "no_intakes_text": "No intake is open for applications right now. Ask us about the next one and we will let you know.",
+    "ask_about": "Ask about the next intake", "instructors": "Instructors", "price": "Price",
+    "full_course_months": "full course ({n} months), paid up front", "format": "Format", "duration": "Duration", "tba": "To be announced",
+    "sessions_label": "Sessions", "schedule": "Schedule", "languages": "Languages", "level": "Level",
+    "view_application": "View your application", "apply_now": "Apply now",
+    "apply_note": "Applying is free. Payment comes only after your application is approved.",
+    "students_only": "Applications are made from a student account.",
+    "no_open_note": "Applications open when the next intake is scheduled."
+  },
+
+  "apply": {
+    "eyebrow": "Application", "title": "Apply for {course}",
+    "lead": "This takes about three minutes. Our team reviews every application before any payment.",
+    "has_existing": "You already have an open application for this course.",
+    "verify_first": "Please verify your email address before applying.",
+    "verify_first_long": "Please verify your email address before applying. We sent a link to {email}.",
+    "closed": "This course is not accepting applications right now.", "back_to_course": "Back to the course",
+    "choose_intake": "Choose an intake", "already_applied": "You have already applied for this intake.",
+    "choose_plan": "Choose how you would like to pay", "plan_monthly": "Monthly", "plan_full": "Full course ({n} months)",
+    "plan_monthly_help": "Pay month by month.", "plan_full_help": "Pay once for the whole course, at a lower total price.",
+    "no_payment_now": "You do not pay anything now. Payment instructions follow approval.",
+    "preferred_language": "Preferred language", "motivation": "Why do you want to take this course?",
+    "motivation_hint": "A few sentences about your goals help us place you well.",
+    "experience": "Any previous experience?", "experience_hint": "Courses you have taken or tools you have used. It is fine if you have none.",
+    "has_laptop": "Do you have a laptop or computer you can use for the course?", "choose": "Choose…",
+    "what_next": "After you submit, we review your application and update its status in your dashboard. We will email you when there is news.",
+    "submit": "Submit application", "submitted": "Your application has been submitted.",
+    "duplicate": "You already have an open application for this intake.", "full": "This intake is full.",
+    "unavailable": "This course is not available."
+  },
+
+  "applications": {
+    "detail_title": "Application", "message_from_team": "Message from the Eagle Labs Academy team",
+    "reply_title": "Reply to our question", "reply_label": "Your reply", "reply_submit": "Send reply",
+    "your_answers": "Your application", "price_option": "Price option", "history": "History",
+    "withdraw": "Withdraw application", "withdraw_confirm": "Withdraw this application? You can apply again later if the intake is still open.",
+    "view_course": "View course", "done_reply": "Your reply was sent. Your application is back in review.",
+    "done_withdraw": "Your application was withdrawn.", "message_required": "Please write a message.",
+    "wrong_status": "This application can no longer be changed that way. Refresh the page to see its current status.",
+    "cohort_full": "This intake is full. Increase its capacity before approving."
+  },
+
+  "dashboard": {
+    "title": "My applications", "greeting": "Hello, {name}", "subtitle": "Track your course applications and their status.",
+    "verify_title": "Verify your email.",
+    "verify_required": "You need to verify your email address before you can apply for a course.",
+    "verify_optional": "Verifying your email helps keep your account secure.",
+    "verify_resend": "Send the link again", "applications": "Your applications", "starts": "Starts {date}",
+    "submitted_on": "Submitted {date}", "empty_title": "No applications yet",
+    "empty_text": "Find a course that fits you and apply for an open intake."
+  },
+
+  "account": {
+    "title": "Account", "verified": "Email verified", "profile": "Profile", "language": "Language",
+    "language_hint": "Used for emails and for the site after you sign in.", "city": "City", "country": "Country",
+    "education": "Education level", "occupation": "Occupation", "saved": "Your profile was saved.", "password": "Password",
+    "current_password": "Current password", "password_note": "Changing your password signs you out on your other devices.",
+    "change_password": "Change password", "wrong_password": "Your current password is not correct.",
+    "password_changed": "Your password was changed."
+  },
+
+  "auth": {
+    "email": "Email address", "password": "Password", "full_name": "Full name", "phone": "Phone number",
+    "phone_hint": "Helps us reach you about your applications.",
+    "password_hint": "At least 10 characters, with letters and at least one number.",
+    "password_confirm": "Confirm password", "new_password": "New password", "back_to_login": "Back to sign in",
+    "email_taken": "An account with this email already exists. Sign in instead, or reset your password.",
+    "invalid_credentials": "The email or password is not correct.",
+    "suspended": "This account is suspended. Please contact us.",
+    "too_many_attempts": "Too many sign-in attempts. Please wait a few minutes and try again.",
+    "logged_out": "You have signed out.",
+    "login": { "title": "Sign in", "subtitle": "Welcome back to Eagle Labs Academy.", "forgot": "Forgot your password?", "submit": "Sign in", "no_account": "New here?", "create": "Create an account" },
+    "register": {
+      "title": "Create your account", "subtitle": "A student account lets you apply for courses and follow your applications.",
+      "accept_prefix": "I agree to the", "accept_and": "and the", "submit": "Create account",
+      "have_account": "Already have an account?", "sign_in": "Sign in", "welcome": "Welcome to Eagle Labs Academy!",
+      "welcome_verify": "Welcome! We sent a verification link to your email address."
+    },
+    "forgot": {
+      "title": "Reset your password", "subtitle": "Enter your email address and we will send you a link to choose a new password.",
+      "submit": "Send reset link",
+      "sent": "If an account exists for that email, a reset link is on its way. The link works for one hour.",
+      "mail_off": "Email delivery is not set up yet, so reset links cannot be sent. Contact us at {email} for help."
+    },
+    "reset": {
+      "title": "Choose a new password", "invalid": "This reset link is invalid or has expired.", "request_new": "Request a new link",
+      "submit": "Save new password", "done": "Your password was changed. Sign in with your new password."
+    },
+    "verify": {
+      "done": "Your email address is verified.", "invalid": "This verification link is invalid or has expired. Sign in and request a new one.",
+      "already": "Your email address is already verified.", "resent": "We sent a new verification link to your email address.",
+      "send_failed": "We could not send the email right now. Please try again later."
+    }
+  },
+
+  "validation": {
+    "required": "This field is required.", "too_short": "This is too short.", "too_long": "This is too long.",
+    "email": "Enter a valid email address.", "phone": "Enter a valid phone number, for example +251 911 234 567.",
+    "invalid": "Choose a valid option.", "number": "Enter a whole number.", "range": "This number is out of range.",
+    "money": "Enter an amount such as 1000 or 1000.50.", "date": "Enter a valid date.", "time": "Enter a valid time.",
+    "slug": "Use lowercase letters, numbers and hyphens only.", "url": "Enter an https:// link or a path starting with /.",
+    "too_many_items": "Too many lines.", "password_short": "Use at least 10 characters.", "password_long": "Use at most 128 characters.",
+    "password_mix": "Use letters and at least one number.", "password_common": "That password is too common. Choose another one.",
+    "password_mismatch": "The passwords do not match.", "accept_terms": "Please accept the terms and the privacy policy to continue."
+  },
+
+  "errors": {
+    "title_400": "Something was wrong with the request", "title_401": "Please sign in", "title_403": "Access denied",
+    "title_404": "Page not found", "title_409": "That cannot be done right now", "title_410": "Link expired", "title_413": "Too large",
+    "title_422": "Please check the form", "title_429": "Slow down", "title_500": "Something went wrong", "title_503": "Temporarily unavailable",
+    "not_found": "The page you are looking for does not exist or has moved.",
+    "course_not_found": "This course does not exist or is not published.",
+    "forbidden": "You do not have permission to view this page.",
+    "csrf": "This form expired. Go back, refresh the page and try again.",
+    "server": "An unexpected error happened on our side. Please try again.",
+    "unavailable": "The service is temporarily unavailable. Please try again in a moment.",
+    "bad_request": "The request was not valid.", "too_large": "That request is too large.",
+    "too_many": "Too many requests. Please wait a little and try again.", "sign_in_required": "Please sign in to continue.",
+    "invalid_action": "That action is not allowed.", "go_home": "Go to the homepage"
+  },
+
+  "faq": {
+    "eyebrow": "Help", "title": "Frequently asked questions",
+    "lead": "Answers to common questions about courses, applications and payment.",
+    "empty": "No questions have been published yet.", "more_title": "Still have a question?",
+    "more_text": "Send us a message and we will get back to you."
+  },
+  "contact": {
+    "eyebrow": "Contact", "title": "Get in touch",
+    "lead": "Questions about a course, an intake or a partnership? Send us a message.",
+    "email": "Email", "location": "Location", "location_value": "Haramaya University, Ethiopia",
+    "response_note": "We read every message and reply by email.", "name": "Your name", "phone": "Phone number",
+    "topic": "Topic", "message": "Message", "send": "Send message",
+    "sent": "Thank you. Your message has been received and we will reply by email.",
+    "privacy_note": "We use your details only to reply to you.",
+    "topics": { "general": "General question", "courses": "Courses", "enrollment": "Applications and enrollment", "partnership": "Partnerships", "other": "Other" }
+  },
+  "legal": { "updated": "Last updated {date}", "english_only": "This page is currently available in English only." },
+
+  "teach": {
+    "title": "Teaching", "subtitle": "Your assigned courses, cohorts, schedules and students.",
+    "profile_title": "Instructor profile", "profile_subtitle": "How you appear to students on the website.",
+    "stat_courses": "Assigned courses", "stat_cohorts": "Upcoming and active cohorts", "stat_students": "Approved students",
+    "my_courses": "Your courses", "my_cohorts": "Your cohorts", "role_lead": "Lead instructor", "role_assistant": "Assistant instructor",
+    "view_course_page": "View course page", "no_courses": "No courses assigned yet",
+    "no_courses_text": "An administrator will assign you to courses.", "dates": "Dates", "course_default": "Same as the course",
+    "seats": "Seats", "seats_value": "{taken} of {total} filled", "roster": "Approved students", "student": "Student", "status": "Status",
+    "no_students": "No approved students yet.", "no_cohorts": "No cohorts assigned yet",
+    "no_cohorts_text": "Cohorts you teach will appear here with their schedules.",
+    "phase_note": "Lesson, attendance and grading tools will be added in a later phase.",
+    "headline_en": "Headline (English)", "headline_am": "Headline (Amharic)", "bio_en": "Biography (English)", "bio_am": "Biography (Amharic)",
+    "photo_url": "Photo link", "photo_hint": "An https:// link to a square photo.", "profile_saved": "Your profile was saved.",
+    "visibility": "Visibility", "public": "Public", "private": "Not public",
+    "visibility_note": "An administrator decides when your profile appears on the website."
+  },
+
+  "admin": {
+    "not_an_instructor": "That user does not have the instructor role.",
+    "common": { "position": "Display order", "position_hint": "Lower numbers appear first.", "fix_errors": "Please correct the {n} highlighted fields." },
+    "overview": {
+      "title": "Overview", "subtitle": "Live figures from the academy database.", "users": "Registered users", "students": "Students",
+      "instructors": "Instructors", "published_courses": "Published courses", "active_cohorts": "Active cohorts",
+      "pending": "Pending applications", "to_review": "Applications to review", "all_applications": "All applications",
+      "nothing_pending": "Nothing is waiting for review.", "at_a_glance": "At a glance",
+      "open_cohorts": "Cohorts open for applications", "awaiting_students": "Waiting on students", "new_messages": "New messages"
+    },
+    "users": {
+      "title": "Users", "subtitle": "Students, instructors and administrators.", "search_placeholder": "Name, email or phone",
+      "role": "Role", "status": "Status", "name": "Name", "roles": "Roles", "joined": "Joined", "last_login": "Last sign-in",
+      "unverified": "Email not verified", "none": "No users match.", "details": "Details", "email_status": "Email",
+      "verified_on": "Verified {date}", "applications": "Applications", "no_applications": "No applications.",
+      "instructor_profile": "Instructor profile", "show_publicly": "Show this profile on the website", "you": "You",
+      "revoke": "Remove", "grant": "Grant", "confirm_revoke": "Remove the {role} role from {name}?",
+      "confirm_grant": "Give {name} the {role} role?",
+      "roles_note": "Every role change is recorded in the audit log. You cannot remove your own administrator role.",
+      "account_status": "Account status", "suspend_note": "A suspended user is signed out immediately and cannot sign in.",
+      "suspend": "Suspend account", "confirm_suspend": "Suspend {name}? They will be signed out everywhere.",
+      "reactivate": "Reactivate account", "status_saved": "Account status updated.", "roles_saved": "Roles updated.",
+      "profile_saved": "Instructor profile saved.", "not_self": "You cannot do that to your own account.",
+      "last_admin": "There must always be at least one active administrator."
+    },
+    "courses": {
+      "title": "Courses", "subtitle": "Create, edit and publish courses.", "new": "New course", "course": "Course",
+      "live_cohorts": "Live cohorts", "pending": "Pending", "updated": "Updated", "featured": "Featured", "none": "No courses yet.",
+      "view_live": "View on site", "basics": "Basics", "title_en": "Title (English)", "title_am": "Title (Amharic)",
+      "slug": "URL name", "slug_hint": "Lowercase letters, numbers and hyphens, e.g. python-programming.", "no_category": "No category",
+      "duration_weeks": "Duration (weeks)", "session_count": "Number of sessions", "schedule_days": "Usual teaching days",
+      "schedule_days_hint": "Shown on the course page. Each cohort has its own exact times.", "cover": "Cover image",
+      "cover_hint": "An https:// image link, or a site path such as /img/courses/python.svg.",
+      "featured_label": "Feature this course on the homepage", "pricing": "Pricing", "monthly_amount": "Monthly price",
+      "full_amount": "Full-course price", "full_months": "Months covered", "etb": "In Ethiopian birr (ETB).",
+      "pricing_hint": "Leave a price empty to stop offering that option. Applicants choose one of the active options.",
+      "content_en": "Content (English)", "content_am": "Content (Amharic)",
+      "am_hint": "Leave the Amharic title empty to show the English content on the Amharic site. Empty Amharic fields fall back to English.",
+      "subtitle": "Subtitle", "summary": "Summary", "summary_hint": "One or two sentences, shown on course cards.",
+      "description": "Description", "description_hint": "Separate paragraphs with a blank line.", "one_per_line": "One item per line.",
+      "modules_hint": "One module per line, written as: Title | short summary. Amharic lines match English lines in the same order.",
+      "modules_en": "Modules (English)", "modules_am": "Modules (Amharic)", "create": "Create course",
+      "created": "Course created. It stays a draft until you publish it.", "saved": "Course saved.", "publishing": "Publishing",
+      "status_help_draft": "Drafts are visible only to administrators.",
+      "status_help_published": "This course is visible in the public catalog.",
+      "status_help_archived": "Archived courses are hidden from the catalog and kept for records.",
+      "action_published": "Publish", "action_draft": "Unpublish", "action_archived": "Archive",
+      "confirm_draft": "Unpublish this course? It disappears from the public catalog.",
+      "confirm_archived": "Archive this course? It disappears from the public catalog.",
+      "status_published": "Course published.", "status_draft": "Course unpublished.", "status_archived": "Course archived.",
+      "instructors": "Instructors", "instructor_role": "Instructor role", "save_instructors": "Save instructors",
+      "no_instructors": "No users have the instructor role yet. Grant it from the Users page.",
+      "instructors_saved": "Instructors updated.", "publish_incomplete": "Add an English title and summary before publishing.",
+      "slug_taken": "Another course already uses this URL name.",
+      "modules_mismatch": "There are more Amharic modules than English modules."
+    },
+    "categories": {
+      "title": "Categories", "subtitle": "Group courses in the catalog.", "name_en": "Name (English)", "name_am": "Name (Amharic)",
+      "new": "New category", "add": "Add category", "none": "No categories yet.", "saved": "Category saved.", "deleted": "Category deleted.",
+      "confirm_delete": "Delete the category {name}? Its courses stay, without a category.",
+      "delete_note": "Deleting a category does not delete its courses.", "slug_taken": "Another category already uses this URL name."
+    },
+    "cohorts": {
+      "title": "Cohorts", "subtitle": "Intakes of each course: dates, schedule, capacity and instructors.", "new": "New cohort",
+      "cohort": "Cohort", "enrollment": "Applications", "none": "No cohorts yet",
+      "none_text": "Create a cohort to open a course for applications.", "none_for_course": "No cohorts for this course yet.",
+      "details": "Details", "name": "Cohort name", "name_hint": "For example: January 2027 intake.", "starts_on": "Start date",
+      "ends_on": "End date", "deadline": "Application deadline", "capacity": "Capacity",
+      "capacity_hint": "{taken} seats are already taken by approved students.", "location": "Location",
+      "location_hint": "For in-person or hybrid cohorts.", "same_as_course": "Same as the course",
+      "languages_hint": "Leave empty to use the course languages.", "weekly_schedule": "Weekly schedule",
+      "schedule_hint": "Times are Ethiopian time (Africa/Addis_Ababa), 24-hour clock.", "add_slot": "Add a session", "day": "Day",
+      "start": "Start", "end": "End", "remove_slot": "Remove this session", "create": "Create cohort", "created": "Cohort created.",
+      "saved": "Cohort saved.", "seats_note": "A seat is taken when an application is approved.",
+      "no_applications": "No applications yet.",
+      "course_locked": "This cohort already has applications, so its course cannot change.",
+      "capacity_below_taken": "Capacity cannot be lower than the {taken} seats already taken.",
+      "end_before_start": "The end date must be after the start date.",
+      "bad_slot": "Each session needs a day, a start time and a later end time.",
+      "duplicate_slot": "Two sessions start on the same day at the same time."
+    },
+    "applications": {
+      "title": "Applications", "subtitle": "Review enrollment applications.", "search_placeholder": "Applicant name or email",
+      "applicant": "Applicant", "course": "Course", "price": "Price option", "submitted": "Submitted", "none": "No applications match.",
+      "profile": "Profile", "open_profile": "Open user profile", "internal_note": "Internal note",
+      "internal_note_hint": "Visible only to administrators.", "note_saved": "Note saved.", "decision": "Decision",
+      "seats": "{taken} of {total} seats taken in this cohort.", "message": "Message to the applicant",
+      "message_hint": "Sent by email and shown on the student's application page. Required when asking for more information.",
+      "approve": "Approve", "request_info": "Ask for more information", "reject": "Decline", "cancel": "Cancel enrollment",
+      "confirm_approve": "Approve this application? A seat will be reserved and the student notified.",
+      "confirm_reject": "Decline this application? The student will be notified.",
+      "confirm_cancel": "Cancel this approved enrollment? The seat will be released.",
+      "full_note": "This cohort is full. Increase its capacity before approving.",
+      "no_actions": "No further actions are available for this application.",
+      "approved_note": "Approval reserves a seat but does not give course access. Access begins once payment is confirmed (a later phase).",
+      "open_cohort": "Open cohort",
+      "done_approve": "Application approved and the student notified.",
+      "done_reject": "Application declined and the student notified.",
+      "done_request_info": "Question sent to the student.",
+      "done_cancel": "Enrollment cancelled and the student notified.",
+      "done_approve_no_email": "Application approved. The email could not be sent, so tell the student directly.",
+      "done_reject_no_email": "Application declined. The email could not be sent, so tell the student directly.",
+      "done_request_info_no_email": "Question saved. The email could not be sent, so tell the student directly.",
+      "done_cancel_no_email": "Enrollment cancelled. The email could not be sent, so tell the student directly."
+    },
+    "faqs": {
+      "title": "FAQs", "subtitle": "General questions and questions about specific courses.", "new": "New question",
+      "edit": "Edit question", "question": "Question", "where": "Shown on", "general": "General FAQ page",
+      "no_am": "No Amharic translation", "visible": "Visible", "hidden": "Hidden", "none": "No questions yet.",
+      "question_en": "Question (English)", "answer_en": "Answer (English)", "question_am": "Question (Amharic)",
+      "answer_am": "Answer (Amharic)", "publish_label": "Show on the website", "saved": "Question saved.",
+      "deleted": "Question deleted.", "confirm_delete": "Delete this question?"
+    },
+    "pages": {
+      "privacy": "Privacy policy", "terms": "Terms and conditions", "subtitle": "Edit the page text in each language.",
+      "legal_note": "These pages describe how the platform works. Have them reviewed by a qualified lawyer before relying on them.",
+      "am_hint": "Leave the title empty to show the English version on the Amharic site.", "page_title": "Title", "body": "Text",
+      "body_hint": "Start a line with ## for a heading. Leave a blank line between paragraphs. HTML is shown as plain text.",
+      "saved": "Page saved.", "not_saved_empty": "Nothing was saved because the title was empty."
+    },
+    "messages": {
+      "title": "Messages", "subtitle": "Messages sent through the contact form.", "none": "No messages.", "reply": "Reply by email",
+      "mark_new": "Mark as new", "mark_read": "Mark as read", "mark_archived": "Archive"
+    },
+    "audit": {
+      "title": "Audit log", "subtitle": "A permanent record of sensitive actions.", "when": "When", "who": "Who", "action": "Action",
+      "target": "Target", "detail": "Detail", "system": "System", "none": "Nothing recorded yet."
+    }
+  },
+
+  "emails": {
+    "verify": {
+      "subject": "Verify your email for Eagle Labs Academy",
+      "body": "Hello {name},\n\nPlease confirm your email address by opening this link:\n{link}\n\nThe link works for 48 hours. If you did not create an account, you can ignore this email.\n\nEagle Labs Academy\nBuild. Solve. Launch."
+    },
+    "reset": {
+      "subject": "Reset your Eagle Labs Academy password",
+      "body": "Hello {name},\n\nWe received a request to reset your password. Choose a new one here:\n{link}\n\nThe link works for one hour and only once. If you did not ask for this, ignore this email and your password stays the same.\n\nEagle Labs Academy"
+    },
+    "decision": {
+      "approved": {
+        "subject": "Your application for {course} was approved",
+        "body": "Hello {name},\n\nGood news: your application for {course} has been approved.{message}\nOur team will contact you with payment instructions. Your place is confirmed after payment.\n\nView your application: {link}\n\nEagle Labs Academy"
+      },
+      "rejected": {
+        "subject": "Your application for {course}",
+        "body": "Hello {name},\n\nThank you for applying for {course}. Unfortunately we cannot offer you a place this time.{message}\nYou are welcome to apply for a future intake.\n\nView your application: {link}\n\nEagle Labs Academy"
+      },
+      "info_requested": {
+        "subject": "A question about your application for {course}",
+        "body": "Hello {name},\n\nWe are reviewing your application for {course} and have a question for you:{message}\nPlease reply on your application page: {link}\n\nEagle Labs Academy"
+      },
+      "cancelled": {
+        "subject": "Your enrollment in {course} was cancelled",
+        "body": "Hello {name},\n\nYour enrollment in {course} has been cancelled.{message}\nIf you have questions, contact us through the website.\n\nView your application: {link}\n\nEagle Labs Academy"
+      }
+    }
+  }
+}

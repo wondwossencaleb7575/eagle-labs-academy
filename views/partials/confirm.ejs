@@ -1,0 +1,10 @@
+<dialog class="modal" id="confirm-dialog" aria-labelledby="confirm-title">
+  <form method="dialog" class="modal__body">
+    <h2 id="confirm-title"><%= t('common.are_you_sure') %></h2>
+    <p class="muted" data-confirm-text></p>
+    <div class="modal__actions">
+      <button class="btn btn--ghost no-loading" value="cancel"><%= t('common.cancel') %></button>
+      <button class="btn btn--primary no-loading" value="ok"><%= t('common.confirm') %></button>
+    </div>
+  </form>
+</dialog>

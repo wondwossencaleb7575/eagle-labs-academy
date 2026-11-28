@@ -1,0 +1,130 @@
+<%
+  const v = form.values;
+  const isEdit = Boolean(course);
+  const has = (arr, x) => Array.isArray(arr) && arr.map(String).includes(String(x));
+  const err = name => form.errors[name] ? `<p class="error-text">${icon('alert', 'icon--sm')}${t(form.errors[name]).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))}</p>` : '';
+  const errCount = Object.keys(form.errors).length;
+%>
+<a class="back-link" href="<%= href('/admin/courses') %>"><%- icon('arrow-left', 'icon--sm') %><%= t('admin.courses.title') %></a>
+<div class="page-title">
+  <div><h1><%= isEdit ? (course.translations.en?.title || course.slug) : t('admin.courses.new') %></h1>
+    <% if (isEdit) { %><p>/<%= course.slug %></p><% } %></div>
+  <% if (isEdit) { %>
+    <div class="actions-bar">
+      <%- badge(course.status, t(`course_status.${course.status}`)) %>
+      <% if (course.status === 'published') { %><a class="btn btn--sm" href="<%= href(`/courses/${course.slug}`) %>" target="_blank" rel="noopener"><%- icon('external', 'icon--sm') %><%= t('admin.courses.view_live') %></a><% } %>
+    </div>
+  <% } %>
+</div>
+
+<% if (errCount) { %><div class="form-error-summary mb-5" role="alert"><strong><%= t('admin.common.fix_errors', { n: errCount }) %></strong></div><% } %>
+
+<div class="panel-grid">
+  <form class="stack stack--lg" method="post" action="<%= href(isEdit ? `/admin/courses/${course.id}` : '/admin/courses') %>" novalidate id="course-form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+    <section class="card form">
+      <h2 class="card__title"><%= t('admin.courses.basics') %></h2>
+      <div class="form-row form-row--2">
+        <%- include('/partials/field', { form, name: 'en_title', label: t('admin.courses.title_en'), required: true, maxlength: 140 }) %>
+        <%- include('/partials/field', { form, name: 'slug', label: t('admin.courses.slug'), required: true, hint: t('admin.courses.slug_hint'), maxlength: 80 }) %>
+      </div>
+      <div class="form-row form-row--3">
+        <%- include('/partials/field', { form, name: 'category_id', label: t('catalog.category'), type: 'select', options: [['', t('admin.courses.no_category')], ...categories.map(c => [c.id, c.name_en])] }) %>
+        <%- include('/partials/field', { form, name: 'level', label: t('course.level'), type: 'select', options: ['beginner', 'intermediate', 'advanced'].map(l => [l, t(`level.${l}`)]) }) %>
+        <%- include('/partials/field', { form, name: 'delivery_mode', label: t('course.format'), type: 'select', options: ['online', 'in_person', 'hybrid'].map(d => [d, t(`delivery.${d}`)]) }) %>
+      </div>
+      <div class="form-row form-row--3">
+        <%- include('/partials/field', { form, name: 'duration_weeks', label: t('admin.courses.duration_weeks'), type: 'number', optional: true, min: 1, max: 104 }) %>
+        <%- include('/partials/field', { form, name: 'session_count', label: t('admin.courses.session_count'), type: 'number', optional: true, min: 1 }) %>
+        <%- include('/partials/field', { form, name: 'position', label: t('admin.common.position'), type: 'number', optional: true, min: 0, hint: t('admin.common.position_hint') }) %>
+      </div>
+      <fieldset>
+        <legend><%= t('admin.courses.schedule_days') %></legend>
+        <div class="cluster mt-3"><% for (const d of [1, 2, 3, 4, 5, 6, 7]) { %><label class="check"><input type="checkbox" name="schedule_days" value="<%= d %>"<% if (has(v.schedule_days, d)) { %> checked<% } %>><span><%= t(`weekday.${d}`) %></span></label><% } %></div>
+        <p class="hint mt-2"><%= t('admin.courses.schedule_days_hint') %></p>
+      </fieldset>
+      <fieldset class="<%= form.errors.languages ? 'has-error' : '' %>">
+        <legend><%= t('course.languages') %></legend>
+        <div class="cluster mt-3"><% for (const l of ['en', 'am']) { %><label class="check"><input type="checkbox" name="languages" value="<%= l %>"<% if (has(v.languages, l)) { %> checked<% } %>><span><%= t(`language.${l}`) %></span></label><% } %></div>
+        <%- err('languages') %>
+      </fieldset>
+      <%- include('/partials/field', { form, name: 'cover_image_url', label: t('admin.courses.cover'), type: 'text', optional: true, hint: t('admin.courses.cover_hint') }) %>
+      <label class="check"><input type="checkbox" name="is_featured" value="on"<% if (v.is_featured) { %> checked<% } %>><span><%= t('admin.courses.featured_label') %></span></label>
+    </section>
+
+    <section class="card form">
+      <h2 class="card__title"><%= t('admin.courses.pricing') %></h2>
+      <div class="form-row form-row--3">
+        <%- include('/partials/field', { form, name: 'monthly_amount', label: t('admin.courses.monthly_amount'), optional: true, inputmode: 'decimal', hint: t('admin.courses.etb') }) %>
+        <%- include('/partials/field', { form, name: 'full_amount', label: t('admin.courses.full_amount'), optional: true, inputmode: 'decimal', hint: t('admin.courses.etb') }) %>
+        <%- include('/partials/field', { form, name: 'full_months', label: t('admin.courses.full_months'), type: 'number', optional: true, min: 1, max: 24 }) %>
+      </div>
+      <p class="hint"><%= t('admin.courses.pricing_hint') %></p>
+    </section>
+
+    <% for (const locale of ['en', 'am']) { %>
+      <section class="card form">
+        <h2 class="card__title"><%= t(`admin.courses.content_${locale}`) %></h2>
+        <% if (locale === 'am') { %><p class="hint"><%= t('admin.courses.am_hint') %></p>
+          <%- include('/partials/field', { form, name: 'am_title', label: t('admin.courses.title_am'), optional: true, maxlength: 140 }) %><% } %>
+        <%- include('/partials/field', { form, name: `${locale}_subtitle`, label: t('admin.courses.subtitle'), optional: true, maxlength: 240 }) %>
+        <%- include('/partials/field', { form, name: `${locale}_summary`, label: t('admin.courses.summary'), type: 'textarea', rows: 3, required: locale === 'en', optional: locale !== 'en', hint: t('admin.courses.summary_hint'), maxlength: 600 }) %>
+        <%- include('/partials/field', { form, name: `${locale}_description`, label: t('admin.courses.description'), type: 'textarea', rows: 8, optional: true, hint: t('admin.courses.description_hint'), maxlength: 8000 }) %>
+        <div class="form-row form-row--2">
+          <%- include('/partials/field', { form, name: `${locale}_audience`, label: t('course.audience'), type: 'textarea', rows: 3, optional: true, maxlength: 600 }) %>
+          <%- include('/partials/field', { form, name: `${locale}_outcome`, label: t('course.outcome'), type: 'textarea', rows: 3, optional: true, maxlength: 1000 }) %>
+        </div>
+        <div class="form-row form-row--2">
+          <%- include('/partials/field', { form, name: `${locale}_objectives`, label: t('course.objectives'), type: 'textarea', rows: 6, optional: true, hint: t('admin.courses.one_per_line') }) %>
+          <%- include('/partials/field', { form, name: `${locale}_prerequisites`, label: t('course.prerequisites'), type: 'textarea', rows: 6, optional: true, hint: t('admin.courses.one_per_line') }) %>
+        </div>
+      </section>
+    <% } %>
+
+    <section class="card form">
+      <h2 class="card__title"><%= t('course.curriculum') %></h2>
+      <p class="hint"><%= t('admin.courses.modules_hint') %></p>
+      <%- include('/partials/field', { form, name: 'modules_en', label: t('admin.courses.modules_en'), type: 'textarea', rows: 8, optional: true }) %>
+      <%- include('/partials/field', { form, name: 'modules_am', label: t('admin.courses.modules_am'), type: 'textarea', rows: 8, optional: true }) %>
+    </section>
+
+    <div class="form-actions"><button class="btn btn--primary btn--lg" type="submit"><%= isEdit ? t('common.save_changes') : t('admin.courses.create') %></button><a class="btn btn--ghost" href="<%= href('/admin/courses') %>"><%= t('common.cancel') %></a></div>
+  </form>
+
+  <% if (isEdit) { %>
+  <aside class="stack stack--lg">
+    <section class="card stack">
+      <h2 class="card__title"><%= t('admin.courses.publishing') %></h2>
+      <p class="small muted"><%= t(`admin.courses.status_help_${course.status}`) %></p>
+      <div class="actions-bar">
+        <% for (const [s, cls] of [['published', 'btn--primary'], ['draft', ''], ['archived', 'btn--danger']]) { if (s === course.status) continue; %>
+          <form method="post" action="<%= href(`/admin/courses/${course.id}/status`) %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="status" value="<%= s %>">
+            <button class="btn btn--sm <%= cls %>" type="submit"<% if (s !== 'published') { %> data-confirm="<%= t(`admin.courses.confirm_${s}`) %>"<% } %>><%= t(`admin.courses.action_${s}`) %></button></form>
+        <% } %>
+      </div>
+    </section>
+
+    <form class="card stack" method="post" action="<%= href(`/admin/courses/${course.id}/instructors`) %>">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <h2 class="card__title"><%= t('admin.courses.instructors') %></h2>
+      <% if (instructors.length) { %>
+        <% for (const i of instructors) { const cur = course.instructors.find(x => x.id === i.id); %>
+          <div class="flex-between">
+            <label class="check"><input type="checkbox" name="instructor_ids" value="<%= i.id %>"<% if (cur) { %> checked<% } %>><span><%= i.full_name %></span></label>
+            <select class="select btn--sm w-auto" name="role_<%= i.id %>" aria-label="<%= t('admin.courses.instructor_role') %>"><option value="lead"<% if (!cur || cur.role === 'lead') { %> selected<% } %>><%= t('teach.role_lead') %></option><option value="assistant"<% if (cur && cur.role === 'assistant') { %> selected<% } %>><%= t('teach.role_assistant') %></option></select>
+          </div>
+        <% } %>
+        <button class="btn btn--sm" type="submit"><%= t('admin.courses.save_instructors') %></button>
+      <% } else { %><p class="small subtle"><%= t('admin.courses.no_instructors') %></p><a class="btn btn--sm" href="<%= href('/admin/users') %>"><%= t('admin.users.title') %></a><% } %>
+    </form>
+
+    <section class="card stack">
+      <div class="flex-between"><h2 class="card__title"><%= t('admin.cohorts.title') %></h2><a class="btn btn--sm" href="<%= href(`/admin/cohorts/new?course=${course.id}`) %>"><%- icon('plus', 'icon--sm') %><%= t('admin.cohorts.new') %></a></div>
+      <% if (cohorts.length) { %>
+        <ul class="key-facts"><% for (const co of cohorts) { %><li><a href="<%= href(`/admin/cohorts/${co.id}`) %>"><%= co.name %></a><span class="cluster"><%- badge(co.enrollment_status, t(`enrollment_status.${co.enrollment_status}`)) %></span></li><% } %></ul>
+      <% } else { %><p class="small subtle"><%= t('admin.cohorts.none_for_course') %></p><% } %>
+    </section>
+  </aside>
+  <% } %>
+</div>

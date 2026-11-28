@@ -1,0 +1,58 @@
+<div class="page-title">
+  <div><h1><%= t('teach.title') %></h1><p><%= t('teach.subtitle') %></p></div>
+  <a class="btn" href="<%= href('/teach/profile') %>"><%- icon('user') %><%= t('teach.profile_title') %></a>
+</div>
+
+<div class="stat-grid mb-6">
+  <div class="stat"><span class="stat__label"><%= t('teach.stat_courses') %></span><span class="stat__value"><%= courses.length %></span></div>
+  <div class="stat"><span class="stat__label"><%= t('teach.stat_cohorts') %></span><span class="stat__value"><%= cohorts.filter(c => ['planned', 'active'].includes(c.status)).length %></span></div>
+  <div class="stat"><span class="stat__label"><%= t('teach.stat_students') %></span><span class="stat__value"><%= cohorts.reduce((n, c) => n + c.students.length, 0) %></span></div>
+</div>
+
+<h2 class="h4 mb-4"><%= t('teach.my_courses') %></h2>
+<% if (courses.length) { %>
+  <div class="grid grid--3 mb-7">
+    <% for (const c of courses) { %>
+      <div class="card">
+        <div class="flex-between"><h3 class="card__title"><%= lang === 'am' ? c.title_am : c.title_en %></h3><%- badge(c.status, t(`course_status.${c.status}`)) %></div>
+        <p class="small subtle mt-3"><%= t(`delivery.${c.delivery_mode}`) %><% if (c.duration_weeks) { %> · <%= t('course.weeks', { n: c.duration_weeks }) %><% } %><% if (c.schedule_days.length) { %> · <%= weekdays(c.schedule_days) %><% } %></p>
+        <p class="xsmall subtle mt-2"><%= t(`teach.role_${c.role}`) %></p>
+        <% if (c.status === 'published') { %><a class="link-arrow small mt-4" href="<%= href(`/courses/${c.slug}`) %>"><%= t('teach.view_course_page') %><%- icon('arrow-right', 'icon--sm') %></a><% } %>
+      </div>
+    <% } %>
+  </div>
+<% } else { %>
+  <div class="empty mb-7"><span class="icon-tile"><%- icon('book') %></span><h3><%= t('teach.no_courses') %></h3><p><%= t('teach.no_courses_text') %></p></div>
+<% } %>
+
+<h2 class="h4 mb-4"><%= t('teach.my_cohorts') %></h2>
+<% if (cohorts.length) { %>
+  <div class="grid">
+    <% for (const co of cohorts) { %>
+      <article class="card">
+        <div class="flex-between">
+          <div class="stack stack--sm">
+            <h3 class="card__title"><%= co.name %></h3>
+            <p class="small subtle"><%= co.course ? (lang === 'am' ? co.course.title_am : co.course.title_en) : '' %></p>
+          </div>
+          <%- badge(co.status, t(`cohort_status.${co.status}`)) %>
+        </div>
+        <dl class="dl mt-5">
+          <dt><%= t('teach.dates') %></dt><dd><%= co.starts_on ? `${date(co.starts_on)}${co.ends_on ? ` – ${date(co.ends_on)}` : ''}` : t('course.dates_tba') %></dd>
+          <dt><%= t('course.schedule') %></dt><dd><%= co.slots.length ? co.slots.map(s => `${t(`weekday.${s.weekday}`)} ${time(s.start_time)}–${time(s.end_time)}`).join(', ') : t('course.schedule_tba') %></dd>
+          <dt><%= t('course.format') %></dt><dd><%= co.delivery_mode ? t(`delivery.${co.delivery_mode}`) : t('teach.course_default') %><%= co.location ? ` · ${co.location}` : '' %></dd>
+          <dt><%= t('teach.seats') %></dt><dd><%= t('teach.seats_value', { taken: co.seats_taken, total: co.capacity }) %></dd>
+        </dl>
+        <h4 class="small mt-5 mb-4"><%= t('teach.roster') %></h4>
+        <% if (co.students.length) { %>
+          <div class="table-wrap"><table class="table"><thead><tr><th><%= t('teach.student') %></th><th><%= t('auth.email') %></th><th><%= t('teach.status') %></th></tr></thead><tbody>
+            <% for (const s of co.students) { %><tr><td><%= s.full_name %></td><td class="break"><a href="mailto:<%= s.email %>"><%= s.email %></a></td><td><%- badge(s.status, t(`status.${s.status}`)) %></td></tr><% } %>
+          </tbody></table></div>
+        <% } else { %><p class="small subtle"><%= t('teach.no_students') %></p><% } %>
+      </article>
+    <% } %>
+  </div>
+<% } else { %>
+  <div class="empty"><span class="icon-tile"><%- icon('calendar') %></span><h3><%= t('teach.no_cohorts') %></h3><p><%= t('teach.no_cohorts_text') %></p></div>
+<% } %>
+<p class="xsmall subtle mt-7"><%= t('teach.phase_note') %></p>

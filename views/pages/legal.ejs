@@ -1,0 +1,14 @@
+<section class="page-hero">
+  <div class="container container--narrow">
+    <ol class="breadcrumbs"><li><a href="<%= href('/') %>"><%= t('nav.home') %></a></li><li aria-current="page"><%= page.title %></li></ol>
+    <div class="stack"><h1 class="h1"><%= page.title %></h1><p class="subtle small"><%= t('legal.updated', { date: date(page.updated_at) }) %></p></div>
+  </div>
+</section>
+<section class="section section--tight">
+  <div class="container container--narrow">
+    <% if (page.fallback) { %><div class="alert alert--info mb-6"><%- icon('info') %><div><%= t('legal.english_only') %></div></div><% } %>
+    <article class="prose"<% if (page.fallback) { %> lang="en"<% } %>>
+      <% for (const b of blocks) { %><% if (b.type === 'h') { %><h2><%= b.text %></h2><% } else { %><p><%= b.text %></p><% } %><% } %>
+    </article>
+  </div>
+</section>

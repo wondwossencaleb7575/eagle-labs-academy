@@ -1,0 +1,19 @@
+<div class="page-title"><div><h1><%= t('teach.profile_title') %></h1><p><%= t('teach.profile_subtitle') %></p></div></div>
+<div class="panel-grid">
+  <form class="card form" method="post" action="<%= href('/teach/profile') %>" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="form-row form-row--2">
+      <%- include('/partials/field', { form, name: 'headline_en', label: t('teach.headline_en'), optional: true, maxlength: 160 }) %>
+      <%- include('/partials/field', { form, name: 'headline_am', label: t('teach.headline_am'), optional: true, maxlength: 160 }) %>
+    </div>
+    <%- include('/partials/field', { form, name: 'bio_en', label: t('teach.bio_en'), type: 'textarea', rows: 6, optional: true, maxlength: 4000 }) %>
+    <%- include('/partials/field', { form, name: 'bio_am', label: t('teach.bio_am'), type: 'textarea', rows: 6, optional: true, maxlength: 4000 }) %>
+    <%- include('/partials/field', { form, name: 'photo_url', label: t('teach.photo_url'), type: 'url', optional: true, hint: t('teach.photo_hint') }) %>
+    <div class="form-actions"><button class="btn btn--primary" type="submit"><%= t('common.save') %></button></div>
+  </form>
+  <aside class="card stack">
+    <div class="flex-between"><h2 class="card__title"><%= t('teach.visibility') %></h2><%- badge(me.instructor && me.instructor.is_public ? 'published' : 'draft', me.instructor && me.instructor.is_public ? t('teach.public') : t('teach.private')) %></div>
+    <p class="small muted"><%= t('teach.visibility_note') %></p>
+    <dl class="dl mt-4"><dt><%= t('auth.full_name') %></dt><dd><%= me.full_name %></dd><dt><%= t('auth.email') %></dt><dd><%= me.email %></dd></dl>
+  </aside>
+</div>

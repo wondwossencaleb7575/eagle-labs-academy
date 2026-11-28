@@ -1,0 +1,25 @@
+<div class="page-title"><div><h1><%= t('admin.messages.title') %></h1><p><%= t('admin.messages.subtitle') %></p></div></div>
+<form class="toolbar" method="get" action="<%= href('/admin/messages') %>" data-autosubmit>
+  <div class="field"><label for="status"><%= t('admin.users.status') %></label><select class="select" id="status" name="status"><option value=""><%= t('catalog.all') %></option><% for (const s of ['new', 'read', 'archived']) { %><option value="<%= s %>"<% if (status === s) { %> selected<% } %>><%= t(`message_status.${s}`) %></option><% } %></select></div>
+  <button class="btn" type="submit"><%= t('catalog.apply_filters') %></button>
+</form>
+<% if (rows.length) { %>
+  <div class="stack">
+    <% for (const m of rows) { %>
+      <article class="card">
+        <div class="flex-between">
+          <div><strong><%= m.name %></strong> <span class="subtle small break">· <a href="mailto:<%= m.email %>"><%= m.email %></a><%= m.phone ? ` · ${m.phone}` : '' %></span>
+            <div class="xsmall subtle"><%= datetime(m.created_at) %> · <%= t(`contact.topics.${m.topic}`) %> · <%= t(`language.${m.locale}`) %></div></div>
+          <%- badge(m.status, t(`message_status.${m.status}`)) %>
+        </div>
+        <p class="quote mt-4"><%= m.message %></p>
+        <div class="actions-bar mt-4">
+          <% for (const s of ['new', 'read', 'archived']) { if (s === m.status) continue; %>
+            <form method="post" action="<%= href(`/admin/messages/${m.id}/status`) %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="status" value="<%= s %>"><button class="btn btn--sm" type="submit"><%= t(`admin.messages.mark_${s}`) %></button></form>
+          <% } %>
+          <a class="btn btn--sm btn--ghost" href="mailto:<%= m.email %>"><%- icon('mail', 'icon--sm') %><%= t('admin.messages.reply') %></a>
+        </div>
+      </article>
+    <% } %>
+  </div>
+<% } else { %><div class="empty"><span class="icon-tile"><%- icon('mail') %></span><h3><%= t('admin.messages.none') %></h3></div><% } %>

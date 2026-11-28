@@ -1,0 +1,21 @@
+<div class="page-title"><div><h1><%= t('admin.courses.title') %></h1><p><%= t('admin.courses.subtitle') %></p></div>
+  <a class="btn btn--primary" href="<%= href('/admin/courses/new') %>"><%- icon('plus') %><%= t('admin.courses.new') %></a></div>
+<form class="toolbar" method="get" action="<%= href('/admin/courses') %>" data-autosubmit>
+  <div class="field"><label for="status"><%= t('admin.users.status') %></label><select class="select" id="status" name="status"><option value=""><%= t('catalog.all') %></option><% for (const s of ['published', 'draft', 'archived']) { %><option value="<%= s %>"<% if (status === s) { %> selected<% } %>><%= t(`course_status.${s}`) %></option><% } %></select></div>
+  <button class="btn" type="submit"><%= t('catalog.apply_filters') %></button>
+</form>
+<% if (rows.length) { %>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th><%= t('admin.courses.course') %></th><th><%= t('admin.users.status') %></th><th><%= t('course.format') %></th><th class="num"><%= t('admin.courses.live_cohorts') %></th><th class="num"><%= t('admin.courses.pending') %></th><th><%= t('admin.courses.updated') %></th></tr></thead>
+    <tbody><% for (const c of rows) { %><tr>
+      <td><a class="row-link" href="<%= href(`/admin/courses/${c.id}`) %>"><%= c.title || c.slug %></a><span class="cell-sub">/<%= c.slug %><%= c.category_name ? ` · ${c.category_name}` : '' %><%= c.is_featured ? ` · ${t('admin.courses.featured')}` : '' %></span></td>
+      <td><%- badge(c.status, t(`course_status.${c.status}`)) %></td>
+      <td><%= t(`delivery.${c.delivery_mode}`) %></td>
+      <td class="num"><%= c.live_cohorts %></td>
+      <td class="num"><% if (c.pending) { %><a href="<%= href(`/admin/applications?course=${c.id}`) %>"><%= c.pending %></a><% } else { %>0<% } %></td>
+      <td class="nowrap subtle"><%= date(c.updated_at) %></td>
+    </tr><% } %></tbody>
+  </table></div>
+<% } else { %>
+  <div class="empty"><span class="icon-tile"><%- icon('book') %></span><h3><%= t('admin.courses.none') %></h3><a class="btn btn--primary" href="<%= href('/admin/courses/new') %>"><%= t('admin.courses.new') %></a></div>
+<% } %>

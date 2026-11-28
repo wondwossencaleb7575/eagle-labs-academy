@@ -1,0 +1,188 @@
+<%
+  const c = course.content;
+  const monthly = course.plans.find(p => p.kind === 'monthly');
+  const full = course.plans.find(p => p.kind === 'full_course');
+  const openCohorts = course.cohorts.filter(x => x.accepting);
+  const visibleCohorts = course.cohorts.filter(x => x.status !== 'completed');
+  const leads = course.instructors.filter(i => i.is_public);
+  const mineByCohort = Object.fromEntries(mine.map(m => [m.cohort_id, m]));
+  const applyHref = cohortId => href(`/courses/${course.slug}/apply${cohortId ? `?cohort=${cohortId}` : ''}`);
+  const canApplyRole = !user || hasRole('student');
+  const slotText = co => co.slots.length ? co.slots.map(s => `${t(`weekday.${s.weekday}`)} ${time(s.start_time)}–${time(s.end_time)}`).join(', ') : (course.schedule_days.length ? weekdays(course.schedule_days) : t('course.schedule_tba'));
+%>
+<section class="page-hero">
+  <div class="container">
+    <ol class="breadcrumbs"><li><a href="<%= href('/') %>"><%= t('nav.home') %></a></li><li><a href="<%= href('/courses') %>"><%= t('nav.courses') %></a></li><li aria-current="page"><%= c.title %></li></ol>
+    <div class="course-hero">
+      <div class="stack stack--lg">
+        <div class="cluster">
+          <% if (course.category_name_en) { %><span class="eyebrow"><%= pick({ name_en: course.category_name_en, name_am: course.category_name_am }, 'name') %></span><% } %>
+          <span class="badge badge--plain"><%= t(`level.${course.level}`) %></span>
+          <% if (openCohorts.length) { %><span class="badge badge--ok"><%= t('course.enrolling_now') %></span><% } %>
+        </div>
+        <h1 class="h1"><%= c.title %></h1>
+        <% if (c.subtitle) { %><p class="lead"><%= c.subtitle %></p><% } %>
+        <div class="cluster">
+          <span class="tag"><%- icon(course.delivery_mode, 'icon--sm') %><%= t(`delivery.${course.delivery_mode}`) %></span>
+          <% if (course.duration_weeks) { %><span class="tag"><%- icon('clock', 'icon--sm') %><%= t('course.weeks', { n: course.duration_weeks }) %></span><% } %>
+          <% if (course.session_count) { %><span class="tag"><%- icon('layers', 'icon--sm') %><%= t('course.sessions', { n: course.session_count }) %></span><% } %>
+          <% if (course.schedule_days.length) { %><span class="tag"><%- icon('calendar', 'icon--sm') %><%= weekdays(course.schedule_days) %></span><% } %>
+          <span class="tag"><%- icon('globe', 'icon--sm') %><%= course.languages.map(l => t(`language.${l}`)).join(' · ') %></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="container course-hero">
+    <div>
+      <% if (course.cover_image_url) { %><div class="course-cover mb-6"><img src="<%= course.cover_image_url %>" alt="" width="1280" height="720"></div><% } %>
+      <nav class="content-nav" aria-label="<%= t('course.sections') %>">
+        <a href="#overview"><%= t('course.overview') %></a>
+        <% if (c.objectives.length) { %><a href="#objectives"><%= t('course.objectives') %></a><% } %>
+        <% if (course.modules.length) { %><a href="#curriculum"><%= t('course.curriculum') %></a><% } %>
+        <a href="#intakes"><%= t('course.intakes') %></a>
+        <% if (course.faqs.length) { %><a href="#faq"><%= t('course.faq') %></a><% } %>
+      </nav>
+
+      <div class="block" id="overview">
+        <h2><%= t('course.overview') %></h2>
+        <div class="prose">
+          <% if (c.summary) { %><p class="lead"><%= c.summary %></p><% } %>
+          <% for (const para of String(c.description || '').split(/\n{2,}/).filter(Boolean)) { %><p class="pre-line"><%= para %></p><% } %>
+        </div>
+        <% if (c.audience || c.outcome) { %>
+          <div class="grid grid--2 mt-6">
+            <% if (c.audience) { %><div class="card card--flat"><span class="icon-tile mb-4"><%- icon('users') %></span><h3 class="card__title"><%= t('course.audience') %></h3><p class="muted small mt-2"><%= c.audience %></p></div><% } %>
+            <% if (c.outcome) { %><div class="card card--flat"><span class="icon-tile mb-4"><%- icon('target') %></span><h3 class="card__title"><%= t('course.outcome') %></h3><p class="muted small mt-2"><%= c.outcome %></p></div><% } %>
+          </div>
+        <% } %>
+      </div>
+
+      <% if (c.objectives.length) { %>
+        <div class="block" id="objectives">
+          <h2><%= t('course.objectives') %></h2>
+          <ul class="checklist checklist--2"><% for (const o of c.objectives) { %><li><%- icon('check') %><span><%= o %></span></li><% } %></ul>
+        </div>
+      <% } %>
+
+      <% if (course.modules.length) { %>
+        <div class="block" id="curriculum">
+          <h2><%= t('course.curriculum') %></h2>
+          <ol class="modules">
+            <% course.modules.forEach((m, i) => { %>
+              <li class="module"><span class="module__n"><%= String(i + 1).padStart(2, '0') %></span><div><h3><%= pick(m, 'title') %></h3><% if (pick(m, 'summary')) { %><p><%= pick(m, 'summary') %></p><% } %></div></li>
+            <% }) %>
+          </ol>
+        </div>
+      <% } %>
+
+      <% if (c.prerequisites.length) { %>
+        <div class="block">
+          <h2><%= t('course.prerequisites') %></h2>
+          <ul class="checklist"><% for (const p of c.prerequisites) { %><li><%- icon('check') %><span><%= p %></span></li><% } %></ul>
+        </div>
+      <% } %>
+
+      <div class="block" id="intakes">
+        <h2><%= t('course.intakes') %></h2>
+        <% if (visibleCohorts.length) { %>
+          <div class="cohort-list">
+            <% for (const co of visibleCohorts) { const my = mineByCohort[co.id]; %>
+              <article class="cohort">
+                <div class="cohort__head">
+                  <div class="stack stack--sm">
+                    <h3 class="card__title"><%= co.name %></h3>
+                    <div class="cohort__meta">
+                      <span><%- icon('calendar', 'icon--sm') %><%= co.starts_on ? `${date(co.starts_on)}${co.ends_on ? ` – ${date(co.ends_on)}` : ''}` : t('course.dates_tba') %></span>
+                      <span><%- icon('clock', 'icon--sm') %><%= slotText(co) %></span>
+                      <span><%- icon(co.delivery_mode || course.delivery_mode, 'icon--sm') %><%= t(`delivery.${co.delivery_mode || course.delivery_mode}`) %><%= co.location ? ` · ${co.location}` : '' %></span>
+                      <% if (co.languages && co.languages.length) { %><span><%- icon('globe', 'icon--sm') %><%= co.languages.map(l => t(`language.${l}`)).join(' · ') %></span><% } %>
+                    </div>
+                  </div>
+                  <% if (my) { %>
+                    <a class="btn btn--sm" href="<%= href(`/applications/${my.id}`) %>"><%= t(`status.${my.status}`) %><%- icon('arrow-right', 'icon--sm') %></a>
+                  <% } else if (co.accepting && canApplyRole) { %>
+                    <a class="btn btn--primary btn--sm" href="<%= applyHref(co.id) %>"><%= t('course.apply') %><%- icon('arrow-right', 'icon--sm') %></a>
+                  <% } else if (co.is_full) { %>
+                    <span class="badge badge--warn"><%= t('course.full') %></span>
+                  <% } else { %>
+                    <span class="badge badge--muted"><%= t('course.not_open') %></span>
+                  <% } %>
+                </div>
+                <div>
+                  <progress class="meter<%= co.is_full ? ' meter--full' : '' %>" max="<%= co.capacity %>" value="<%= co.seats_taken %>" aria-label="<%= t('course.seats_label') %>"></progress>
+                  <p class="xsmall subtle mt-2"><%= co.is_full ? t('course.no_seats') : t('course.seats_left', { n: co.seats_left, total: co.capacity }) %><% if (co.enrollment_deadline) { %> · <%= t('course.apply_by', { date: date(co.enrollment_deadline) }) %><% } %></p>
+                </div>
+              </article>
+            <% } %>
+          </div>
+        <% } else { %>
+          <div class="empty">
+            <span class="icon-tile"><%- icon('calendar') %></span>
+            <h3><%= t('course.no_intakes_title') %></h3>
+            <p><%= t('course.no_intakes_text') %></p>
+            <a class="btn" href="<%= href('/contact?topic=courses') %>"><%= t('course.ask_about') %></a>
+          </div>
+        <% } %>
+      </div>
+
+      <% if (leads.length) { %>
+        <div class="block">
+          <h2><%= t('course.instructors') %></h2>
+          <div class="grid">
+            <% for (const p of leads) { %>
+              <article class="card instructor">
+                <% if (p.photo_url) { %><img class="instructor__photo" src="<%= p.photo_url %>" alt="<%= p.full_name %>" loading="lazy" width="120" height="120"><% } else { %><span class="instructor__initials" aria-hidden="true"><%= initials(p.full_name) %></span><% } %>
+                <div class="stack stack--sm"><h3 class="h4"><%= p.full_name %></h3><% if (pick(p, 'headline')) { %><p class="accent small"><%= pick(p, 'headline') %></p><% } %><% if (pick(p, 'bio')) { %><p class="muted small pre-line"><%= pick(p, 'bio') %></p><% } %></div>
+              </article>
+            <% } %>
+          </div>
+        </div>
+      <% } %>
+
+      <% if (course.faqs.length) { %>
+        <div class="block" id="faq">
+          <h2><%= t('course.faq') %></h2>
+          <div class="faq"><% for (const f of course.faqs) { %><details><summary><%= pick(f, 'question') %><%- icon('plus') %></summary><div class="pre-line"><%= pick(f, 'answer') %></div></details><% } %></div>
+        </div>
+      <% } %>
+    </div>
+
+    <aside>
+      <div class="card sticky-card">
+        <div class="stack stack--lg">
+          <div>
+            <p class="xsmall subtle"><%= t('course.price') %></p>
+            <% if (course.plans.length) { %>
+              <div class="plan-list mt-2">
+                <% if (monthly) { %><div class="plan"><span class="plan__amount"><%= money(monthly.amount, monthly.currency) %></span><span class="small subtle"><%= t('course.per_month') %></span></div><% } %>
+                <% if (full) { %><div class="plan"><span class="plan__amount"><%= money(full.amount, full.currency) %></span><span class="small subtle"><%= t('course.full_course_months', { n: full.months }) %></span></div><% } %>
+              </div>
+            <% } else { %><p class="h4 mt-2"><%= t('course.price_tba') %></p><% } %>
+          </div>
+          <ul class="key-facts">
+            <li><span class="k"><%- icon(course.delivery_mode, 'icon--sm') %><%= t('course.format') %></span><span class="v"><%= t(`delivery.${course.delivery_mode}`) %></span></li>
+            <li><span class="k"><%- icon('clock', 'icon--sm') %><%= t('course.duration') %></span><span class="v"><%= course.duration_weeks ? t('course.weeks', { n: course.duration_weeks }) : t('course.tba') %></span></li>
+            <% if (course.session_count) { %><li><span class="k"><%- icon('layers', 'icon--sm') %><%= t('course.sessions_label') %></span><span class="v"><%= course.session_count %></span></li><% } %>
+            <li><span class="k"><%- icon('calendar', 'icon--sm') %><%= t('course.schedule') %></span><span class="v"><%= course.schedule_days.length ? weekdays(course.schedule_days) : t('course.tba') %></span></li>
+            <li><span class="k"><%- icon('globe', 'icon--sm') %><%= t('course.languages') %></span><span class="v"><%= course.languages.map(l => t(`language.${l}`)).join(', ') %></span></li>
+            <li><span class="k"><%- icon('target', 'icon--sm') %><%= t('course.level') %></span><span class="v"><%= t(`level.${course.level}`) %></span></li>
+          </ul>
+          <% if (mine.length) { %>
+            <a class="btn btn--block" href="<%= href(`/applications/${mine[0].id}`) %>"><%= t('course.view_application') %></a>
+          <% } else if (openCohorts.length && canApplyRole) { %>
+            <a class="btn btn--primary btn--lg btn--block" href="<%= applyHref(openCohorts.length === 1 ? openCohorts[0].id : null) %>"><%= t('course.apply_now') %><%- icon('arrow-right') %></a>
+            <p class="xsmall subtle text-center"><%= t('course.apply_note') %></p>
+          <% } else if (openCohorts.length) { %>
+            <p class="small subtle"><%= t('course.students_only') %></p>
+          <% } else { %>
+            <a class="btn btn--block" href="<%= href('/contact?topic=courses') %>"><%= t('course.ask_about') %></a>
+            <p class="xsmall subtle text-center"><%= t('course.no_open_note') %></p>
+          <% } %>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>

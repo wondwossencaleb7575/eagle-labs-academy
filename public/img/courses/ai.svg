@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="">
+  <defs>
+    <radialGradient id="g" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#172880"/><stop offset=".5" stop-color="#0b0f22"/><stop offset="1" stop-color="#07080a"/></radialGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#g)"/>
+  <g stroke="#6f86ff" stroke-opacity=".35" stroke-width="1.2">
+    <path d="M120 80L250 130M120 180L250 130M120 280L250 230M120 180L250 230M120 80L250 230M120 280L250 130M250 130L390 100M250 130L390 180M250 230L390 180M250 230L390 260M250 130L390 260M250 230L390 100M390 100L520 180M390 180L520 180M390 260L520 180"/>
+  </g>
+  <g fill="#07080a" stroke="#8fa2ff" stroke-width="2">
+    <circle cx="120" cy="80" r="9"/><circle cx="120" cy="180" r="9"/><circle cx="120" cy="280" r="9"/>
+    <circle cx="250" cy="130" r="11"/><circle cx="250" cy="230" r="11"/>
+    <circle cx="390" cy="100" r="11"/><circle cx="390" cy="180" r="11"/><circle cx="390" cy="260" r="11"/>
+  </g>
+  <circle cx="520" cy="180" r="22" fill="#3d5cff"/><circle cx="520" cy="180" r="36" fill="none" stroke="#3d5cff" stroke-opacity=".4"/>
+  <circle cx="520" cy="180" r="52" fill="none" stroke="#3d5cff" stroke-opacity=".18"/>
+  <path d="M520 166l3.6 10.4 10.4 3.6-10.4 3.6L520 194l-3.6-10.4L506 180l10.4-3.6z" fill="#fff"/>
+</svg>

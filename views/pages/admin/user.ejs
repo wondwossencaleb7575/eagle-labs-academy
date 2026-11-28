@@ -1,0 +1,83 @@
+<a class="back-link" href="<%= href('/admin/users') %>"><%- icon('arrow-left', 'icon--sm') %><%= t('admin.users.title') %></a>
+<div class="page-title">
+  <div class="cluster"><span class="avatar avatar--lg"><%= initials(u.full_name) %></span><div><h1><%= u.full_name %></h1><p class="break"><%= u.email %></p></div></div>
+  <%- badge(u.status, t(`user_status.${u.status}`)) %>
+</div>
+
+<div class="panel-grid">
+  <div class="stack stack--lg">
+    <section class="card">
+      <h2 class="card__title mb-4"><%= t('admin.users.details') %></h2>
+      <dl class="dl">
+        <dt><%= t('auth.phone') %></dt><dd><%= u.phone || '—' %></dd>
+        <dt><%= t('admin.users.email_status') %></dt><dd><%= u.email_verified_at ? t('admin.users.verified_on', { date: date(u.email_verified_at) }) : t('admin.users.unverified') %></dd>
+        <dt><%= t('account.language') %></dt><dd><%= t(`language.${u.locale}`) %></dd>
+        <dt><%= t('admin.users.joined') %></dt><dd><%= datetime(u.created_at) %></dd>
+        <dt><%= t('admin.users.last_login') %></dt><dd><%= u.last_login_at ? datetime(u.last_login_at) : '—' %></dd>
+        <% if (u.student) { %>
+          <dt><%= t('account.city') %></dt><dd><%= u.student.city || '—' %></dd>
+          <dt><%= t('account.country') %></dt><dd><%= u.student.country || '—' %></dd>
+          <dt><%= t('account.education') %></dt><dd><%= u.student.education_level ? t(`education.${u.student.education_level}`) : '—' %></dd>
+          <dt><%= t('account.occupation') %></dt><dd><%= u.student.occupation || '—' %></dd>
+        <% } %>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2 class="card__title mb-4"><%= t('admin.users.applications') %></h2>
+      <% if (apps.length) { %>
+        <div class="table-wrap"><table class="table"><tbody>
+          <% for (const a of apps) { %><tr><td><a class="row-link" href="<%= href(`/admin/applications/${a.id}`) %>"><%= a.course_title_en %></a><span class="cell-sub"><%= a.cohort_name %></span></td><td><%- badge(a.status, t(`status.${a.status}`)) %></td><td class="nowrap subtle"><%= date(a.created_at) %></td></tr><% } %>
+        </tbody></table></div>
+      <% } else { %><p class="small subtle"><%= t('admin.users.no_applications') %></p><% } %>
+    </section>
+
+    <% if (u.roles.includes('instructor')) { %>
+      <form class="card form" method="post" action="<%= href(`/admin/users/${u.id}/instructor-profile`) %>" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <h2 class="card__title"><%= t('admin.users.instructor_profile') %></h2>
+        <div class="form-row form-row--2">
+          <%- include('/partials/field', { form, name: 'headline_en', label: t('teach.headline_en'), optional: true }) %>
+          <%- include('/partials/field', { form, name: 'headline_am', label: t('teach.headline_am'), optional: true }) %>
+        </div>
+        <%- include('/partials/field', { form, name: 'bio_en', label: t('teach.bio_en'), type: 'textarea', rows: 5, optional: true }) %>
+        <%- include('/partials/field', { form, name: 'bio_am', label: t('teach.bio_am'), type: 'textarea', rows: 5, optional: true }) %>
+        <div class="form-row form-row--2">
+          <%- include('/partials/field', { form, name: 'photo_url', label: t('teach.photo_url'), type: 'url', optional: true, hint: t('teach.photo_hint') }) %>
+          <%- include('/partials/field', { form, name: 'position', label: t('admin.common.position'), type: 'number', optional: true, min: 0, hint: t('admin.common.position_hint') }) %>
+        </div>
+        <label class="check"><input type="checkbox" name="is_public" value="on"<% if (form.values.is_public) { %> checked<% } %>><span><%= t('admin.users.show_publicly') %></span></label>
+        <div class="form-actions"><button class="btn btn--primary" type="submit"><%= t('common.save') %></button></div>
+      </form>
+    <% } %>
+  </div>
+
+  <aside class="stack stack--lg">
+    <section class="card">
+      <h2 class="card__title mb-4"><%= t('admin.users.roles') %></h2>
+      <div class="stack">
+        <% for (const r of ['student', 'instructor', 'admin']) { const has = u.roles.includes(r); %>
+          <form class="flex-between" method="post" action="<%= href(`/admin/users/${u.id}/roles`) %>">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="role" value="<%= r %>"><input type="hidden" name="op" value="<%= has ? 'revoke' : 'grant' %>">
+            <span class="cluster"><%- icon(has ? 'check-circle' : 'plus', 'icon--sm') %><%= t(`role.${r}`) %></span>
+            <% if (u.id === user.id && r === 'admin') { %><span class="xsmall subtle"><%= t('admin.users.you') %></span>
+            <% } else { %><button class="btn btn--sm <%= has ? 'btn--danger' : '' %>" type="submit" data-confirm="<%= t(has ? 'admin.users.confirm_revoke' : 'admin.users.confirm_grant', { role: t(`role.${r}`), name: u.full_name }) %>"><%= has ? t('admin.users.revoke') : t('admin.users.grant') %></button><% } %>
+          </form>
+        <% } %>
+      </div>
+      <p class="xsmall subtle mt-4"><%= t('admin.users.roles_note') %></p>
+    </section>
+    <% if (u.id !== user.id) { %>
+      <form class="card stack" method="post" action="<%= href(`/admin/users/${u.id}/status`) %>">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <h2 class="card__title"><%= t('admin.users.account_status') %></h2>
+        <% if (u.status === 'active') { %>
+          <p class="small muted"><%= t('admin.users.suspend_note') %></p>
+          <input type="hidden" name="status" value="suspended"><button class="btn btn--danger" type="submit" data-confirm="<%= t('admin.users.confirm_suspend', { name: u.full_name }) %>"><%= t('admin.users.suspend') %></button>
+        <% } else { %>
+          <input type="hidden" name="status" value="active"><button class="btn btn--success" type="submit"><%= t('admin.users.reactivate') %></button>
+        <% } %>
+      </form>
+    <% } %>
+  </aside>
+</div>

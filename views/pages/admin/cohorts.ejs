@@ -1,0 +1,22 @@
+<div class="page-title"><div><h1><%= t('admin.cohorts.title') %></h1><p><%= t('admin.cohorts.subtitle') %></p></div>
+  <a class="btn btn--primary" href="<%= href('/admin/cohorts/new') %>"><%- icon('plus') %><%= t('admin.cohorts.new') %></a></div>
+<form class="toolbar" method="get" action="<%= href('/admin/cohorts') %>" data-autosubmit>
+  <div class="field"><label for="course"><%= t('admin.applications.course') %></label><select class="select" id="course" name="course"><option value=""><%= t('catalog.all') %></option><% for (const c of courseRows) { %><option value="<%= c.id %>"<% if (filters.courseId === c.id) { %> selected<% } %>><%= c.title || c.slug %></option><% } %></select></div>
+  <div class="field"><label for="status"><%= t('admin.users.status') %></label><select class="select" id="status" name="status"><option value=""><%= t('catalog.all') %></option><% for (const s of ['planned', 'active', 'completed', 'cancelled']) { %><option value="<%= s %>"<% if (filters.status === s) { %> selected<% } %>><%= t(`cohort_status.${s}`) %></option><% } %></select></div>
+  <button class="btn" type="submit"><%= t('catalog.apply_filters') %></button>
+</form>
+<% if (rows.length) { %>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th><%= t('admin.cohorts.cohort') %></th><th><%= t('admin.users.status') %></th><th><%= t('admin.cohorts.enrollment') %></th><th><%= t('teach.dates') %></th><th class="num"><%= t('teach.seats') %></th><th class="num"><%= t('admin.courses.pending') %></th></tr></thead>
+    <tbody><% for (const co of rows) { %><tr>
+      <td><a class="row-link" href="<%= href(`/admin/cohorts/${co.id}`) %>"><%= co.name %></a><span class="cell-sub"><%= co.course_title %></span></td>
+      <td><%- badge(co.status, t(`cohort_status.${co.status}`)) %></td>
+      <td><%- badge(co.enrollment_status, t(`enrollment_status.${co.enrollment_status}`)) %></td>
+      <td class="nowrap"><%= co.starts_on ? date(co.starts_on) : '—' %><span class="cell-sub"><%= co.ends_on ? date(co.ends_on) : '' %></span></td>
+      <td class="num"><%= co.seats_taken %> / <%= co.capacity %></td>
+      <td class="num"><% if (co.pending) { %><a href="<%= href(`/admin/applications?status=submitted`) %>"><%= co.pending %></a><% } else { %>0<% } %></td>
+    </tr><% } %></tbody>
+  </table></div>
+<% } else { %>
+  <div class="empty"><span class="icon-tile"><%- icon('calendar') %></span><h3><%= t('admin.cohorts.none') %></h3><p><%= t('admin.cohorts.none_text') %></p><a class="btn btn--primary" href="<%= href('/admin/cohorts/new') %>"><%= t('admin.cohorts.new') %></a></div>
+<% } %>

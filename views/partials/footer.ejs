@@ -1,0 +1,45 @@
+<footer class="site-footer">
+  <div class="container">
+    <div class="site-footer__grid">
+      <div class="stack">
+        <a class="brand" href="<%= href('/') %>">
+          <img src="/img/brand/emblem-64.png" width="32" height="32" alt="">
+          <span class="brand__text"><%= t('brand.short') %><small><%= t('brand.academy') %></small></span>
+        </a>
+        <p class="muted small"><%= t('footer.about') %></p>
+        <p class="tagline"><%= t('brand.tagline') %></p>
+      </div>
+      <div>
+        <h3><%= t('footer.learn') %></h3>
+        <ul>
+          <li><a href="<%= href('/courses') %>"><%= t('nav.courses') %></a></li>
+          <li><a href="<%= href('/faq') %>"><%= t('nav.faq') %></a></li>
+          <li><a href="<%= href('/register') %>"><%= t('nav.register') %></a></li>
+          <li><a href="<%= href('/login') %>"><%= t('nav.login') %></a></li>
+        </ul>
+      </div>
+      <div>
+        <h3><%= t('footer.academy') %></h3>
+        <ul>
+          <li><a href="<%= href('/about') %>"><%= t('nav.about') %></a></li>
+          <li><a href="<%= href('/contact') %>"><%= t('nav.contact') %></a></li>
+          <li><a href="<%= href('/privacy') %>"><%= t('footer.privacy') %></a></li>
+          <li><a href="<%= href('/terms') %>"><%= t('footer.terms') %></a></li>
+        </ul>
+      </div>
+      <div>
+        <h3><%= t('footer.contact') %></h3>
+        <ul>
+          <li><a href="mailto:<%= config.contactEmail %>"><%= config.contactEmail %></a></li>
+          <li><a href="https://t.me/Yahweh_calu" rel="noopener" target="_blank"><%= t('footer.telegram') %></a></li>
+          <li><a href="https://www.instagram.com/yahweh_calu/" rel="noopener" target="_blank">Instagram</a></li>
+          <li><a href="https://www.tiktok.com/@yahweh_calu" rel="noopener" target="_blank">TikTok</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="site-footer__bottom">
+      <span>© <%= new Date().getFullYear() %> <%= t('footer.copyright') %></span>
+      <a class="lang-switch" href="/<%= otherLang %><%= pathNoLang === '/' ? '' : pathNoLang %>" hreflang="<%= otherLang %>" lang="<%= otherLang %>"><%- icon('globe', 'icon--sm') %><%= t('lang.switch_to') %></a>
+    </div>
+  </div>
+</footer>

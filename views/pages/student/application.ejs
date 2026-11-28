@@ -1,0 +1,62 @@
+<a class="back-link" href="<%= href('/dashboard') %>"><%- icon('arrow-left', 'icon--sm') %><%= t('nav.my_applications') %></a>
+<div class="page-title">
+  <div>
+    <h1><%= lang === 'am' ? app.course_title_am : app.course_title_en %></h1>
+    <p><%= app.cohort_name %><% if (app.starts_on) { %> · <%= t('dashboard.starts', { date: date(app.starts_on) }) %><% } %></p>
+  </div>
+  <%- badge(app.status, t(`status.${app.status}`)) %>
+</div>
+
+<div class="panel-grid">
+  <div class="stack stack--lg">
+    <div class="alert alert--<%= { approved: 'success', active: 'success', rejected: 'error', cancelled: 'error', info_requested: 'warn' }[app.status] || 'info' %>">
+      <%- icon(app.status === 'approved' || app.status === 'active' ? 'check-circle' : 'info') %>
+      <div><%= t(`status_help.${app.status}`) %></div>
+    </div>
+
+    <% if (app.decision_message) { %>
+      <div class="card">
+        <h2 class="card__title mb-4"><%= t('applications.message_from_team') %></h2>
+        <p class="quote"><%= app.decision_message %></p>
+      </div>
+    <% } %>
+
+    <% if (app.status === 'info_requested') { %>
+      <form class="card form" method="post" action="<%= href(`/applications/${app.id}/reply`) %>">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <h2 class="card__title"><%= t('applications.reply_title') %></h2>
+        <div class="field"><label for="reply"><%= t('applications.reply_label') %></label><textarea class="textarea" id="reply" name="message" rows="4" maxlength="2000" required></textarea></div>
+        <div class="form-actions"><button class="btn btn--primary" type="submit"><%= t('applications.reply_submit') %></button></div>
+      </form>
+    <% } %>
+
+    <div class="card">
+      <h2 class="card__title mb-4"><%= t('applications.your_answers') %></h2>
+      <dl class="dl">
+        <% if (app.quoted_amount) { %><dt><%= t('applications.price_option') %></dt><dd><%= money(app.quoted_amount, app.quoted_currency) %> · <%= app.quoted_months === 1 ? t('apply.plan_monthly') : t('apply.plan_full', { n: app.quoted_months }) %></dd><% } %>
+        <dt><%= t('apply.preferred_language') %></dt><dd><%= app.preferred_language ? t(`language.${app.preferred_language}`) : '—' %></dd>
+        <dt><%= t('apply.motivation') %></dt><dd class="pre-line"><%= app.motivation || '—' %></dd>
+        <dt><%= t('apply.experience') %></dt><dd class="pre-line"><%= app.experience || '—' %></dd>
+        <dt><%= t('apply.has_laptop') %></dt><dd><%= app.has_laptop == null ? '—' : app.has_laptop ? t('common.yes') : t('common.no') %></dd>
+      </dl>
+    </div>
+  </div>
+
+  <aside class="stack stack--lg">
+    <div class="card">
+      <h2 class="card__title mb-4"><%= t('applications.history') %></h2>
+      <ol class="history">
+        <% for (const ev of app.events) { %>
+          <li><div><strong><%= t(`status.${ev.to_status}`) %></strong><div class="when"><%= datetime(ev.created_at) %></div><% if (ev.message) { %><p class="quote mt-2"><%= ev.message %></p><% } %></div></li>
+        <% } %>
+      </ol>
+    </div>
+    <% if (['submitted', 'info_requested', 'approved'].includes(app.status)) { %>
+      <form method="post" action="<%= href(`/applications/${app.id}/withdraw`) %>">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button class="btn btn--danger btn--block" type="submit" data-confirm="<%= t('applications.withdraw_confirm') %>"><%= t('applications.withdraw') %></button>
+      </form>
+    <% } %>
+    <a class="btn btn--ghost btn--block" href="<%= href(`/courses/${app.course_slug}`) %>"><%= t('applications.view_course') %></a>
+  </aside>
+</div>

@@ -1,0 +1,21 @@
+<div class="auth-head">
+  <span class="icon-tile"><%- icon('shield') %></span>
+  <h1 class="h3"><%= t('auth.reset.title') %></h1>
+</div>
+<div class="card">
+  <% if (!valid) { %>
+    <div class="stack stack--lg">
+      <div class="alert alert--error"><%- icon('alert') %><div><%= t('auth.reset.invalid') %></div></div>
+      <a class="btn btn--primary btn--block" href="<%= href('/forgot-password') %>"><%= t('auth.reset.request_new') %></a>
+    </div>
+  <% } else { %>
+    <form class="form" method="post" action="<%= href('/reset-password') %>" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="token" value="<%= token %>">
+      <%- include('/partials/field', { form, name: 'password', label: t('auth.new_password'), type: 'password', required: true, autocomplete: 'new-password', hint: t('auth.password_hint') }) %>
+      <%- include('/partials/field', { form, name: 'password_confirm', label: t('auth.password_confirm'), type: 'password', required: true, autocomplete: 'new-password' }) %>
+      <button class="btn btn--primary btn--lg btn--block" type="submit"><%= t('auth.reset.submit') %></button>
+    </form>
+  <% } %>
+</div>
+<p class="auth-foot"><a href="<%= href('/login') %>"><%= t('auth.back_to_login') %></a></p>

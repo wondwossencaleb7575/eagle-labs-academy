@@ -1,0 +1,34 @@
+<div class="page-title"><div><h1><%= t('account.title') %></h1><p><%= me.email %><% if (me.email_verified_at) { %> · <%= t('account.verified') %><% } %></p></div></div>
+
+<div class="panel-grid">
+  <form class="card form" method="post" action="<%= href('/account') %>" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <h2 class="card__title"><%= t('account.profile') %></h2>
+    <div class="form-row form-row--2">
+      <%- include('/partials/field', { form, name: 'full_name', label: t('auth.full_name'), required: true, autocomplete: 'name', maxlength: 120 }) %>
+      <%- include('/partials/field', { form, name: 'phone', label: t('auth.phone'), type: 'tel', optional: true, autocomplete: 'tel', inputmode: 'tel' }) %>
+    </div>
+    <%- include('/partials/field', { form, name: 'locale', label: t('account.language'), type: 'select', hint: t('account.language_hint'), options: [['en', t('language.en')], ['am', t('language.am')]] }) %>
+    <% if (hasRole('student')) { %>
+      <div class="form-row form-row--2">
+        <%- include('/partials/field', { form, name: 'city', label: t('account.city'), optional: true, autocomplete: 'address-level2', maxlength: 80 }) %>
+        <%- include('/partials/field', { form, name: 'country', label: t('account.country'), optional: true, autocomplete: 'country-name', maxlength: 80 }) %>
+      </div>
+      <div class="form-row form-row--2">
+        <%- include('/partials/field', { form, name: 'education_level', label: t('account.education'), type: 'select', optional: true, options: [['', t('apply.choose')], ...education.map(e => [e, t(`education.${e}`)])] }) %>
+        <%- include('/partials/field', { form, name: 'occupation', label: t('account.occupation'), optional: true, maxlength: 120 }) %>
+      </div>
+    <% } %>
+    <div class="form-actions"><button class="btn btn--primary" type="submit"><%= t('common.save') %></button></div>
+  </form>
+
+  <form class="card form" method="post" action="<%= href('/account/password') %>" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <h2 class="card__title"><%= t('account.password') %></h2>
+    <%- include('/partials/field', { form: pwForm, name: 'current_password', label: t('account.current_password'), type: 'password', required: true, autocomplete: 'current-password' }) %>
+    <%- include('/partials/field', { form: pwForm, name: 'password', label: t('auth.new_password'), type: 'password', required: true, autocomplete: 'new-password', hint: t('auth.password_hint') }) %>
+    <%- include('/partials/field', { form: pwForm, name: 'password_confirm', label: t('auth.password_confirm'), type: 'password', required: true, autocomplete: 'new-password' }) %>
+    <p class="xsmall subtle"><%= t('account.password_note') %></p>
+    <div class="form-actions"><button class="btn" type="submit"><%= t('account.change_password') %></button></div>
+  </form>
+</div>

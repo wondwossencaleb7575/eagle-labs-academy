@@ -1,0 +1,17 @@
+<div class="auth-head">
+  <img src="/img/brand/emblem-64.png" alt="" width="48" height="48">
+  <h1 class="h3"><%= t('auth.login.title') %></h1>
+  <p class="muted small"><%= t('auth.login.subtitle') %></p>
+</div>
+<div class="card">
+  <form class="form" method="post" action="<%= href('/login') %>" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <input type="hidden" name="next" value="<%= next %>">
+    <% if (typeof error !== 'undefined' && error) { %><div class="alert alert--error" role="alert"><%- icon('alert') %><div><%= t(error) %></div></div><% } %>
+    <%- include('/partials/field', { form, name: 'email', label: t('auth.email'), type: 'email', required: true, autocomplete: 'email' }) %>
+    <%- include('/partials/field', { form, name: 'password', label: t('auth.password'), type: 'password', required: true, autocomplete: 'current-password' }) %>
+    <div class="flex-between small"><span></span><a href="<%= href('/forgot-password') %>"><%= t('auth.login.forgot') %></a></div>
+    <button class="btn btn--primary btn--lg btn--block" type="submit"><%= t('auth.login.submit') %></button>
+  </form>
+</div>
+<p class="auth-foot"><%= t('auth.login.no_account') %> <a href="<%= href(`/register?next=${encodeURIComponent(next)}`) %>"><%= t('auth.login.create') %></a></p>

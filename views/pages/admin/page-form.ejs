@@ -1,0 +1,15 @@
+<div class="page-title"><div><h1><%= t(`admin.pages.${slug}`) %></h1><p><%= t('admin.pages.subtitle') %></p></div>
+  <a class="btn btn--sm" href="<%= href(`/${slug}`) %>" target="_blank" rel="noopener"><%- icon('external', 'icon--sm') %><%= t('admin.courses.view_live') %></a></div>
+<div class="alert alert--warn mb-6"><%- icon('alert') %><div><%= t('admin.pages.legal_note') %></div></div>
+<div class="stack stack--xl">
+  <% for (const locale of ['en', 'am']) { const p = versions.find(x => x.locale === locale) || {}; %>
+    <form class="card form" method="post" action="<%= href(`/admin/pages/${slug}/${locale}`) %>">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="flex-between"><h2 class="card__title"><%= t(`language.${locale}`) %></h2><% if (p.updated_at) { %><span class="xsmall subtle"><%= t('legal.updated', { date: datetime(p.updated_at) }) %></span><% } %></div>
+      <% if (locale === 'am') { %><p class="hint"><%= t('admin.pages.am_hint') %></p><% } %>
+      <div class="field"><label for="t-<%= locale %>"><%= t('admin.pages.page_title') %></label><input class="input" id="t-<%= locale %>" name="title" value="<%= p.title || '' %>" maxlength="160"<% if (locale === 'en') { %> required<% } %>></div>
+      <div class="field"><label for="b-<%= locale %>"><%= t('admin.pages.body') %></label><textarea class="textarea textarea--tall textarea--code" id="b-<%= locale %>" name="body" rows="18"><%= p.body || '' %></textarea><p class="hint"><%= t('admin.pages.body_hint') %></p></div>
+      <div class="form-actions"><button class="btn btn--primary" type="submit"><%= t('common.save') %></button></div>
+    </form>
+  <% } %>
+</div>

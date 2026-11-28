@@ -1,0 +1,40 @@
+<div class="page-title">
+  <div><h1><%= t('dashboard.greeting', { name: user.full_name.split(' ')[0] }) %></h1><p><%= t('dashboard.subtitle') %></p></div>
+  <a class="btn btn--primary" href="<%= href('/courses') %>"><%= t('nav.browse_courses') %><%- icon('arrow-right') %></a>
+</div>
+
+<% if (!user.email_verified_at) { %>
+  <div class="alert alert--<%= config.requireEmailVerification ? 'warn' : 'info' %> mb-6">
+    <%- icon('mail') %>
+    <div class="stack stack--sm">
+      <div><strong><%= t('dashboard.verify_title') %></strong> <%= config.requireEmailVerification ? t('dashboard.verify_required') : t('dashboard.verify_optional') %></div>
+      <form method="post" action="<%= href('/verify-email/resend') %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn--sm" type="submit"><%= t('dashboard.verify_resend') %></button></form>
+    </div>
+  </div>
+<% } %>
+
+<h2 class="h4 mb-4"><%= t('dashboard.applications') %></h2>
+<% if (apps.length) { %>
+  <div class="grid">
+    <% for (const a of apps) { %>
+      <a class="card card--interactive card-link" href="<%= href(`/applications/${a.id}`) %>">
+        <div class="flex-between">
+          <div class="stack stack--sm">
+            <h3 class="card__title"><%= lang === 'am' ? a.course_title_am : a.course_title_en %></h3>
+            <p class="small subtle"><%= a.cohort_name %><% if (a.starts_on) { %> · <%= t('dashboard.starts', { date: date(a.starts_on) }) %><% } %></p>
+          </div>
+          <%- badge(a.status, t(`status.${a.status}`)) %>
+        </div>
+        <p class="small muted mt-4"><%= t(`status_help.${a.status}`) %></p>
+        <p class="xsmall subtle mt-3"><%= t('dashboard.submitted_on', { date: date(a.created_at) }) %></p>
+      </a>
+    <% } %>
+  </div>
+<% } else { %>
+  <div class="empty">
+    <span class="icon-tile"><%- icon('inbox') %></span>
+    <h3><%= t('dashboard.empty_title') %></h3>
+    <p><%= t('dashboard.empty_text') %></p>
+    <a class="btn btn--primary" href="<%= href('/courses') %>"><%= t('nav.browse_courses') %></a>
+  </div>
+<% } %>

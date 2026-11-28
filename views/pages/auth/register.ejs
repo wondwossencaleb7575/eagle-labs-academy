@@ -1,0 +1,24 @@
+<div class="auth-head">
+  <img src="/img/brand/emblem-64.png" alt="" width="48" height="48">
+  <h1 class="h3"><%= t('auth.register.title') %></h1>
+  <p class="muted small"><%= t('auth.register.subtitle') %></p>
+</div>
+<div class="card">
+  <form class="form" method="post" action="<%= href('/register') %>" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <input type="hidden" name="next" value="<%= next %>">
+    <% if (typeof error !== 'undefined' && error) { %><div class="alert alert--error" role="alert"><%- icon('alert') %><div><%= t(error) %></div></div><% } %>
+    <%- include('/partials/field', { form, name: 'full_name', label: t('auth.full_name'), required: true, autocomplete: 'name', maxlength: 120 }) %>
+    <%- include('/partials/field', { form, name: 'email', label: t('auth.email'), type: 'email', required: true, autocomplete: 'email' }) %>
+    <%- include('/partials/field', { form, name: 'phone', label: t('auth.phone'), type: 'tel', optional: true, autocomplete: 'tel', inputmode: 'tel', hint: t('auth.phone_hint') }) %>
+    <%- include('/partials/field', { form, name: 'password', label: t('auth.password'), type: 'password', required: true, autocomplete: 'new-password', hint: t('auth.password_hint') }) %>
+    <%- include('/partials/field', { form, name: 'password_confirm', label: t('auth.password_confirm'), type: 'password', required: true, autocomplete: 'new-password' }) %>
+    <div class="field<%= form.errors.accept_terms ? ' has-error' : '' %>">
+      <label class="check"><input type="checkbox" name="accept_terms" value="yes"<% if (form.values.accept_terms) { %> checked<% } %>>
+        <span><%= t('auth.register.accept_prefix') %> <a href="<%= href('/terms') %>" target="_blank"><%= t('footer.terms') %></a> <%= t('auth.register.accept_and') %> <a href="<%= href('/privacy') %>" target="_blank"><%= t('footer.privacy') %></a>.</span></label>
+      <% if (form.errors.accept_terms) { %><p class="error-text"><%- icon('alert', 'icon--sm') %><%= t(form.errors.accept_terms) %></p><% } %>
+    </div>
+    <button class="btn btn--primary btn--lg btn--block" type="submit"><%= t('auth.register.submit') %></button>
+  </form>
+</div>
+<p class="auth-foot"><%= t('auth.register.have_account') %> <a href="<%= href(`/login?next=${encodeURIComponent(next)}`) %>"><%= t('auth.register.sign_in') %></a></p>

@@ -1,0 +1,68 @@
+<section class="page-hero">
+  <div class="container">
+    <ol class="breadcrumbs"><li><a href="<%= href('/') %>"><%= t('nav.home') %></a></li><li aria-current="page"><%= t('nav.courses') %></li></ol>
+    <div class="stack stack--lg">
+      <span class="eyebrow"><%= t('catalog.eyebrow') %></span>
+      <h1 class="h1"><%= t('catalog.title') %></h1>
+      <p class="lead"><%= t('catalog.lead') %></p>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="container">
+    <form class="filters" method="get" action="<%= href('/courses') %>" role="search" data-autosubmit>
+      <div class="field">
+        <label for="q"><%= t('catalog.search') %></label>
+        <div class="search-input"><%- icon('search') %><input class="input" id="q" name="q" type="search" value="<%= filters.q %>" placeholder="<%= t('catalog.search_placeholder') %>" maxlength="80"></div>
+      </div>
+      <div class="field">
+        <label for="category"><%= t('catalog.category') %></label>
+        <select class="select" id="category" name="category">
+          <option value=""><%= t('catalog.all') %></option>
+          <% for (const c of categories) { %><option value="<%= c.slug %>"<% if (filters.category === c.slug) { %> selected<% } %>><%= pick(c, 'name') %></option><% } %>
+        </select>
+      </div>
+      <div class="field">
+        <label for="delivery"><%= t('catalog.format') %></label>
+        <select class="select" id="delivery" name="delivery">
+          <option value=""><%= t('catalog.all') %></option>
+          <% for (const d of ['online', 'in_person', 'hybrid']) { %><option value="<%= d %>"<% if (filters.delivery === d) { %> selected<% } %>><%= t(`delivery.${d}`) %></option><% } %>
+        </select>
+      </div>
+      <div class="field">
+        <label for="language"><%= t('catalog.language') %></label>
+        <select class="select" id="language" name="language">
+          <option value=""><%= t('catalog.all') %></option>
+          <% for (const l of ['en', 'am']) { %><option value="<%= l %>"<% if (filters.language === l) { %> selected<% } %>><%= t(`language.${l}`) %></option><% } %>
+        </select>
+      </div>
+      <div class="cluster">
+        <button class="btn btn--primary" type="submit"><%= t('catalog.apply_filters') %></button>
+        <% if (filtered) { %><a class="btn btn--ghost" href="<%= href('/courses') %>"><%= t('catalog.clear') %></a><% } %>
+      </div>
+    </form>
+
+    <p class="result-count" role="status"><%= t('catalog.count', { n: list.length }) %></p>
+
+    <% if (list.length) { %>
+      <div class="grid grid--3">
+        <% for (const c of list) { %><%- include('/partials/course-card', { c }) %><% } %>
+      </div>
+    <% } else if (filtered) { %>
+      <div class="empty">
+        <span class="icon-tile"><%- icon('search') %></span>
+        <h3><%= t('catalog.no_results_title') %></h3>
+        <p><%= t('catalog.no_results_text') %></p>
+        <a class="btn" href="<%= href('/courses') %>"><%= t('catalog.clear') %></a>
+      </div>
+    <% } else { %>
+      <div class="empty">
+        <span class="icon-tile"><%- icon('book') %></span>
+        <h3><%= t('catalog.empty_title') %></h3>
+        <p><%= t('catalog.empty_soon') %></p>
+        <a class="btn" href="<%= href('/contact') %>"><%= t('nav.contact') %></a>
+      </div>
+    <% } %>
+  </div>
+</section>

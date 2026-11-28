@@ -1,0 +1,19 @@
+<section class="page-hero">
+  <div class="container container--mid">
+    <ol class="breadcrumbs"><li><a href="<%= href('/') %>"><%= t('nav.home') %></a></li><li aria-current="page"><%= t('nav.faq') %></li></ol>
+    <div class="stack stack--lg"><span class="eyebrow"><%= t('faq.eyebrow') %></span><h1 class="h1"><%= t('faq.title') %></h1><p class="lead"><%= t('faq.lead') %></p></div>
+  </div>
+</section>
+<section class="section section--tight">
+  <div class="container container--mid">
+    <% if (faqs.length) { %>
+      <div class="faq"><% for (const f of faqs) { %><details><summary><%= pick(f, 'question') %><%- icon('plus') %></summary><div class="pre-line"><%= pick(f, 'answer') %></div></details><% } %></div>
+    <% } else { %>
+      <div class="empty"><span class="icon-tile"><%- icon('chat') %></span><h3><%= t('faq.empty') %></h3></div>
+    <% } %>
+    <div class="card mt-7 flex-between">
+      <div class="stack stack--sm"><h2 class="h4"><%= t('faq.more_title') %></h2><p class="muted small"><%= t('faq.more_text') %></p></div>
+      <a class="btn btn--primary" href="<%= href('/contact') %>"><%= t('nav.contact') %><%- icon('arrow-right') %></a>
+    </div>
+  </div>
+</section>

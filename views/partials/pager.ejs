@@ -1,0 +1,12 @@
+<%
+  const qs = p => { const o = new URLSearchParams(); for (const [k, v] of Object.entries(params || {})) if (v) o.set(k === 'courseId' ? 'course' : k, v); o.set('page', p); return `?${o.toString()}`; };
+%>
+<% if (page > 1 || hasNext) { %>
+<nav class="pagination" aria-label="<%= t('common.pagination') %>">
+  <span><%= t('common.page', { n: page }) %></span>
+  <span class="cluster">
+    <% if (page > 1) { %><a class="btn btn--sm" href="<%= href(base) %><%= qs(page - 1) %>"><%- icon('arrow-left', 'icon--sm') %><%= t('common.previous') %></a><% } %>
+    <% if (hasNext) { %><a class="btn btn--sm" href="<%= href(base) %><%= qs(page + 1) %>"><%= t('common.next') %><%- icon('arrow-right', 'icon--sm') %></a><% } %>
+  </span>
+</nav>
+<% } %>

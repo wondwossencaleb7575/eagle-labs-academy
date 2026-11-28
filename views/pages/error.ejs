@@ -1,0 +1,12 @@
+<section class="error-page">
+  <div class="container container--narrow stack stack--lg">
+    <p class="error-page__code"><%= status %></p>
+    <h1 class="h2"><%= title %></h1>
+    <p class="lead"><%= message %></p>
+    <div class="cluster">
+      <a class="btn btn--primary" href="<%= href('/') %>"><%= t('errors.go_home') %></a>
+      <a class="btn" href="<%= href('/courses') %>"><%= t('nav.courses') %></a>
+      <% if (status === 403 && !user) { %><a class="btn btn--ghost" href="<%= href('/login') %>"><%= t('nav.login') %></a><% } %>
+    </div>
+  </div>
+</section>

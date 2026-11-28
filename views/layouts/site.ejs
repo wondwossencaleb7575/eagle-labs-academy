@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="<%= lang %>">
+<head>
+<%- include('/partials/head') %>
+</head>
+<body>
+<%- include('/partials/icons') %>
+<a class="skip-link" href="#main"><%= t('common.skip_to_content') %></a>
+<%- include('/partials/header') %>
+<main id="main" tabindex="-1">
+  <% if (flash && flash.length) { %><div class="container mt-5"><%- include('/partials/flash') %></div><% } %>
+  <%- body %>
+</main>
+<%- include('/partials/footer') %>
+<%- include('/partials/confirm') %>
+</body>
+</html>

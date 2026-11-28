@@ -1,0 +1,96 @@
+# Deployment: Supabase + Vercel
+
+Time needed: about 30 minutes. You need a Supabase account, a Vercel account connected to GitHub, and (for email)
+a Gmail account with two-step verification turned on.
+
+> **Vercel plan.** Vercel's free Hobby plan is meant for personal, non-commercial projects. A paid academy is a
+> commercial use, so move the project to Vercel Pro before taking real students' fees. The code runs the same on
+> both plans, and also runs on any Node host (Render, Railway, a VPS) with `npm start`.
+
+## 1. Create the database (Supabase)
+
+1. Create a new Supabase project. Choose the region closest to your students and a strong database password.
+2. Leave **Settings > API > Exposed schemas** as it is. The app uses a private schema called `academy` that must
+   **not** be added there.
+3. In **Connect**, copy two connection strings:
+   * **Session pooler** (port 5432), user `postgres.<project-ref>`: used once, from your computer, for migrations.
+   * **Transaction pooler** (port 6543): used by Vercel.
+
+## 2. Run the migrations (from your computer)
+
+```bash
+git clone <this repository> && cd eagle-labs-academy
+npm ci
+MIGRATION_DATABASE_URL='postgresql://postgres.<ref>:<db-password>@<pooler-host>:5432/postgres' \
+DATABASE_SSL=no-verify npm run migrate
+```
+
+This creates the schema, the three programs with their prices, the FAQs and the legal pages, and the restricted
+`academy_app` role. The security migration checks itself and stops if any protection is missing.
+
+Then, in the Supabase **SQL editor**, give the app role a password (generate a long random one):
+
+```sql
+alter role academy_app with password '<long random password>';
+```
+
+## 3. Create the first administrator
+
+```bash
+DATABASE_URL='postgresql://academy_app.<ref>:<app-password>@<pooler-host>:6543/postgres' DATABASE_SSL=no-verify \
+ADMIN_EMAIL='you@example.com' ADMIN_NAME='Your Name' ADMIN_PASSWORD='<a long password with a number>' \
+npm run create-admin
+```
+
+## 4. Email (Gmail)
+
+1. In the Google account that will send mail: **Security > 2-Step Verification > App passwords**, create one.
+2. Keep the 16-character app password for the next step. Never use the account's normal password.
+
+## 5. Deploy on Vercel
+
+1. **Add New > Project**, import the GitHub repository. Framework preset: **Other**. Leave build settings empty
+   (`vercel.json` already sets them).
+2. **Environment Variables** (Production):
+
+| Name | Value |
+|---|---|
+| `NODE_ENV` | `production` |
+| `APP_URL` | your site address, e.g. `https://academy.example.com` (no trailing slash) |
+| `APP_SECRET` | 64 random characters: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
+| `DATABASE_URL` | transaction pooler string with user `academy_app.<ref>` and the app password |
+| `DATABASE_SSL` | `verify` with `DATABASE_CA` set (recommended), or `no-verify` |
+| `DATABASE_CA` | Supabase root certificate (Database > Settings > SSL), with line breaks written as `\n` |
+| `GMAIL_USER` | the sending Gmail address |
+| `GMAIL_APP_PASSWORD` | the app password from step 4 |
+| `STAFF_INBOX` | where contact messages and new-application notices go |
+| `CRON_SECRET` | another random string (protects the daily cleanup job) |
+
+Do **not** add `MIGRATION_DATABASE_URL` to Vercel.
+
+3. Deploy. Then open `https://<your-domain>/api/health`: it should answer `{"ok":true}`.
+4. Sign in with the administrator account, then:
+   * **Cohorts > New cohort** for each course you are opening (dates, Mon/Wed/Fri or Tue/Thu/Sat times, capacity,
+     location for in-person and hybrid), set **Applications** to *open*.
+   * **Users**: give instructors the *instructor* role, fill in and publish their profiles, assign them to courses
+     and cohorts.
+   * Review the **Privacy policy** and **Terms** pages (have them checked by a lawyer) and the Amharic texts.
+5. Add your domain in **Vercel > Settings > Domains**.
+
+The daily cleanup (`/api/cron/cleanup`, configured in `vercel.json`) removes expired sessions, used links and old
+rate-limit counters.
+
+## Updating
+
+* Code: push to the main branch; Vercel redeploys.
+* Database changes: new files in `migrations/` are applied with `npm run migrate` from your computer **before**
+  deploying code that needs them.
+
+## Troubleshooting
+
+| Symptom | Check |
+|---|---|
+| `/api/health` returns 503 | `DATABASE_URL` user must be `academy_app.<ref>`; password set with `alter role`; port 6543 |
+| `self-signed certificate` errors | set `DATABASE_CA` correctly, or use `DATABASE_SSL=no-verify` |
+| No emails arrive | Gmail app password, `GMAIL_USER`; check spam; the Vercel function log shows `email send failed` with a code |
+| "This form expired" on every form | `APP_URL` must be the real https address; cookies are `Secure` in production |

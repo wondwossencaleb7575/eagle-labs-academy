@@ -1,0 +1,8 @@
+<% const icons = { success: 'check-circle', error: 'alert', info: 'info', warn: 'alert' }; %>
+<% if (flash && flash.length) { %>
+  <div class="flash-stack" role="status" aria-live="polite">
+    <% for (const m of flash) { %>
+      <div class="alert alert--<%= ['success', 'error', 'info', 'warn'].includes(m.type) ? m.type : 'info' %>"><%- icon(icons[m.type] || 'info') %><div><%= t(m.key, m.vars) %></div></div>
+    <% } %>
+  </div>
+<% } %>
