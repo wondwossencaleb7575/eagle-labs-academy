@@ -17,7 +17,6 @@ const DEFINITIONS = {
   'contact.email': { group: 'academy', type: 'email', default: config.contactEmail },
   'contact.phone': { group: 'academy', type: 'phone', default: '' },
   'contact.address': { group: 'academy', type: 'longtext', max: 400, default: '' },
-  'site.timezone': { group: 'academy', type: 'choice', choices: TIMEZONES, default: 'Africa/Addis_Ababa' },
 
   'payments.currencies': { group: 'payments', type: 'multi', choices: CURRENCIES, default: ['ETB'], required: true },
   'payments.receipt_max_age_days': { group: 'payments', type: 'int', min: 1, max: 365, default: 45 },

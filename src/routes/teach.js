@@ -106,7 +106,8 @@ router.get('/cohorts/:cohortId', async (req, res) => {
     db.many(`select * from academy.announcements where status = 'published' and (cohort_id = $1 or (scope = 'course' and course_id = $2)) order by published_at desc limit 20`, [cohort.id, cohort.course_id]),
     assignments.listForCourse(cohort.course_id, { publishedOnly: true }),
   ]);
-  for (const s of students) s.progress = await curriculum.progress(s.enrollment_id, cohort.course_id);
+  const progressBy = await curriculum.progressMany(students.map(s => s.enrollment_id), cohort.course_id);
+  for (const s of students) s.progress = progressBy.get(s.enrollment_id);
   view(res, 'cohort', { title: cohort.name, cohort, sessions, summary, students, announcements, assignmentList, nav: 'teach' });
 });
 async function taughtCohortsById(id) {

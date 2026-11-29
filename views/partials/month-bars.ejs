@@ -1,6 +1,6 @@
 <%# Single-series monthly bar chart as inline SVG (the CSP forbids inline styles), with a native tooltip per bar and a
     table view. Params: months ['YYYY-MM'], values { 'YYYY-MM': number }, label (series name), format (fn), id %>
-<% const W = 640, H = 160, P = 4, n = months.length || 1; const max = Math.max(1, ...months.map(m => Number(values[m] || 0)));
+<% const W = 960, H = 150, P = 4, n = months.length || 1; const max = Math.max(1, ...months.map(m => Number(values[m] || 0)));
    const step = (W - P) / n, bw = Math.max(2, step - 4); %>
 <figure class="chart">
   <svg class="chart__svg" viewBox="0 0 <%= W %> <%= H + 22 %>" role="img" aria-label="<%= label %>">

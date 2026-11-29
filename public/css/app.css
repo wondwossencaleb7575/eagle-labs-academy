@@ -842,7 +842,7 @@ textarea.code-fallback:focus { outline: none; box-shadow: inset var(--ring); }
 .pay-online { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; justify-content: space-between; padding: var(--s4); border-radius: var(--r); border: 1px solid var(--blue-line); background: var(--blue-soft); }
 .verify-result--pending { border-color: rgba(243, 183, 79, 0.45); }
 .chart { display: grid; gap: var(--s2); margin: 0; }
-.chart__svg { width: 100%; height: auto; display: block; overflow: visible; }
+.chart__svg { width: 100%; height: auto; max-height: 220px; display: block; overflow: visible; }
 .chart__base { stroke: var(--line-2); stroke-width: 1; }
 .chart__bar { fill: var(--blue); }
 .chart__hit { fill: transparent; }
@@ -856,3 +856,4 @@ textarea.code-fallback:focus { outline: none; box-shadow: inset var(--ring); }
 .kpi__label { font-size: var(--fs-xs); color: var(--text-3); }
 .kpi__value { font-size: var(--fs-lg); font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .kpi__note { font-size: var(--fs-xs); color: var(--text-3); }
+.verify-result > .badge { justify-self: start; }

@@ -194,7 +194,33 @@ async function seedLearning(base) {
   return { admin, teacher, student, ids };
 }
 
+// seedLearning plus business records: payment methods, a pending payment, an approved payment with receipt, a certificate.
+async function seedBusiness(base) {
+  const seed = await seedLearning(base);
+  const { admin, ids } = seed;
+  await admin.browser.post('/en/admin/payment-methods', { kind: 'telebirr', currency: 'ETB', name_en: 'Telebirr', checker: 'telebirr', account_name: 'Eagle Labs',
+    account_number: '0911004321', instructions_en: 'Send to 0911004321.\nPaste the transaction number below.', is_active: 'on', requires_reference: 'on' });
+  await admin.browser.post('/en/admin/payment-methods', { kind: 'bank_transfer', currency: 'ETB', name_en: 'CBE bank transfer', account_name: 'Eagle Labs Academy',
+    account_number: '1000123459876', is_active: 'on', requires_reference: 'on', requires_evidence: 'on', position: '1' });
+  const method = await db.one(`select id from academy.payment_methods where name_en = 'Telebirr'`);
+  const payer = await registerStudent(base, { name: 'Paying Student' });
+  const enr = await db.one(`insert into academy.enrollments (user_id, cohort_id, course_id, status, quoted_amount, quoted_currency, quoted_months)
+    values ($1, $2, $3, 'approved', 1000, 'ETB', 1) returning id`, [payer.id, ids.cohort, ids.course]);
+  await payer.browser.upload(`/en/applications/${enr.id}/pay`, { method_id: method.id, reference: 'CK12AB34CD' }, []);
+  ids.payerEnrollment = enr.id;
+  ids.pendingPayment = (await db.one(`select id from academy.payments where enrollment_id = $1`, [enr.id])).id;
+  await admin.browser.post(`/en/admin/applications/${ids.enrollment}/record-payment`, { amount: '1000', method: 'k:cash' });
+  ids.approvedPayment = (await db.one(`select id from academy.payments where enrollment_id = $1 and status = 'approved'`, [ids.enrollment])).id;
+  await db.query(`update academy.certificate_rules set min_lessons_pct = 0 where course_id = $1`, [ids.course]);
+  await db.query(`insert into academy.certificate_rules (course_id, min_lessons_pct, min_assignments_pct, min_exercises_pct, min_attendance_pct)
+    values ($1, 0, 0, 0, 0) on conflict (course_id) do update set min_lessons_pct = 0, min_assignments_pct = 0, min_exercises_pct = 0, min_attendance_pct = 0`, [ids.course]);
+  await admin.browser.post(`/en/admin/certificates/issue/${ids.enrollment}`, {});
+  const cert = await db.one(`select id, verification_code from academy.certificates where enrollment_id = $1`, [ids.enrollment]);
+  ids.certificate = cert.id; ids.verificationCode = cert.verification_code;
+  return { ...seed, payer };
+}
+
 module.exports = {
-  activeStudent, seedLearning,
+  activeStudent, seedLearning, seedBusiness,
   resetDatabase, startApp, Browser, db, outbox, registerStudent, staff, uniqueEmail, PASSWORD, lastMailTo, linkIn, pathOf, createOpenCohort,
 };

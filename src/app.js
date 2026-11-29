@@ -58,6 +58,8 @@ function localeContext(lang) {
     res.locals.badge = (status, label) => `<span class="badge badge--${TONES[status] || 'muted'}">${String(label).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]))}</span>`;
     res.locals.initials = name => String(name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
     res.locals.config = { contactEmail: config.contactEmail, requireEmailVerification: config.requireEmailVerification };
+    // The public contact address can be changed by administrators (Settings > Academy); cached for 30 seconds.
+    try { res.locals.config.contactEmail = (await require('./services/settings').get('contact.email')) || config.contactEmail; } catch { /* keep the default */ }
     if ((req.cookies || {}).lang !== lang) res.append('Set-Cookie', `lang=${lang}; Path=/; Max-Age=31536000; SameSite=Lax${config.isProd ? '; Secure' : ''}`);
     res.page = renderer(req, res);
     res.locals.unread = 0;

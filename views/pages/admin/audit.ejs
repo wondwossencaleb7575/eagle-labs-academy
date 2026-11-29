@@ -1,4 +1,14 @@
-<div class="page-title"><div><h1><%= t('admin.audit.title') %></h1><p><%= t('admin.audit.subtitle') %></p></div></div>
+<% const qs = new URLSearchParams(Object.entries(filters).filter(([, v]) => v)).toString(); %>
+<div class="page-title"><div><h1><%= t('admin.audit.title') %></h1><p><%= t('admin.audit.subtitle') %></p></div>
+  <a class="btn" href="<%= href(`/admin/audit.csv${qs ? `?${qs}` : ''}`) %>"><%- icon('download', 'icon--sm') %>CSV</a></div>
+<form class="toolbar" method="get" action="<%= href('/admin/audit') %>">
+  <div class="field"><label for="a-action"><%= t('admin.audit.action') %></label><select class="select" id="a-action" name="action"><option value=""><%= t('catalog.all') %></option>
+    <% for (const a of ['payment.', 'payment_method.', 'enrollment.', 'certificate.', 'settings.', 'user.', 'report.', 'course.', 'cohort.', 'submission.', 'attendance.']) { %><option value="<%= a %>"<% if (filters.action === a) { %> selected<% } %>><%= a.replace('.', '') %></option><% } %></select></div>
+  <div class="field field--grow"><label for="a-actor"><%= t('admin.audit.who') %></label><input class="input" id="a-actor" name="actor" value="<%= filters.actor %>"></div>
+  <div class="field"><label for="a-from"><%= t('admin.analytics.from') %></label><input class="input" id="a-from" name="from" type="date" value="<%= filters.from %>"></div>
+  <div class="field"><label for="a-to"><%= t('admin.analytics.to') %></label><input class="input" id="a-to" name="to" type="date" value="<%= filters.to %>"></div>
+  <button class="btn" type="submit"><%= t('catalog.apply_filters') %></button>
+</form>
 <% if (rows.length) { %>
   <div class="table-wrap"><table class="table">
     <thead><tr><th><%= t('admin.audit.when') %></th><th><%= t('admin.audit.who') %></th><th><%= t('admin.audit.action') %></th><th><%= t('admin.audit.target') %></th><th><%= t('admin.audit.detail') %></th></tr></thead>
@@ -10,5 +20,5 @@
       <td class="mono xsmall break"><%= r.detail ? JSON.stringify(r.detail) : '' %></td>
     </tr><% } %></tbody>
   </table></div>
-  <%- include('/partials/pager', { page, hasNext, base: '/admin/audit', params: {} }) %>
+  <%- include('/partials/pager', { page, hasNext, base: '/admin/audit', params: filters }) %>
 <% } else { %><div class="empty"><span class="icon-tile"><%- icon('history') %></span><h3><%= t('admin.audit.none') %></h3></div><% } %>

@@ -45,9 +45,9 @@ async function saveRules(actor, courseId, v) {
 const pct = (n, d) => (d > 0 ? Math.floor((n * 100) / d) : 100);
 
 // Measures one enrollment against the course rules.
-async function evaluate(e, r = null) {
+async function evaluate(e, r = null, prog = null) {
   r = r || await rules(e.course_id);
-  const prog = await curriculum.progress(e.id, e.course_id);
+  prog = prog || await curriculum.progress(e.id, e.course_id);
   const work = await db.one(
     `select (select count(*) from academy.assignments a where a.course_id = $2 and a.status = 'published')::int as assignments,
             (select count(*) from academy.assignments a join academy.submissions s on s.assignment_id = a.id and s.enrollment_id = $1
@@ -181,8 +181,9 @@ async function cohortReport(cohortId) {
       where e.cohort_id = $1 and e.status in ('active', 'completed') order by u.full_name`, [cohortId]);
   if (!rows.length) return [];
   const r = await rules(rows[0].course_id);
+  const progressBy = await curriculum.progressMany(rows.map(e => e.id), rows[0].course_id);
   for (const e of rows) {
-    e.evaluation = await evaluate(e, r);
+    e.evaluation = await evaluate(e, r, progressBy.get(e.id));
     e.certificate = await certFor(e.id);
   }
   return rows;

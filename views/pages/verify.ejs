@@ -18,7 +18,7 @@
         <h2 class="h3"><%= result.student_name %></h2>
         <p><%= t('certificates.completed_course', { course: result.course_title }) %></p>
         <dl class="dl mt-3">
-          <dt><%= t('certificates.id') %></dt><dd class="mono"><%= result.serial %></dd>
+          <dt><%= t('certificates.id') %></dt><dd class="mono nowrap"><%= result.serial %></dd>
           <dt><%= t('certificates.completed') %></dt><dd><%= date(result.completed_on) %></dd>
           <dt><%= t('certificates.issued') %></dt><dd><%= date(result.issued_at) %></dd>
           <% if (!result.valid) { %><dt><%= t('certificates.revoked') %></dt><dd><%= date(result.revoked_at) %></dd><% } %>

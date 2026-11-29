@@ -1,4 +1,10 @@
 <div class="page-title"><div><h1><%= t('admin.overview.title') %></h1><p><%= t('admin.overview.subtitle') %></p></div>
+<div class="stat-grid mb-6">
+  <a class="stat<%= business.payments_waiting ? ' stat--alert' : '' %>" href="<%= href('/admin/payments?status=pending') %>"><span class="stat__label"><%= t('admin.analytics.k_payments_waiting') %></span><span class="stat__value"><%= num(business.payments_waiting) %></span></a>
+  <a class="stat" href="<%= href('/admin/applications?status=approved') %>"><span class="stat__label"><%= t('admin.analytics.k_approved_unpaid') %></span><span class="stat__value"><%= num(business.approved_unpaid) %></span></a>
+  <a class="stat" href="<%= href('/admin/certificates') %>"><span class="stat__label"><%= t('admin.analytics.k_certificates') %></span><span class="stat__value"><%= num(business.certificates) %></span></a>
+  <a class="stat<%= business.emails_failed ? ' stat--alert' : '' %>" href="<%= href('/admin/emails?status=failed') %>"><span class="stat__label"><%= t('admin.emails.failed') %></span><span class="stat__value"><%= num(business.emails_failed) %></span></a>
+</div>
   <div class="actions-bar"><a class="btn" href="<%= href('/admin/cohorts/new') %>"><%- icon('plus') %><%= t('admin.cohorts.new') %></a><a class="btn btn--primary" href="<%= href('/admin/courses/new') %>"><%- icon('plus') %><%= t('admin.courses.new') %></a></div>
 </div>
 

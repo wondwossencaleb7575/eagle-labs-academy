@@ -39,12 +39,16 @@ async function attempt(res, path, fn) {
 
 // ---------------------------------------------------------------- overview
 router.get('/', async (req, res) => {
-  const [overview, pending, messages] = await Promise.all([
+  const [overview, pending, messages, business] = await Promise.all([
     stats.overview(),
     enrollments.adminList({ status: 'submitted', perPage: 6 }),
     content.messages({ status: 'new' }),
+    db.one(`select (select count(*) from academy.payments where status in ('pending', 'under_review'))::int as payments_waiting,
+                   (select count(*) from academy.enrollments where status = 'approved')::int as approved_unpaid,
+                   (select count(*) from academy.email_log where status = 'failed')::int as emails_failed,
+                   (select count(*) from academy.certificates where revoked_at is null)::int as certificates`),
   ]);
-  res.page(...app('overview', { title: res.locals.t('admin.overview.title'), overview, pending: pending.slice(0, 6), messages: messages.slice(0, 5), nav: 'admin' }));
+  res.page(...app('overview', { title: res.locals.t('admin.overview.title'), overview, business, pending: pending.slice(0, 6), messages: messages.slice(0, 5), nav: 'admin' }));
 });
 
 // ---------------------------------------------------------------- users
@@ -557,10 +561,23 @@ router.get('/learning', async (req, res) => {
 });
 
 // ---------------------------------------------------------------- audit log
+const auditFilters = q => {
+  const d = v => (/^\d{4}-\d{2}-\d{2}$/.test(clean(v)) ? clean(v) : '');
+  return { action: clean(q.action).replace(/[^a-z_.]/g, '').slice(0, 60), actor: clean(q.actor).slice(0, 80), entity: clean(q.entity).slice(0, 80), from: d(q.from), to: d(q.to) };
+};
 router.get('/audit', async (req, res) => {
   const page = pageNum(req.query.page);
-  const rows = await auditList({ page });
-  res.page(...app('audit', { title: res.locals.t('admin.audit.title'), rows: rows.slice(0, 50), hasNext: rows.length > 50, page, nav: 'admin-audit' }));
+  const filters = auditFilters(req.query);
+  const rows = await auditList({ page, ...filters });
+  res.page(...app('audit', { title: res.locals.t('admin.audit.title'), rows: rows.slice(0, 50), hasNext: rows.length > 50, page, filters, nav: 'admin-audit' }));
+});
+router.get('/audit.csv', async (req, res) => {
+  const filters = auditFilters(req.query);
+  const rows = await require('../services/audit').exportRows(filters);
+  await audit(null, req, 'report.export', 'report', 'audit', filters);
+  res.set({ 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="eagle-labs-audit-log.csv"' });
+  res.send(require('../services/analytics').csv(rows, [['ID', 'id'], ['When', 'created_at'], ['Actor', 'actor_email'], ['Action', 'action'], ['Entity', 'entity_type'],
+    ['Entity ID', 'entity_id'], ['Detail', r => (r.detail ? JSON.stringify(r.detail) : '')]]));
 });
 
 router.use(require('./admin-business'));

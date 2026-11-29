@@ -102,3 +102,16 @@ test('overview figures come from the records', async () => {
   assert.equal(o.active_students, 6);
   assert.equal(o.instructors, 1);
 });
+
+test('audit log: filters and CSV export (admin only); contact email from settings shows on the site', async () => {
+  await admin.browser.get('/en/admin/settings?group=academy');
+  await admin.browser.post('/en/admin/settings/academy', { academy__name: 'Eagle Labs Academy', contact__email: 'hello@eaglelabs.example' });
+  const filtered = await admin.browser.get('/en/admin/audit?action=settings.');
+  assert.match(filtered.text, /settings\.update/);
+  assert.doesNotMatch(filtered.text, /report\.export/);
+  const csv = await admin.browser.raw('/en/admin/audit.csv?action=settings.');
+  assert.equal(csv.status, 200);
+  assert.match(csv.body.toString('utf8'), /settings\.update/);
+  assert.equal((await teacher.browser.raw('/en/admin/audit.csv')).status, 403);
+  assert.match((await new h.Browser(app.base).get('/en/contact')).text, /hello@eaglelabs\.example/);
+});

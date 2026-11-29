@@ -31,6 +31,20 @@ const publishedSequence = courseId => db.many(
 async function progress(enrollmentId, courseId) {
   const seq = await publishedSequence(courseId);
   const done = new Set((await db.many(`select lesson_id from academy.lesson_progress where enrollment_id = $1`, [enrollmentId])).map(r => r.lesson_id));
+  return buildProgress(seq, done);
+}
+
+// Progress for many enrollments of one course with two queries in total (cohort pages, certificate reports).
+async function progressMany(enrollmentIds, courseId) {
+  const seq = await publishedSequence(courseId);
+  const rows = enrollmentIds.length
+    ? await db.many(`select enrollment_id, lesson_id from academy.lesson_progress where enrollment_id = any($1::uuid[])`, [enrollmentIds]) : [];
+  const sets = new Map(enrollmentIds.map(id => [id, new Set()]));
+  for (const r of rows) sets.get(r.enrollment_id)?.add(r.lesson_id);
+  return new Map(enrollmentIds.map(id => [id, buildProgress(seq, sets.get(id))]));
+}
+
+function buildProgress(seq, done) {
   const completed = seq.filter(l => done.has(l.id)).length;
   const byModule = {};
   for (const l of seq) {
@@ -211,6 +225,7 @@ const recentLessons = (userId, limit = 5) => db.many(
     order by v.last_viewed_at desc limit $2`, [userId, limit]);
 
 module.exports = {
+  progressMany,
   outline, publishedSequence, progress, move, getModule, createModule, updateModule, setModuleStatus, deleteModule,
   getLesson, createLesson, updateLesson, setLessonStatus, deleteLesson, resourcesFor, addResource, getResource, deleteResource,
   setResourceStatus, resourceCourseId, lessonForStudent, completionBlockers, completeLesson, uncompleteLesson, recordView, recentLessons, TARGETS,
