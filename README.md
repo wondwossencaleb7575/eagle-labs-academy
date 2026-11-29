@@ -4,10 +4,12 @@
 
 The website and course platform of Eagle Labs Academy, the education division of Eagle Labs: a public site with a
 database-driven course catalog, student accounts and enrollment applications, an instructor area and an
-administration dashboard. English and Amharic.
+administration dashboard, plus the learning platform: courses with modules and lessons, progress tracking,
+assignments with versioned submissions and grading, auto-graded exercises, an in-browser Python playground, live
+class sessions with attendance, resources, announcements and notifications. English and Amharic.
 
-This is **Phase 1 (Foundation)**. Lessons, assignments and grading (Phase 2) and payments and certificates
-(Phase 3) are not built yet, but the database already has the tables they need.
+Built so far: **Phase 1 (Foundation)** and **Phase 2 (Learning platform)**. Online payments (Telebirr, Chapa) and
+certificates are Phase 3 and not built yet.
 
 ## Stack
 
@@ -19,7 +21,9 @@ This is **Phase 1 (Foundation)**. Lessons, assignments and grading (Phase 2) and
 | Email | SMTP via Nodemailer (Gmail with an App Password by default) |
 | Tests | `node:test` against a real PostgreSQL; Playwright + Chromium for the browser checks |
 
-Runtime dependencies: `express`, `ejs`, `pg`, `nodemailer`. Nothing else.
+Runtime dependencies: `express`, `ejs`, `pg`, `nodemailer`, `busboy` (file uploads). The code editor (CodeMirror 6) is
+bundled into `public/js/editor.bundle.js` at development time (`npm run build:editor`); Python for the playground
+(Pyodide) is served from `public/pyodide`.
 
 ## Quick start (local)
 
@@ -41,8 +45,9 @@ Without email settings, development prints verification and reset links to the c
 | `npm start` / `npm run dev` | Run the server (dev restarts on file changes) |
 | `npm run migrate` | Apply `migrations/*.sql` (needs `MIGRATION_DATABASE_URL`, a privileged role) |
 | `npm run create-admin` | Create the first administrator, or give an existing account the admin role |
-| `npm test` | 45 workflow and security tests against a throw-away database |
-| `npm run test:ui` | Browser tests: every page at phone, tablet and desktop widths |
+| `npm test` | 66 workflow, security, learning and translation tests against a throw-away database |
+| `npm run test:ui` | 17 browser tests: every page at phone, tablet and desktop widths, and the Python playground |
+| `npm run build:editor` | Rebuild the code-editor bundle after changing `client/editor.js` |
 
 ## Documentation
 
@@ -50,6 +55,7 @@ Without email settings, development prints verification and reset links to the c
 * [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): Supabase + Vercel, step by step
 * [docs/TESTING.md](docs/TESTING.md): running the tests
 * [docs/PHASE1_REPORT.md](docs/PHASE1_REPORT.md): what Phase 1 delivers, test results and known limitations
+* [docs/PHASE2_REPORT.md](docs/PHASE2_REPORT.md): the learning platform, test results, security and known limitations
 
 ## Layout
 

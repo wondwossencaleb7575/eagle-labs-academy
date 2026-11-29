@@ -64,7 +64,11 @@ npm run create-admin
 | `GMAIL_USER` | the sending Gmail address |
 | `GMAIL_APP_PASSWORD` | the app password from step 4 |
 | `STAFF_INBOX` | where contact messages and new-application notices go |
-| `CRON_SECRET` | another random string (protects the daily cleanup job) |
+| `CRON_SECRET` | another random string (protects the daily cleanup job and deadline reminders) |
+| `SUPABASE_URL` | Project URL (Project Settings > API), for file storage |
+| `SUPABASE_SERVICE_ROLE_KEY` | the **service_role** key, server only (it never reaches browsers) |
+| `STORAGE_BUCKET` | `academy-private` (or the name of your private bucket) |
+| `CODE_RUNNER_URL`, `CODE_RUNNER_TOKEN` | optional, see "Code verification" below |
 
 Do **not** add `MIGRATION_DATABASE_URL` to Vercel.
 
@@ -80,6 +84,27 @@ Do **not** add `MIGRATION_DATABASE_URL` to Vercel.
 The daily cleanup (`/api/cron/cleanup`, configured in `vercel.json`) removes expired sessions, used links and old
 rate-limit counters.
 
+## 6. Learning platform (Phase 2)
+
+**File storage.** Supabase > Storage > **New bucket**: name `academy-private`, **Public bucket: off**. Nothing else to
+configure: the site uploads with the service-role key and serves each download itself after checking that the
+person is enrolled in (or teaches) that course or cohort. Without storage settings, file uploads are switched off and
+teachers can still add links and video embeds. Vercel accepts requests up to 4.5 MB, so single uploads are limited
+to 4 MB there (`MAX_UPLOAD_MB`); share larger files (recordings) as Google Drive / YouTube / Vimeo links.
+
+**Code verification (optional).** Students practise with Python running inside their own browser (Pyodide, served
+from `/pyodide`, no setup). For *graded* code questions, answers can be checked on the server against hidden tests
+by an isolated [Judge0](https://judge0.com) service, self-hosted or hosted (RapidAPI). Set `CODE_RUNNER_URL` and
+`CODE_RUNNER_TOKEN` (and for RapidAPI `CODE_RUNNER_TOKEN_HEADER=X-RapidAPI-Key`, `CODE_RUNNER_HOST`). Without it, code
+answers are marked "waiting for review" and the instructor scores them. Student code never runs on the Vercel server.
+
+**Activating students.** After approving an application and receiving payment, open the application and use
+**Activate enrollment** (optionally recording the amount, method and reference). Only *active* students can open
+courses. Online payments come in Phase 3.
+
+**Deadline reminders.** The daily Vercel Cron job also sends one reminder per student for assignments due within the
+next 48 hours (in-app, and by email when email is configured).
+
 ## Updating
 
 * Code: push to the main branch; Vercel redeploys.
@@ -94,3 +119,6 @@ rate-limit counters.
 | `self-signed certificate` errors | set `DATABASE_CA` correctly, or use `DATABASE_SSL=no-verify` |
 | No emails arrive | Gmail app password, `GMAIL_USER`; check spam; the Vercel function log shows `email send failed` with a code |
 | "This form expired" on every form | `APP_URL` must be the real https address; cookies are `Secure` in production |
+| "File uploads are not set up" | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and a private bucket named like `STORAGE_BUCKET` |
+| Upload fails with "too large" on Vercel | keep files under 4 MB there, or share a link |
+| Code answers always wait for review | expected without `CODE_RUNNER_URL`; with it, check the token and that the service answers |

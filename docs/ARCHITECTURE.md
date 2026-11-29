@@ -38,14 +38,20 @@ users ─┬─ user_roles (student | instructor | admin; a user may hold severa
        ├─ student_profiles, instructor_profiles
        └─ enrollments ── enrollment_events (full status history)
 course_categories ── courses ─┬─ course_translations (en, am)
-                              ├─ course_modules (curriculum; Phase 2 lessons attach here)
+                              ├─ course_modules ── lessons ── lesson_progress, lesson_views   (draft | published)
                               ├─ course_price_plans (monthly | full_course)
                               ├─ course_instructors
                               ├─ faqs (course-specific; course_id null = general FAQ)
                               └─ cohorts ─┬─ cohort_schedule_slots (weekday + times)
                                           ├─ cohort_instructors
                                           └─ enrollments
-announcements · materials · payments · certificates   (foundation for Phases 2 and 3)
+                              ├─ assignments ── assignment_deadlines (per cohort)
+                              │      └─ submissions ── submission_versions, submission_files, grades, grade_history
+                              ├─ exercises ── exercise_questions ── exercise_attempts
+                              └─ materials (files, links, videos, recordings; on course/module/lesson/assignment/session)
+cohorts ── class_sessions ── attendance ── attendance_history
+announcements (global | course | cohort) · notifications · deadline_reminders
+payments (manual records on activation; online in Phase 3) · certificates (Phase 3)
 pages (privacy, terms; en/am) · contact_messages · audit_log
 ```
 
@@ -95,12 +101,52 @@ price in the admin form switches a plan off (the row is kept because application
 | Audit | Role changes, suspensions, course and cohort changes, publishing, enrollment decisions, page edits and password resets are recorded in `audit_log` with the actor and a hashed network address |
 | Privacy | Network addresses are stored only as keyed hashes; personal pages are sent with `Cache-Control: no-store` |
 
-## File uploads (design; upload screens arrive with Phase 2 materials)
+## Learning platform (Phase 2)
 
-Files will live in a **private** Supabase Storage bucket. The server alone holds the storage key, validates type
-(by content, not extension) and size before upload, records metadata in `materials`, and serves downloads as
-short-lived signed URLs after checking that the requester is enrolled (`active`) or teaches the cohort. Phase 1
-course covers use a site path (`/img/courses/...`) or an `https://` link, validated server-side.
+**Who sees what.** Course content is defined per course; deadlines, sessions, attendance and announcements per cohort.
+A student can open a course only with an **active** (or completed) enrollment; an approved application is not
+enough. Instructors manage the courses they are assigned to (`course_instructors`) and teach the cohorts they are
+assigned to (`cohort_instructors`); admins can do everything. Every rule lives in `src/services/access.js` and is
+checked on the server for every request; a resource the requester may not see answers 404, so its existence is not
+revealed.
+
+**Progress.** A course's required items are its *published lessons inside published modules*. A lesson counts only
+when the student marks it complete (an exercise or assignment lesson needs an attempt or submission first).
+`lesson_progress` has the primary key `(enrollment_id, lesson_id)`, so completing twice is a no-op; composite foreign
+keys stop progress being recorded against a lesson of another course.
+
+**Assignments.** One `submissions` row per student per assignment, plus an immutable `submission_versions` row and
+files per (re)submission. Late work is flagged or refused per assignment. States: submitted, under review, revision
+requested, graded; a student can resubmit only while submitted or when a revision is requested. Every grade and
+review action is kept in `grade_history` and the audit log.
+
+**Exercises.** Single/multiple choice, true/false, short answer, matching and ordering are graded on the server; the
+answer key and hidden tests never reach the browser. Open short answers and (without a code runner) code answers go to
+the instructor. Attempt limits are enforced under an advisory lock so double submits cannot exceed them.
+
+**Running student code.** Never on the application server.
+* *Practice*: Pyodide (Python compiled to WebAssembly) in a dedicated Web Worker in the student's own browser, served
+  with its own CSP (`default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'`). After start-up the
+  worker deletes its network APIs (fetch, XHR, WebSocket, nested Workers...) and refuses to run if it cannot; the page
+  kills it after 8 seconds and caps output. Browser test results are informational only.
+* *Grading*: optionally an isolated Judge0-compatible service (`src/services/coderunner.js`) runs the answer against
+  every test, with CPU, time, memory and no-network limits. If it is missing or down, the answer goes to review.
+
+**Files.** Private Supabase Storage bucket (or a local folder in development). Uploads are parsed with hard limits,
+identified by their **content** (magic bytes), stored under random keys, and recorded in `materials` /
+`submission_files`. Downloads always go through the site (`/files/:id`, `/submission-files/:id`), which re-checks
+permission each time and sends `nosniff` and a sandboxing CSP. Only an allowlist of types is accepted (no SVG or
+executables); text-like files, including HTML and code, are always delivered as plain text, never rendered. Multipart bodies are parsed before the CSRF check so uploads carry the same
+token as every other form.
+
+**Notifications.** In-app (`notifications`, the bell in the header) for new lessons, assignments, grades, revisions,
+reviews, announcements and class changes. The same events are emailed only when email is configured; otherwise
+nothing pretends to have been sent. The daily cron adds deadline reminders (once per student per assignment, via
+`deadline_reminders`).
+
+**Code editor.** CodeMirror 6, bundled once with esbuild (`npm run build:editor` → `public/js/editor.bundle.js`).
+It injects its styles in `<style>` tags carrying a per-response CSP nonce; inline style attributes and inline
+scripts remain forbidden.
 
 ## Internationalisation
 
