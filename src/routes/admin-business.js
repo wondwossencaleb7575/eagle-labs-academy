@@ -7,6 +7,7 @@ const payments = require('../services/payments');
 const settings = require('../services/settings');
 const providers = require('../services/providers');
 const certificates = require('../services/certificates');
+const analytics = require('../services/analytics');
 const storage = require('../services/storage');
 const documents = require('../services/documents');
 const { audit } = require('../services/audit');
@@ -25,6 +26,7 @@ async function attempt(res, path, fn) {
   }
   back(res, path);
 }
+const courseOptions = () => db.many(`select c.id, t.title from academy.courses c join academy.course_translations t on t.course_id = c.id and t.locale = 'en' order by t.title`);
 const dateParam = v => (/^\d{4}-\d{2}-\d{2}$/.test(clean(v)) ? clean(v) : '');
 
 // ---------------------------------------------------------------- payments
@@ -175,8 +177,32 @@ router.post('/settings/:group', async (req, res) => {
   back(res, `/settings?group=${group}`);
 });
 
+// ---------------------------------------------------------------- analytics and reports
+function reportFilters(q) {
+  const d = analytics.defaultRange();
+  let from = dateParam(q.from) || d.from, to = dateParam(q.to) || d.to;
+  if (from > to) [from, to] = [to, from];
+  // at most five years per query, to keep reports fast
+  if (new Date(to) - new Date(from) > 5 * 366 * 86400e3) from = new Date(new Date(to).getTime() - 5 * 365 * 86400e3).toISOString().slice(0, 10);
+  return { from, to, courseId: isUuid(q.course) ? q.course : null };
+}
+router.get('/analytics', async (req, res) => {
+  const filters = reportFilters(req.query);
+  const [overview, revenue, students, courseRows, courseList] = await Promise.all([
+    analytics.overview(), analytics.revenue(filters), analytics.students(filters), analytics.courses(filters), courseOptions(),
+  ]);
+  res.page(...app('analytics', { title: res.locals.t('admin.analytics.title'), filters, overview, revenue, students, courseRows, courseList, reports: analytics.REPORTS, nav: 'admin-analytics' }));
+});
+router.get('/reports/:kind.csv', async (req, res) => {
+  if (!analytics.REPORTS.includes(req.params.kind)) throw notFound();
+  const filters = reportFilters(req.query);
+  const body = await analytics.report(req.params.kind, filters);
+  await audit(null, req, 'report.export', 'report', req.params.kind, { from: filters.from, to: filters.to, course: filters.courseId });
+  res.set({ 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="eagle-labs-${req.params.kind}-${filters.from}-to-${filters.to}.csv"` });
+  res.send(body);
+});
+
 // ---------------------------------------------------------------- certificates
-const courseOptions = () => db.many(`select c.id, t.title from academy.courses c join academy.course_translations t on t.course_id = c.id and t.locale = 'en' order by t.title`);
 
 router.get('/certificates', async (req, res) => {
   const filters = { q: clean(req.query.q).slice(0, 80), courseId: isUuid(req.query.course) ? req.query.course : '', state: ['valid', 'revoked'].includes(req.query.state) ? req.query.state : '' };

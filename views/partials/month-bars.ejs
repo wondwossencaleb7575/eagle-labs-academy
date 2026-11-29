@@ -1,0 +1,20 @@
+<%# Single-series monthly bar chart as inline SVG (the CSP forbids inline styles), with a native tooltip per bar and a
+    table view. Params: months ['YYYY-MM'], values { 'YYYY-MM': number }, label (series name), format (fn), id %>
+<% const W = 640, H = 160, P = 4, n = months.length || 1; const max = Math.max(1, ...months.map(m => Number(values[m] || 0)));
+   const step = (W - P) / n, bw = Math.max(2, step - 4); %>
+<figure class="chart">
+  <svg class="chart__svg" viewBox="0 0 <%= W %> <%= H + 22 %>" role="img" aria-label="<%= label %>">
+    <line class="chart__base" x1="0" y1="<%= H %>" x2="<%= W %>" y2="<%= H %>"/>
+    <% months.forEach((m, i) => { const v = Number(values[m] || 0); const h = v > 0 ? Math.max(2, (v / max) * (H - 8)) : 0; const x = P + i * step; %>
+      <g class="chart__col"><title><%= m %>: <%= format(values[m] || 0) %></title>
+        <rect class="chart__hit" x="<%= x %>" y="0" width="<%= step %>" height="<%= H %>"/>
+        <% if (h) { %><path class="chart__bar" d="M<%= x %>,<%= H %> v-<%= Math.max(0, h - 4) %> q0,-4 4,-4 h<%= Math.max(0, bw - 8) %> q4,0 4,4 v<%= Math.max(0, h - 4) %> z"/><% } %>
+        <% if (n <= 12 || i % Math.ceil(n / 12) === 0) { %><text class="chart__tick" x="<%= x + bw / 2 %>" y="<%= H + 15 %>" text-anchor="middle"><%= m.slice(2).replace('-', '/') %></text><% } %>
+      </g>
+    <% }) %>
+  </svg>
+  <details class="chart__table"><summary class="xsmall"><%= t('admin.analytics.show_table') %></summary>
+    <div class="table-wrap"><table class="table"><thead><tr><th><%= t('admin.analytics.month') %></th><th><%= label %></th></tr></thead>
+      <tbody><% for (const m of months) { %><tr><td><%= m %></td><td class="nowrap"><%= format(values[m] || 0) %></td></tr><% } %></tbody></table></div>
+  </details>
+</figure>

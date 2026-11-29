@@ -841,3 +841,18 @@ textarea.code-fallback:focus { outline: none; box-shadow: inset var(--ring); }
 .verify-result--revoked { border-color: rgba(255, 122, 122, 0.5); box-shadow: 0 0 0 4px rgba(255, 122, 122, 0.08); }
 .pay-online { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; justify-content: space-between; padding: var(--s4); border-radius: var(--r); border: 1px solid var(--blue-line); background: var(--blue-soft); }
 .verify-result--pending { border-color: rgba(243, 183, 79, 0.45); }
+.chart { display: grid; gap: var(--s2); margin: 0; }
+.chart__svg { width: 100%; height: auto; display: block; overflow: visible; }
+.chart__base { stroke: var(--line-2); stroke-width: 1; }
+.chart__bar { fill: var(--blue); }
+.chart__hit { fill: transparent; }
+.chart__col:hover .chart__bar { fill: var(--blue-text); }
+.chart__col:hover .chart__hit { fill: rgba(255, 255, 255, 0.04); }
+.chart__tick { fill: var(--text-3); font-size: 11px; font-family: var(--mono); }
+.chart__table summary { cursor: pointer; color: var(--text-3); }
+.cur-block { display: grid; gap: var(--s4); }
+.kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--s3); }
+.kpi { padding: var(--s4); border: 1px solid var(--line); border-radius: var(--r); background: var(--bg-raise); display: grid; gap: 4px; min-width: 0; }
+.kpi__label { font-size: var(--fs-xs); color: var(--text-3); }
+.kpi__value { font-size: var(--fs-lg); font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.kpi__note { font-size: var(--fs-xs); color: var(--text-3); }

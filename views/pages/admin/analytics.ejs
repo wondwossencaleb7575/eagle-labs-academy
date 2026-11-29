@@ -1,0 +1,96 @@
+<% const qs = `from=${filters.from}&to=${filters.to}${filters.courseId ? `&course=${filters.courseId}` : ''}`;
+   const pctOf = (a, b) => (b > 0 ? Math.round((a * 100) / b) : null);
+   const fmtPct = v => (v == null ? '—' : `${v}%`); %>
+<div class="page-title"><div><h1><%= t('admin.analytics.title') %></h1><p><%= t('admin.analytics.subtitle') %></p></div></div>
+
+<form class="toolbar" method="get" action="<%= href('/admin/analytics') %>">
+  <div class="field"><label for="from"><%= t('admin.analytics.from') %></label><input class="input" id="from" name="from" type="date" value="<%= filters.from %>"></div>
+  <div class="field"><label for="to"><%= t('admin.analytics.to') %></label><input class="input" id="to" name="to" type="date" value="<%= filters.to %>"></div>
+  <div class="field"><label for="course"><%= t('admin.applications.course') %></label><select class="select" id="course" name="course"><option value=""><%= t('catalog.all') %></option><% for (const c of courseList) { %><option value="<%= c.id %>"<% if (filters.courseId === c.id) { %> selected<% } %>><%= c.title %></option><% } %></select></div>
+  <button class="btn" type="submit"><%= t('catalog.apply_filters') %></button>
+</form>
+
+<section class="stack mb-6">
+  <h2 class="h4"><%= t('admin.analytics.overview') %></h2>
+  <div class="kpi-row">
+    <% for (const [k, v] of [['users', overview.users], ['active_students', overview.active_students], ['instructors', overview.instructors], ['published_courses', overview.published_courses], ['active_cohorts', overview.active_cohorts], ['enrollments', overview.enrollments], ['pending_applications', overview.pending_applications], ['approved_unpaid', overview.approved_unpaid], ['payments_waiting', overview.payments_waiting], ['certificates', overview.certificates]]) { %>
+      <div class="kpi"><span class="kpi__label"><%= t(`admin.analytics.k_${k}`) %></span><span class="kpi__value"><%= v %></span></div>
+    <% } %>
+  </div>
+  <p class="xsmall subtle"><%= t('admin.analytics.overview_note') %></p>
+</section>
+
+<section class="card stack mb-6">
+  <div class="flex-between"><h2 class="card__title"><%= t('admin.analytics.revenue') %></h2><span class="xsmall subtle"><%= date(filters.from) %> – <%= date(filters.to) %></span></div>
+  <p class="xsmall muted"><%= t('admin.analytics.revenue_rules') %></p>
+  <% if (!revenue.totals.length) { %><p class="small subtle"><%= t('admin.analytics.no_revenue') %></p><% } %>
+  <% for (const tot of revenue.totals) { const cur = tot.currency.trim(); const vals = {}; for (const r of revenue.byMonth) if (r.currency.trim() === cur) vals[r.month] = Number(r.net); %>
+    <div class="cur-block">
+      <h3 class="h4"><%= cur %></h3>
+      <div class="kpi-row">
+        <div class="kpi"><span class="kpi__label"><%= t('admin.analytics.gross') %></span><span class="kpi__value"><%= money(tot.gross, cur) %></span><span class="kpi__note"><%= t('admin.analytics.n_payments', { n: tot.payments }) %></span></div>
+        <div class="kpi"><span class="kpi__label"><%= t('admin.analytics.refunds') %></span><span class="kpi__value"><%= money(tot.refunds, cur) %></span></div>
+        <div class="kpi"><span class="kpi__label"><%= t('admin.analytics.net') %></span><span class="kpi__value"><%= money(tot.net, cur) %></span></div>
+        <div class="kpi"><span class="kpi__label"><%= t('admin.analytics.pending') %></span><span class="kpi__value"><%= money(tot.pending, cur) %></span><span class="kpi__note"><%= t('admin.analytics.not_revenue', { n: tot.pending_n }) %></span></div>
+      </div>
+      <%- include('/partials/month-bars', { months: revenue.months, values: vals, label: t('admin.analytics.net_by_month', { currency: cur }), format: v => money(v, cur) }) %>
+    </div>
+  <% } %>
+  <div class="grid grid--2">
+    <% for (const [key, rows] of [['by_course', revenue.byCourse], ['by_method', revenue.byMethod]]) { %>
+      <div class="stack stack--sm"><h3 class="h4"><%= t(`admin.analytics.${key}`) %></h3>
+        <% if (rows.length) { const top = {}; for (const r of rows) top[r.currency] = Math.max(top[r.currency] || 0, Number(r.net)); %>
+          <div class="table-wrap"><table class="table"><tbody><% for (const r of rows) { %>
+            <tr><td><%= key === 'by_method' ? t(`payment_method.${r.label}`) : r.label %><span class="cell-sub"><%= t('admin.analytics.n_payments', { n: r.payments }) %></span></td>
+              <td class="nowrap"><%= money(r.net, r.currency.trim()) %><progress class="meter" max="<%= top[r.currency] || 1 %>" value="<%= Math.max(0, Number(r.net)) %>" aria-hidden="true"></progress></td></tr>
+          <% } %></tbody></table></div>
+        <% } else { %><p class="small subtle">—</p><% } %>
+      </div>
+    <% } %>
+  </div>
+  <% if (revenue.byCohort.length) { %>
+    <details><summary class="small"><%= t('admin.analytics.by_cohort') %></summary>
+      <div class="table-wrap mt-3"><table class="table"><tbody><% for (const r of revenue.byCohort) { %><tr><td><%= r.label %></td><td class="nowrap"><%= money(r.net, r.currency.trim()) %></td></tr><% } %></tbody></table></div></details>
+  <% } %>
+</section>
+
+<section class="card stack mb-6">
+  <h2 class="card__title"><%= t('admin.analytics.students') %></h2>
+  <div class="kpi-row">
+    <% const f = students.funnel; for (const [k, v, base] of [['applied', f.applied, null], ['accepted', f.accepted, f.applied], ['paid', f.paid, f.accepted], ['completed', f.completed, f.paid]]) { %>
+      <div class="kpi"><span class="kpi__label"><%= t(`admin.analytics.f_${k}`) %></span><span class="kpi__value"><%= v %></span><% if (base != null) { %><span class="kpi__note"><%= t('admin.analytics.of_previous', { pct: fmtPct(pctOf(v, base)) }) %></span><% } %></div>
+    <% } %>
+  </div>
+  <div class="grid grid--2">
+    <div class="stack stack--sm"><h3 class="h4"><%= t('admin.analytics.registrations') %></h3>
+      <% const reg = {}; for (const r of students.registrations) reg[r.month] = r.n; %>
+      <%- include('/partials/month-bars', { months: students.months, values: reg, label: t('admin.analytics.registrations'), format: v => String(v) }) %></div>
+    <div class="stack stack--sm"><h3 class="h4"><%= t('admin.analytics.applications') %></h3>
+      <% const enr = {}; for (const r of students.enrollmentsByMonth) enr[r.month] = r.n; %>
+      <%- include('/partials/month-bars', { months: students.months, values: enr, label: t('admin.analytics.applications'), format: v => String(v) }) %></div>
+  </div>
+</section>
+
+<section class="card stack mb-6">
+  <h2 class="card__title"><%= t('admin.analytics.courses') %></h2>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th><%= t('admin.applications.course') %></th><th><%= t('admin.analytics.c_applications') %></th><th><%= t('admin.analytics.c_learners') %></th><th><%= t('admin.analytics.c_capacity') %></th><th><%= t('admin.analytics.c_completion') %></th><th><%= t('admin.analytics.c_progress') %></th><th><%= t('admin.analytics.c_submissions') %></th><th><%= t('admin.analytics.c_attendance') %></th></tr></thead>
+    <tbody><% for (const c of courseRows) { const learners = c.active + c.completed; %><tr>
+      <td><%= c.title %><span class="cell-sub"><%= t('admin.analytics.n_cohorts', { n: c.cohorts }) %></span></td>
+      <td><%= c.applications %></td>
+      <td><%= c.active %><span class="cell-sub"><%= t('admin.analytics.n_completed', { n: c.completed }) %></span></td>
+      <td class="nowrap"><%= c.seats_taken %> / <%= c.capacity %><span class="cell-sub"><%= fmtPct(pctOf(c.seats_taken, c.capacity)) %></span></td>
+      <td><%= fmtPct(pctOf(c.completed, learners)) %></td>
+      <td><%= fmtPct(pctOf(c.lessons_done, c.lessons * learners)) %></td>
+      <td><%= fmtPct(pctOf(c.submissions, c.assignments * learners)) %></td>
+      <td><%= fmtPct(pctOf(c.attended, c.attendance_marked)) %></td>
+    </tr><% } %></tbody>
+  </table></div>
+  <p class="xsmall subtle"><%= t('admin.analytics.courses_note') %></p>
+</section>
+
+<section class="card stack">
+  <h2 class="card__title"><%= t('admin.analytics.exports') %></h2>
+  <p class="small muted"><%= t('admin.analytics.exports_help') %></p>
+  <div class="flex-row"><% for (const r of reports) { %><a class="btn btn--sm" href="<%= href(`/admin/reports/${r}.csv?${qs}`) %>"><%- icon('download', 'icon--sm') %><%= t(`admin.analytics.r_${r}`) %></a><% } %></div>
+</section>
