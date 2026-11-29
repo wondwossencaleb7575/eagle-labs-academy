@@ -33,7 +33,7 @@
   <% questions.forEach((q, i) => { const r = res_[q.id]; const cls = reveal && r ? (r.review ? ' question--review' : r.correct ? ' question--correct' : ' question--wrong') : ''; const prior = result ? result.answers[q.id] : null; const name = `q_${q.id}`; %>
     <fieldset class="question<%= cls %>">
       <legend class="sr-only"><%= t('exercises.question_n', { n: i + 1 }) %></legend>
-      <div class="question__head"><span class="question__num"><%= t('exercises.question_n', { n: i + 1 }) %></span><span class="xsmall subtle"><%= reveal && r && r.points != null ? `${r.points} / ` : '' %><%= t('exercises.points', { n: q.points }) %></span></div>
+      <div class="question__head"><span class="question__num"><%= t('exercises.question_n', { n: i + 1 }) %></span><span class="xsmall subtle"><%= reveal && r && r.points != null ? `${r.points} / ` : '' %><%= t(Number(q.points) === 1 ? 'exercises.points_one' : 'exercises.points', { n: q.points }) %></span></div>
       <div class="lesson-body"><%- renderText(pick(q, 'prompt')) %></div>
 
       <% if (q.type === 'single_choice' || q.type === 'multiple_choice') { %>

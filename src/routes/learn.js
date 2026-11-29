@@ -48,7 +48,8 @@ router.get('/learn', async (req, res) => {
 // ---------------------------------------------------------------- Course home
 router.get('/learn/:slug', async (req, res) => {
   const { course, enrollment, preview } = await courseAccess(req);
-  const modules = await curriculum.outline(course.id, { publishedOnly: !preview });
+  // Students only see modules that have something to open; staff previewing see the whole structure.
+  const modules = (await curriculum.outline(course.id, { publishedOnly: !preview })).filter(m => preview || m.lessons.length);
   const prog = enrollment ? await curriculum.progress(enrollment.id, course.id) : null;
   const [assignmentList, sessions, announcements, resources] = await Promise.all([
     enrollment ? assignments.forStudent(enrollment) : assignments.listForCourse(course.id),

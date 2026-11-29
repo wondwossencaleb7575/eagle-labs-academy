@@ -1344,6 +1344,7 @@
     "answers_after_final": "Correct answers are shown after your last attempt.",
     "question_n": "Question {n}",
     "points": "{n} points",
+    "points_one": "{n} point",
     "correct_answer": "Correct answer",
     "true": "True",
     "false": "False",

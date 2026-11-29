@@ -141,3 +141,17 @@
     doc.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('is-visible'); });
   }
 })();
+
+// Exercise builder: show only the answer fields that belong to the selected question type.
+(function () {
+  document.querySelectorAll('form select[name="type"]').forEach(function (sel) {
+    var form = sel.form;
+    function sync() {
+      form.querySelectorAll('[data-for]').forEach(function (el) {
+        el.hidden = el.getAttribute('data-for').split(' ').indexOf(sel.value) === -1;
+      });
+    }
+    sel.addEventListener('change', sync);
+    sync();
+  });
+})();

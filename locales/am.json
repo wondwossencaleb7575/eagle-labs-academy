@@ -1344,6 +1344,7 @@
     "answers_after_final": "ትክክለኛ መልሶች ከመጨረሻው ሙከራዎ በኋላ ይታያሉ።",
     "question_n": "ጥያቄ {n}",
     "points": "{n} ነጥቦች",
+    "points_one": "{n} ነጥብ",
     "correct_answer": "ትክክለኛ መልስ",
     "true": "እውነት",
     "false": "ሐሰት",

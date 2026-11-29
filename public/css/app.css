@@ -612,7 +612,7 @@ progress.meter--ok::-webkit-progress-value { background: var(--ok); }
 progress.meter--ok::-moz-progress-bar { background: var(--ok); }
 
 /* course header inside the app */
-.course-banner { display: grid; gap: var(--s5); padding: var(--s5); border: 1px solid var(--line); border-radius: var(--r-xl); background: radial-gradient(80% 140% at 100% 0%, rgba(61, 92, 255, 0.18), transparent 60%), var(--surface); margin-bottom: var(--s5); }
+.course-banner { display: grid; gap: var(--s5); padding: var(--s5); border: 1px solid var(--line); border-radius: var(--r-xl); background: radial-gradient(80% 140% at 100% 0%, rgba(61, 92, 255, 0.18), transparent 60%), var(--surface); margin-bottom: var(--s5); height: auto; }
 @media (min-width: 860px) { .course-banner { grid-template-columns: 1fr 280px; align-items: center; } }
 .course-banner h1 { font-size: var(--fs-xl); }
 .subnav { display: flex; gap: var(--s1); overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); margin-bottom: var(--s6); }
@@ -755,7 +755,7 @@ textarea.code-fallback:focus { outline: none; box-shadow: inset var(--ring); }
 .row-item__main span { font-size: var(--fs-xs); color: var(--text-3); }
 
 /* attendance grid */
-.att-choices { display: flex; flex-wrap: wrap; gap: 4px; }
+.att-choices { display: flex; flex-wrap: wrap; gap: 4px; border: 0; padding: 0; margin: 0; min-width: 0; }
 .att-choice { position: relative; }
 .att-choice input { position: absolute; opacity: 0; }
 .att-choice span { display: inline-flex; min-height: 34px; align-items: center; padding: 0 var(--s3); border-radius: var(--r-pill); border: 1px solid var(--line-2); font-size: var(--fs-xs); color: var(--text-2); cursor: pointer; }
@@ -797,3 +797,7 @@ textarea.code-fallback:focus { outline: none; box-shadow: inset var(--ring); }
   .lang-switch span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .dropdown__trigger .icon--sm { display: none; }
 }
+.outline-empty { padding: var(--s3) var(--s5); margin: 0; }
+.card-link.flex-between { height: auto; } /* standalone link cards in a column, not grid cells */
+/* Exercise builder: only the answer fields for the chosen question type are shown (when JavaScript runs). */
+[data-for][hidden] { display: none !important; }
