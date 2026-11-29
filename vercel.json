@@ -3,6 +3,9 @@
   "framework": null,
   "buildCommand": "",
   "outputDirectory": "public",
+  "regions": [
+    "fra1"
+  ],
   "functions": {
     "api/index.js": {
       "includeFiles": "{assets/**,public/img/brand/emblem-192.png,views/**,locales/**,migrations/**}",

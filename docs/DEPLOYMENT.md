@@ -7,6 +7,9 @@ a Gmail account with two-step verification turned on.
 > commercial use, so move the project to Vercel Pro before taking real students' fees. The code runs the same on
 > both plans, and also runs on any Node host (Render, Railway, a VPS) with `npm start`.
 
+> **Quick test deployment without a terminal:** follow [deploy/README.md](../deploy/README.md) (Supabase SQL editor
+> + Vercel dashboard). The steps below are the full production procedure.
+
 ## 1. Create the database (Supabase)
 
 1. Create a new Supabase project. Choose the region closest to your students and a strong database password.
