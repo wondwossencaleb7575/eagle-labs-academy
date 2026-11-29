@@ -421,6 +421,7 @@ router.post('/applications/:id/action', (req, res) => attempt(res, `/application
       name: student.full_name, course: course[lang], message: message ? `\n\n${message}\n` : '',
       link: result.status === 'active' ? `${config.appUrl}/${lang}/learn/${slug}` : `${config.appUrl}/${lang}/applications/${req.params.id}`,
     }),
+    category: 'enrollment', template: `decision_${result.status}`, userId: result.user_id, lang,
   });
   res.flash('success', sent ? `admin.applications.done_${action}` : `admin.applications.done_${action}_no_email`);
 }));

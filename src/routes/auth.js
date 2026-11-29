@@ -29,6 +29,7 @@ async function sendVerification(user, lang) {
     to: user.email,
     subject: translate(lang, 'emails.verify.subject'),
     text: translate(lang, 'emails.verify.body', { name: user.full_name, link }),
+    category: 'security', template: 'verify_email', userId: user.id, lang,
   });
 }
 
@@ -112,6 +113,13 @@ router.post('/register', async (req, res) => {
 // ---------------------------------------------------------------- email verification
 router.get('/verify-email', async (req, res) => {
   const userId = await auth.verifyEmail(clean(req.query.token));
+  if (userId) {
+    // Welcome email, once per account (dedupe key), in the student's language.
+    const u = await db.one(`select id, email, full_name, locale from academy.users where id = $1`, [userId]);
+    await mailer.send({ to: u.email, subject: translate(u.locale, 'emails.welcome.subject'), userId: u.id, lang: u.locale,
+      text: translate(u.locale, 'emails.welcome.body', { name: u.full_name, link: `${config.appUrl}/${u.locale}/courses` }),
+      category: 'account', template: 'welcome', dedupeKey: `welcome:${u.id}` });
+  }
   res.flash(userId ? 'success' : 'error', userId ? 'auth.verify.done' : 'auth.verify.invalid');
   res.redirect(303, res.locals.href(req.user ? '/dashboard' : '/login'));
 });
@@ -147,7 +155,8 @@ router.post('/forgot-password', async (req, res) => {
   if (user && user.status === 'active') {
     const token = await auth.issueToken(user.id, 'reset_password');
     const link = `${config.appUrl}/${req.lang}/reset-password?token=${encodeURIComponent(token)}`;
-    await mailer.send({ to: user.email, subject: translate(req.lang, 'emails.reset.subject'), text: translate(req.lang, 'emails.reset.body', { name: user.full_name, link }) });
+    await mailer.send({ to: user.email, subject: translate(req.lang, 'emails.reset.subject'), text: translate(req.lang, 'emails.reset.body', { name: user.full_name, link }),
+      category: 'security', template: 'password_reset', userId: user.id, lang: req.lang });
   }
   res.flash('info', 'auth.forgot.sent');
   res.redirect(303, res.locals.href('/login'));

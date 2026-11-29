@@ -8,10 +8,26 @@ const config = require('../config');
 const mailer = require('./mailer');
 const { translate } = require('../i18n');
 
-async function notify(userIds, { kind, link = null, build, email = false }) {
+// Email categories. Transactional ones (payments, enrollment, certificates, account, security) are always emailed;
+// the optional ones follow each user's preferences (Account > Notifications). In-app notifications are always created.
+const OPTIONAL = { learning: 'email_learning', reminder: 'email_reminders', announcement: 'email_announcements' };
+function categoryOf(kind) {
+  if (/^(payment|enrollment)\./.test(kind)) return kind.startsWith('payment.due') ? 'reminder' : 'payment';
+  if (/^certificate\./.test(kind)) return 'certificate';
+  if (/^(deadline|session)\./.test(kind)) return 'reminder';
+  if (/^announcement/.test(kind)) return 'announcement';
+  return 'learning';
+}
+
+async function notify(userIds, { kind, link = null, build, email = false, category = null }) {
   const ids = [...new Set(userIds.filter(Boolean))];
   if (!ids.length) return 0;
-  const users = await db.many(`select id, email, locale, status from academy.users where id = any($1::uuid[]) and status = 'active'`, [ids]);
+  const cat = category || categoryOf(kind);
+  const pref = OPTIONAL[cat];
+  const users = await db.many(
+    `select u.id, u.email, u.locale, u.status, ${pref ? `coalesce(np.${pref}, true)` : 'true'} as wants_email
+       from academy.users u left join academy.notification_preferences np on np.user_id = u.id
+      where u.id = any($1::uuid[]) and u.status = 'active'`, [ids]);
   const byLocale = { en: [], am: [] };
   for (const u of users) (byLocale[u.locale] || byLocale.en).push(u);
   for (const [locale, list] of Object.entries(byLocale)) {
@@ -20,14 +36,19 @@ async function notify(userIds, { kind, link = null, build, email = false }) {
     const { title, body } = build(t, locale);
     const rows = await db.many(
       `insert into academy.notifications (user_id, kind, title, body, link)
-       select u, $2, $3, $4, $5 from unnest($1::uuid[]) as u returning id`,
+       select u, $2, $3, $4, $5 from unnest($1::uuid[]) as u returning id, user_id`,
       [list.map(u => u.id), kind, String(title).slice(0, 300), body ? String(body).slice(0, 2000) : null, link ? `/${locale}${link}` : null]);
-    if (email && config.mail.configured) {
+    const mailable = list.filter(u => u.wants_email);
+    if (email && mailable.length) {
       const text = `${body || ''}${link ? `\n\n${config.appUrl}/${locale}${link}` : ''}\n\n${t('brand.name')}`;
-      for (let i = 0; i < list.length; i += 50) {
-        const chunk = list.slice(i, i + 50);
-        const ok = await mailer.send(chunk.length === 1 ? { to: chunk[0].email, subject: title, text } : { to: config.mail.from, bcc: chunk.map(u => u.email), subject: title, text });
-        if (ok) await db.query(`update academy.notifications set emailed_at = now() where id = any($1::uuid[])`, [rows.slice(i, i + 50).map(r => r.id)]);
+      const notifId = Object.fromEntries(rows.map(r => [r.user_id, r.id]));
+      for (let i = 0; i < mailable.length; i += 50) {
+        const chunk = mailable.slice(i, i + 50);
+        const ok = await mailer.send({
+          ...(chunk.length === 1 ? { to: chunk[0].email, userId: chunk[0].id } : { bcc: chunk.map(u => u.email), userIds: chunk.map(u => u.id) }),
+          subject: title, text, category: cat, template: kind, lang: locale, dedupeKey: `notify:${notifId[chunk[0].id]}`,
+        });
+        if (ok) await db.query(`update academy.notifications set emailed_at = now() where id = any($1::uuid[])`, [chunk.map(u => notifId[u.id])]);
       }
     }
   }
@@ -48,4 +69,5 @@ const cohortTeacherIds = async cohortId => (await db.many(
   `select ci.user_id from academy.cohort_instructors ci where ci.cohort_id = $1
    union select ci.user_id from academy.course_instructors ci join academy.cohorts co on co.course_id = ci.course_id where co.id = $1`, [cohortId])).map(r => r.user_id);
 
-module.exports = { notify, list, unreadCount, markRead, markAllRead, cohortStudentIds, courseStudentIds, cohortTeacherIds };
+module.exports = {
+  categoryOf, OPTIONAL, notify, list, unreadCount, markRead, markAllRead, cohortStudentIds, courseStudentIds, cohortTeacherIds };

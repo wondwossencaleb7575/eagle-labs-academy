@@ -32,3 +32,14 @@
     <div class="form-actions"><button class="btn" type="submit"><%= t('account.change_password') %></button></div>
   </form>
 </div>
+
+<form class="card form stack mt-6" id="notifications" method="post" action="<%= href('/account/notifications') %>">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <h2 class="card__title"><%= t('account.prefs_title') %></h2>
+  <p class="small muted"><%= t('account.prefs_help') %></p>
+  <% for (const k of ['email_learning', 'email_reminders', 'email_announcements']) { %>
+    <label class="check"><input type="checkbox" name="<%= k %>" value="on"<% if (prefs[k]) { %> checked<% } %>><span><%= t(`account.prefs_${k}`) %></span></label>
+  <% } %>
+  <p class="xsmall subtle"><%= t('account.prefs_always') %></p>
+  <div class="form-actions"><button class="btn" type="submit"><%= t('common.save') %></button></div>
+</form>

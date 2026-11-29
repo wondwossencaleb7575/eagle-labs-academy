@@ -1,0 +1,22 @@
+<div class="page-title"><div><h1><%= t('admin.emails.title') %></h1><p><%= t('admin.emails.subtitle') %></p></div>
+  <% if (counts.failed) { %><form method="post" action="<%= href('/admin/emails/retry') %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn" type="submit"><%= t('admin.emails.retry_now') %></button></form><% } %></div>
+<% if (!configured) { %><div class="alert alert--warn mb-5"><%- icon('alert') %><div><%= t('admin.emails.not_configured') %></div></div><% } %>
+<div class="stat-grid mb-6">
+  <a class="stat" href="<%= href('/admin/emails?status=sent') %>"><span class="stat__label"><%= t('admin.emails.sent_7d') %></span><span class="stat__value"><%= counts.sent_7d %></span></a>
+  <a class="stat" href="<%= href('/admin/emails?status=failed') %>"><span class="stat__label"><%= t('admin.emails.failed') %></span><span class="stat__value"><%= counts.failed %></span></a>
+  <a class="stat" href="<%= href('/admin/emails?status=skipped') %>"><span class="stat__label"><%= t('admin.emails.skipped_7d') %></span><span class="stat__value"><%= counts.skipped_7d %></span></a>
+</div>
+<nav class="subnav"><a href="<%= href('/admin/emails') %>"<% if (!filters.status) { %> aria-current="page"<% } %>><%= t('catalog.all') %></a><% for (const s of ['sent', 'failed', 'skipped']) { %><a href="<%= href(`/admin/emails?status=${s}`) %>"<% if (filters.status === s) { %> aria-current="page"<% } %>><%= t(`admin.emails.s_${s}`) %></a><% } %></nav>
+<% if (rows.length) { %>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th><%= t('admin.emails.subject') %></th><th><%= t('admin.emails.to') %></th><th><%= t('common.status') %></th><th><%= t('admin.emails.when') %></th></tr></thead>
+    <tbody><% for (const r of rows) { %><tr>
+      <td><%= r.subject %><span class="cell-sub"><%= t(`admin.emails.c_${r.category}`) %><%= r.template ? ` · ${r.template}` : '' %></span></td>
+      <td class="break"><%= r.to_email %></td>
+      <td><%- badge(r.status, t(`admin.emails.s_${r.status}`)) %><% if (r.error) { %><span class="cell-sub"><%= r.error %><%= r.attempts > 1 ? ` · ${t('admin.emails.attempts', { n: r.attempts })}` : '' %></span><% } %></td>
+      <td class="nowrap subtle"><%= datetime(r.created_at) %></td>
+    </tr><% } %></tbody>
+  </table></div>
+  <%- include('/partials/pager', { page, hasNext, base: '/admin/emails', params: filters }) %>
+<% } else { %><div class="empty"><span class="icon-tile"><%- icon('mail') %></span><h3><%= t('admin.emails.none') %></h3></div><% } %>
+<p class="xsmall subtle mt-5"><%= t('admin.emails.privacy') %></p>

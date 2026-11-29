@@ -25,4 +25,27 @@ async function sendDeadlineReminders() {
   return due.length;
 }
 
-module.exports = { sendDeadlineReminders };
+// Class reminders: one per student per session, for sessions starting in the next 30 hours (the job runs early each
+// morning, Addis Ababa time). The link carries the session id, which is how a second run knows it was already sent.
+async function sendClassReminders() {
+  const rows = await db.many(
+    `select s.id as session_id, s.starts_at, s.title, s.meeting_url, s.location, c.slug, co.name as cohort_name, e.user_id
+       from academy.class_sessions s
+       join academy.cohorts co on co.id = s.cohort_id
+       join academy.courses c on c.id = co.course_id
+       join academy.enrollments e on e.cohort_id = s.cohort_id and e.status = 'active'
+      where s.status in ('scheduled', 'rescheduled') and s.starts_at between now() and now() + interval '30 hours'
+        and not exists (select 1 from academy.notifications n where n.user_id = e.user_id and n.kind = 'session.reminder'
+                         and n.link like '%#session-' || s.id::text)
+      limit 3000`);
+  for (const r of rows) {
+    const when = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Addis_Ababa' }).format(r.starts_at);
+    await notifications.notify([r.user_id], {
+      kind: 'session.reminder', link: `/learn/${r.slug}/classes#session-${r.session_id}`, email: true,
+      build: t => ({ title: t('notify.class_reminder', { when }), body: [r.cohort_name, r.title, r.meeting_url || r.location].filter(Boolean).join(' · ') }),
+    });
+  }
+  return rows.length;
+}
+
+module.exports = { sendDeadlineReminders, sendClassReminders };

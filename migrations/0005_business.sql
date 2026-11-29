@@ -264,7 +264,7 @@ create index certificate_events_cert_idx on academy.certificate_events (certific
 -- ---------------------------------------------------------------------------------------------------------------
 create table academy.email_log (
   id              bigint generated always as identity primary key,
-  category        text not null check (category in ('security', 'account', 'enrollment', 'payment', 'learning', 'reminder', 'certificate', 'staff')),
+  category        text not null check (category in ('security', 'account', 'enrollment', 'payment', 'learning', 'reminder', 'announcement', 'certificate', 'staff')),
   template        text,
   to_email        text not null,
   user_id         uuid references academy.users (id) on delete set null,

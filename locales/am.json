@@ -500,7 +500,14 @@
     "password_note": "የይለፍ ቃልዎን መቀየር ከሌሎች መሳሪያዎችዎ ያስወጣዎታል።",
     "change_password": "የይለፍ ቃል ቀይር",
     "wrong_password": "የአሁኑ የይለፍ ቃልዎ ትክክል አይደለም።",
-    "password_changed": "የይለፍ ቃልዎ ተቀይሯል።"
+    "password_changed": "የይለፍ ቃልዎ ተቀይሯል።",
+    "prefs_title": "የኢሜይል ማሳወቂያዎች",
+    "prefs_help": "የትኞቹን አማራጭ ኢሜይሎች እንደሚቀበሉ ይምረጡ። ሁሉንም ማሳወቂያዎች በመድረኩ ውስጥ ሁልጊዜ ያያሉ።",
+    "prefs_email_learning": "ትምህርት፦ አዳዲስ ትምህርቶችና የቤት ስራዎች፣ ውጤቶችና ግብረመልስ",
+    "prefs_email_reminders": "ማስታወሻዎች፦ የጊዜ ገደቦች፣ መጪ ክፍሎች፣ የፕሮግራም ለውጦች፣ የሚደርስ ክፍያ",
+    "prefs_email_announcements": "ከአስተማሪዎችዎና ከአካዳሚው የሚመጡ ማስታወቂያዎች",
+    "prefs_always": "ስለ መለያዎ ደህንነት፣ ክፍያዎች፣ ምዝገባና ሰርተፊኬቶች የሚላኩ ኢሜይሎች ሁልጊዜ ይላካሉ።",
+    "prefs_saved": "የኢሜይል ምርጫዎች ተቀምጠዋል።"
   },
   "auth": {
     "email": "የኢሜይል አድራሻ",
@@ -1224,6 +1231,35 @@
       "revoke": "ሻር",
       "issued": "ሰርተፊኬት {serial} ተሰጥቷል።",
       "revoked": "ሰርተፊኬቱ ተሽሯል።"
+    },
+    "emails": {
+      "title": "የኢሜይል መዝገብ",
+      "subtitle": "መድረኩ ለመላክ የሞከራቸው ሁሉም ኢሜይሎች ከመድረሻ ሁኔታቸው ጋር።",
+      "not_configured": "በሰርቨሩ ላይ ኢሜይል አልተዘጋጀም (የSMTP ቅንብሮች)። መልዕክቶች እንደተዘለሉ ይመዘገባሉ፤ ማንም አይቀበላቸውም።",
+      "sent_7d": "ባለፉት 7 ቀናት የተላኩ",
+      "failed": "ያልተሳኩ",
+      "skipped_7d": "ባለፉት 7 ቀናት የተዘለሉ",
+      "s_sent": "ተልኳል",
+      "s_failed": "አልተሳካም",
+      "s_skipped": "ተዘሏል",
+      "s_queued": "በወረፋ ላይ",
+      "subject": "ርዕስ",
+      "to": "ለ",
+      "when": "የተፈጠረበት",
+      "attempts": "{n} ሙከራዎች",
+      "c_security": "ደህንነት",
+      "c_account": "መለያ",
+      "c_enrollment": "ምዝገባ",
+      "c_payment": "ክፍያ",
+      "c_learning": "ትምህርት",
+      "c_reminder": "ማስታወሻ",
+      "c_certificate": "ሰርተፊኬት",
+      "c_staff": "ሰራተኞች",
+      "c_announcement": "ማስታወቂያ",
+      "retry_now": "ያልተሳኩ ኢሜይሎችን እንደገና ሞክር",
+      "retried": "በድጋሚ ሙከራ {n} ኢሜይሎች ተልከዋል።",
+      "none": "እስካሁን ኢሜይል የለም።",
+      "privacy": "የመልዕክት ይዘቶች የሚቀመጡት እስኪደርሱ ድረስ ብቻ ነው (የመግቢያ ሊንኮችን የያዙ የደህንነት ኢሜይሎች በፍጹም አይቀመጡም)።"
     }
   },
   "emails": {
@@ -1260,6 +1296,10 @@
         "subject": "{course}ን አጠናቀዋል",
         "body": "ሰላም {name}፣\n\n{course}ን ስላጠናቀቁ እንኳን ደስ አለዎት!{message}\nአሁንም ኮርስዎን መክፈት ይችላሉ፦ {link}\n\nኢግል ላብስ አካዳሚ"
       }
+    },
+    "welcome": {
+      "subject": "ወደ ኢግል ላብስ አካዳሚ እንኳን ደህና መጡ",
+      "body": "ሰላም {name}፣\n\nኢሜይልዎ ተረጋግጧል። ወደ ኢግል ላብስ አካዳሚ እንኳን ደህና መጡ!\n\nኮርሶቹን ይመልከቱና ለቀጣዩ ቅበላ ያመልክቱ፦\n{link}\n\nበእውነተኛ አስተማሪዎች የሚሰጡ ተግባራዊና በፕሮጀክት ላይ የተመሰረቱ ኮርሶችን እናስተምራለን። ጥያቄ ካለዎት ለዚህ ኢሜይል ብቻ ምላሽ ይስጡ።\n\nኢግል ላብስ አካዳሚ\nBuild. Solve. Launch."
     }
   },
   "payment_method": {
@@ -1814,7 +1854,8 @@
     "payment_due_body": "መዳረሻዎን ለመቀጠል {amount} {currency} ይክፈሉና የክፍያ መረጃውን ከማመልከቻ ገጽዎ ይላኩ።",
     "certificate_issued": "የ{course} ሰርተፊኬትዎ ዝግጁ ነው",
     "certificate_issued_body": "የሰርተፊኬት መለያ {serial}። ከሰርተፊኬቶች ገጽዎ ያውርዱት።",
-    "certificate_revoked": "የ{course} ሰርተፊኬትዎ ተሽሯል"
+    "certificate_revoked": "የ{course} ሰርተፊኬትዎ ተሽሯል",
+    "class_reminder": "የክፍል ማስታወሻ፦ {when}"
   },
   "announce": {
     "title": "ማስታወቂያዎች",

@@ -500,7 +500,14 @@
     "password_note": "Changing your password signs you out on your other devices.",
     "change_password": "Change password",
     "wrong_password": "Your current password is not correct.",
-    "password_changed": "Your password was changed."
+    "password_changed": "Your password was changed.",
+    "prefs_title": "Email notifications",
+    "prefs_help": "Choose which optional emails you receive. You always see every notification in the platform.",
+    "prefs_email_learning": "Learning: new lessons and assignments, grades and feedback",
+    "prefs_email_reminders": "Reminders: deadlines, upcoming classes, schedule changes, payment due",
+    "prefs_email_announcements": "Announcements from your instructors and the academy",
+    "prefs_always": "Emails about your account security, payments, enrollment and certificates are always sent.",
+    "prefs_saved": "Email preferences saved."
   },
   "auth": {
     "email": "Email address",
@@ -1224,6 +1231,35 @@
       "revoke": "Revoke",
       "issued": "Certificate {serial} issued.",
       "revoked": "Certificate revoked."
+    },
+    "emails": {
+      "title": "Email log",
+      "subtitle": "Every email the platform tried to send, with its delivery status.",
+      "not_configured": "Email is not configured on the server (SMTP settings). Messages are recorded as skipped and nobody receives them.",
+      "sent_7d": "Sent in the last 7 days",
+      "failed": "Failed",
+      "skipped_7d": "Skipped in the last 7 days",
+      "s_sent": "Sent",
+      "s_failed": "Failed",
+      "s_skipped": "Skipped",
+      "s_queued": "Queued",
+      "subject": "Subject",
+      "to": "To",
+      "when": "Created",
+      "attempts": "{n} attempts",
+      "c_security": "Security",
+      "c_account": "Account",
+      "c_enrollment": "Enrollment",
+      "c_payment": "Payment",
+      "c_learning": "Learning",
+      "c_reminder": "Reminder",
+      "c_certificate": "Certificate",
+      "c_staff": "Staff",
+      "c_announcement": "Announcement",
+      "retry_now": "Retry failed emails",
+      "retried": "{n} emails sent on retry.",
+      "none": "No emails yet.",
+      "privacy": "Message contents are kept only until delivery (and never for security emails, which contain sign-in links)."
     }
   },
   "emails": {
@@ -1260,6 +1296,10 @@
         "subject": "You completed {course}",
         "body": "Hello {name},\n\nCongratulations on completing {course}!{message}\nYou can still open your course: {link}\n\nEagle Labs Academy"
       }
+    },
+    "welcome": {
+      "subject": "Welcome to Eagle Labs Academy",
+      "body": "Hello {name},\n\nYour email is confirmed. Welcome to Eagle Labs Academy!\n\nBrowse the courses and apply for the next intake:\n{link}\n\nWe teach practical, project-based courses with real instructors. If you have questions, simply reply to this email.\n\nEagle Labs Academy\nBuild. Solve. Launch."
     }
   },
   "payment_method": {
@@ -1814,7 +1854,8 @@
     "payment_due_body": "To keep your access, pay {amount} {currency} and send the payment details from your application page.",
     "certificate_issued": "Your certificate for {course} is ready",
     "certificate_issued_body": "Certificate ID {serial}. Download it from your Certificates page.",
-    "certificate_revoked": "Your certificate for {course} was revoked"
+    "certificate_revoked": "Your certificate for {course} was revoked",
+    "class_reminder": "Class reminder: {when}"
   },
   "announce": {
     "title": "Announcements",

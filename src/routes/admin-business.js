@@ -177,6 +177,21 @@ router.post('/settings/:group', async (req, res) => {
   back(res, `/settings?group=${group}`);
 });
 
+// ---------------------------------------------------------------- email log
+router.get('/emails', async (req, res) => {
+  const mailer = require('../services/mailer');
+  const filters = { status: ['sent', 'failed', 'skipped', 'queued'].includes(req.query.status) ? req.query.status : '' };
+  const page = pageNum(req.query.page);
+  const [rows, counts] = await Promise.all([mailer.log({ ...filters, page }), mailer.logCounts()]);
+  res.page(...app('emails', { title: res.locals.t('admin.emails.title'), rows: rows.slice(0, 50), hasNext: rows.length > 50, page, filters, counts,
+    configured: require('../config').mail.configured, nav: 'admin-emails' }));
+});
+router.post('/emails/retry', (req, res) => attempt(res, '/emails?status=failed', async () => {
+  const n = await require('../services/mailer').retryFailed({ limit: 25 });
+  await audit(null, req, 'email.retry', 'email_log', null, { sent: n });
+  res.flash('success', 'admin.emails.retried', { n });
+}));
+
 // ---------------------------------------------------------------- analytics and reports
 function reportFilters(q) {
   const d = analytics.defaultRange();

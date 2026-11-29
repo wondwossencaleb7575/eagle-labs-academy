@@ -103,6 +103,7 @@ router.post('/courses/:slug/apply', requireRole('student'), async (req, res) => 
       to: config.mail.staffInbox,
       subject: `[Application] ${course.translations.en.title}: ${req.user.full_name}`,
       text: `${req.user.full_name} <${req.user.email}> applied for ${course.translations.en.title} (${cohort.name}).\n\nReview: ${config.appUrl}/en/admin/applications/${id}`,
+      category: 'staff', template: 'new_application',
     });
   }
   res.flash('success', 'apply.submitted');
@@ -141,16 +142,30 @@ const EDUCATION = ['secondary', 'diploma', 'undergraduate', 'graduate', 'other']
 
 async function accountPage(req, res, extra = {}, status = 200) {
   const me = await users.get(req.user.id);
+  const prefs = (await db.one(`select * from academy.notification_preferences where user_id = $1`, [req.user.id])) || { email_learning: true, email_reminders: true, email_announcements: true };
   const values = {
     full_name: me.full_name, phone: me.phone, locale: me.locale,
     city: me.student?.city, country: me.student?.country, education_level: me.student?.education_level, occupation: me.student?.occupation,
   };
   res.page('pages/student/account', {
-    title: res.locals.t('account.title'), me, education: EDUCATION, form: { values, errors: {} }, pwForm: { values: {}, errors: {} }, nav: 'account', ...extra,
+    title: res.locals.t('account.title'), me, education: EDUCATION, form: { values, errors: {} }, pwForm: { values: {}, errors: {} }, prefs, nav: 'account', ...extra,
   }, { layout: 'layouts/app', status });
 }
 
 router.get('/account', requireUser, (req, res) => accountPage(req, res));
+
+// Email preferences for optional messages. Payment, enrollment, certificate and security emails are always sent.
+router.post('/account/notifications', requireUser, async (req, res) => {
+  const on = k => ['on', 'true', '1'].includes(String(req.body[k] || '').toLowerCase());
+  const v = { email_learning: on('email_learning'), email_reminders: on('email_reminders'), email_announcements: on('email_announcements') };
+  await db.query(
+    `insert into academy.notification_preferences (user_id, email_learning, email_reminders, email_announcements) values ($1, $2, $3, $4)
+     on conflict (user_id) do update set email_learning = excluded.email_learning, email_reminders = excluded.email_reminders,
+       email_announcements = excluded.email_announcements, updated_at = now()`, [req.user.id, v.email_learning, v.email_reminders, v.email_announcements]);
+  await audit(null, req, 'account.notification_preferences', 'user', req.user.id, v);
+  res.flash('success', 'account.prefs_saved');
+  res.redirect(303, res.locals.href('/account#notifications'));
+});
 
 router.post('/account', requireUser, async (req, res) => {
   const f = new Form(req.body);

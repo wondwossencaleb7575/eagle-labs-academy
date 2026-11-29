@@ -99,6 +99,7 @@ router.post('/contact', async (req, res) => {
       to: config.mail.staffInbox, replyTo: f.values.email,
       subject: `[Contact] ${f.values.topic}: ${f.values.name}`,
       text: `${f.values.name} <${f.values.email}>${f.values.phone ? ` (${f.values.phone})` : ''}\nTopic: ${f.values.topic}\n\n${f.values.message}`,
+      category: 'staff', template: 'contact',
     });
   }
   res.flash('success', 'contact.sent');

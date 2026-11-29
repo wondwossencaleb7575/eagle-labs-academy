@@ -91,7 +91,9 @@ function createApp() {
     const reminders = await require('./services/reminders').sendDeadlineReminders();
     const paymentReminders = await require('./services/payments').sendPaymentReminders();
     await require('./services/providers').expireStale();
-    res.set('Cache-Control', 'no-store').json({ ok: true, reminders, paymentReminders });
+    const classReminders = await require('./services/reminders').sendClassReminders();
+    const emailRetries = await require('./services/mailer').retryFailed();
+    res.set('Cache-Control', 'no-store').json({ ok: true, reminders, paymentReminders, classReminders, emailRetries });
   });
   // Machine-to-machine endpoints (receipt relay, payment webhooks): no cookies, no sessions, their own authentication.
   app.use('/api', require('./routes/api'));
