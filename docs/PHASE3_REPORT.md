@@ -93,7 +93,7 @@ Run on 29 Nov 2026 in this container (PostgreSQL 16, Chromium via Playwright):
 
 | Suite | Result |
 |---|---|
-| `npm test` (Phase 1-3 server tests, 17 files) | **113 passed, 0 failed** |
+| `npm test` (Phase 1-3 server tests, 14 files) | **113 passed, 0 failed** |
 | `npm run test:ui` (browser tests, 3 files, phone and desktop widths) | **23 passed, 0 failed** |
 | Backup and restore drill (`scripts/backup.sh`, `age`, `pg_restore` into a new database) | row counts matched; app role works; payment-amount protection still enforced after restore |
 
