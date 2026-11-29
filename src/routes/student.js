@@ -162,7 +162,7 @@ router.post('/account/notifications', requireUser, async (req, res) => {
     `insert into academy.notification_preferences (user_id, email_learning, email_reminders, email_announcements) values ($1, $2, $3, $4)
      on conflict (user_id) do update set email_learning = excluded.email_learning, email_reminders = excluded.email_reminders,
        email_announcements = excluded.email_announcements, updated_at = now()`, [req.user.id, v.email_learning, v.email_reminders, v.email_announcements]);
-  await audit(null, req, 'account.notification_preferences', 'user', req.user.id, v);
+  await audit(null, req, 'user.notification_preferences', 'user', req.user.id, v);
   res.flash('success', 'account.prefs_saved');
   res.redirect(303, res.locals.href('/account#notifications'));
 });
