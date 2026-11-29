@@ -8,7 +8,12 @@ try {
   handler = createApp();
 } catch (err) {
   console.error(JSON.stringify({ level: 'error', msg: 'startup failed', err: err.message, code: err.code || null }));
-  const message = err.code === 'ACADEMY_CONFIG' ? err.message : 'The application could not start. See the function logs in Vercel.';
+  // First line of the error only (no stack), with anything that looks like credentials removed.
+  const firstLine = String(err.message || err).split('\n')[0]
+    .replace(/[a-z][a-z0-9+.-]*:\/\/[^\s@/]*@/gi, '<redacted>@')
+    .replace(/(password|secret|token|key)=\S+/gi, '$1=<redacted>')
+    .slice(0, 300);
+  const message = err.code === 'ACADEMY_CONFIG' ? err.message : `The application could not start (${err.code || err.name || 'error'}): ${firstLine}`;
   handler = (req, res) => {
     res.statusCode = 500;
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
