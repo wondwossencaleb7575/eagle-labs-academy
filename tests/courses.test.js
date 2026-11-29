@@ -156,7 +156,10 @@ test('cohorts: create with schedule and instructors, validate capacity and times
 
   const teach = await instructor.browser.get('/en/teach');
   assert.match(teach.text, /February 2027 intake/);
-  assert.match(teach.text, /Mon 17:30–19:30/);
+  // Since Phase 2 the weekly schedule is shown on the intake's own teaching page.
+  const hub = await instructor.browser.get(`/en/teach/cohorts/${id}`);
+  assert.equal(hub.status, 200);
+  assert.match(hub.text, /Mon 17:30/);
 
   // a non-instructor cannot be assigned
   const student = await h.registerStudent(app.base);

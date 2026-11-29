@@ -1,0 +1,13 @@
+<a class="back-link" href="<%= href(`/teach/exercises/${x.id}`) %>"><%- icon('arrow-left', 'icon--sm') %><%= x.title_en %></a>
+<div class="page-title"><div><h1><%= t('exercises.attempts') %></h1><p><%= x.title_en %></p></div></div>
+<% if (rows.length) { %>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th><%= t('teach.student') %></th><th><%= t('exercises.attempt') %></th><th><%= t('admin.users.status') %></th><th class="num"><%= t('exercises.score') %></th></tr></thead>
+    <tbody><% for (const r of rows) { %><tr>
+      <td><a class="row-link" href="<%= href(`/teach/attempts/${r.id}`) %>"><%= r.full_name %></a><span class="cell-sub"><%= r.cohort_name %></span></td>
+      <td class="small">#<%= r.attempt_no %> · <%= datetime(r.submitted_at) %></td>
+      <td><%- badge(r.status === 'needs_review' ? 'info_requested' : 'approved', t(`attempt_status.${r.status}`)) %></td>
+      <td class="num"><%= r.score == null ? '–' : Number(r.score) %> / <%= Number(r.max_score) %></td>
+    </tr><% } %></tbody>
+  </table></div>
+<% } else { %><div class="empty"><span class="icon-tile"><%- icon('target') %></span><h3><%= t('exercises.no_attempts') %></h3></div><% } %>

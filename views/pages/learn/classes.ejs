@@ -1,0 +1,66 @@
+<%- include('/partials/learn-head', { active: 'classes', prog: null }) %>
+<%
+  const upcoming = sessions.filter(s => ['scheduled', 'rescheduled', 'in_progress'].includes(s.effective_status));
+  const past = sessions.filter(s => !upcoming.includes(s)).reverse();
+  const counts = attendance.reduce((c, a) => { c[a.status || 'unmarked'] = (c[a.status || 'unmarked'] || 0) + 1; return c; }, {});
+  const day = d => new Intl.DateTimeFormat(lang === 'am' ? 'am-ET' : 'en-GB', { day: 'numeric', timeZone: 'Africa/Addis_Ababa' }).format(new Date(d));
+  const mon = d => new Intl.DateTimeFormat(lang === 'am' ? 'am-ET' : 'en-GB', { month: 'short', timeZone: 'Africa/Addis_Ababa' }).format(new Date(d));
+  const hm = d => new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Africa/Addis_Ababa' }).format(new Date(d));
+%>
+<div class="panel-grid">
+  <div class="stack stack--xl">
+    <section>
+      <h2 class="h4 mb-4"><%= t('classes.upcoming') %></h2>
+      <% if (upcoming.length) { %>
+        <div class="grid">
+          <% for (const s of upcoming) { %>
+            <article class="session-card">
+              <div class="cluster">
+                <span class="date-chip"><b><%= day(s.starts_at) %></b><span><%= mon(s.starts_at) %></span></span>
+                <div class="stack stack--sm"><b><%= s.title || t('classes.session') %></b><span class="small subtle"><%= hm(s.starts_at) %>–<%= hm(s.ends_at) %> · <%= t('classes.addis_time') %></span></div>
+              </div>
+              <div class="cluster">
+                <%- badge(s.effective_status === 'in_progress' ? 'open' : s.effective_status === 'rescheduled' ? 'info_requested' : 'planned', t(`session_status.${s.effective_status}`)) %>
+                <% if (s.previous_starts_at) { %><span class="xsmall subtle"><%= t('classes.moved_from', { date: datetime(s.previous_starts_at) }) %></span><% } %>
+                <% if (s.location || s.cohort_location) { %><span class="small subtle"><%- icon('in_person', 'icon--sm') %> <%= s.location || s.cohort_location %></span><% } %>
+              </div>
+              <% if (s.description) { %><p class="small muted pre-line"><%= s.description %></p><% } %>
+              <% if (s.meeting_url) { %><div><a class="btn btn--primary btn--sm" href="<%= s.meeting_url %>" target="_blank" rel="noopener noreferrer"><%- icon('online', 'icon--sm') %><%= t('classes.join') %></a></div><% } %>
+              <% if (s.resources.length) { %><%- include('/partials/resource-list', { resources: s.resources }) %><% } %>
+            </article>
+          <% } %>
+        </div>
+      <% } else { %><div class="empty"><span class="icon-tile"><%- icon('calendar') %></span><h3><%= t('classes.none_upcoming') %></h3><p><%= t('classes.none_upcoming_text') %></p></div><% } %>
+    </section>
+
+    <section>
+      <h2 class="h4 mb-4"><%= t('classes.past') %></h2>
+      <% if (past.length) { %>
+        <div class="card card--flat">
+          <% for (const s of past) { %>
+            <div class="row-item">
+              <span class="date-chip"><b><%= day(s.starts_at) %></b><span><%= mon(s.starts_at) %></span></span>
+              <div class="row-item__main"><b><%= s.title || t('classes.session') %></b><span><%= hm(s.starts_at) %>–<%= hm(s.ends_at) %> · <%= t(`session_status.${s.effective_status}`) %><%= s.cancel_reason ? ` · ${s.cancel_reason}` : '' %></span>
+                <% if (s.resources.length) { %><div class="mt-3"><%- include('/partials/resource-list', { resources: s.resources }) %></div><% } %></div>
+            </div>
+          <% } %>
+        </div>
+      <% } else { %><p class="small subtle"><%= t('classes.none_past') %></p><% } %>
+    </section>
+  </div>
+
+  <aside class="stack stack--lg">
+    <section class="card" id="attendance">
+      <h2 class="card__title mb-4"><%= t('classes.my_attendance') %></h2>
+      <% if (attendance.length) { %>
+        <div class="kpi-row mb-5">
+          <% for (const k of ['present', 'late', 'absent', 'excused']) { %><div class="stat"><span class="stat__label"><%= t(`attendance.${k}`) %></span><span class="stat__value"><%= counts[k] || 0 %></span></div><% } %>
+        </div>
+        <% for (const a of attendance.slice(0, 12)) { %>
+          <div class="row-item"><div class="row-item__main"><b><%= date(a.starts_at) %></b><span><%= a.title || t('classes.session') %></span></div>
+            <%- a.status ? badge({ present: 'approved', late: 'info_requested', absent: 'rejected', excused: 'planned' }[a.status], t(`attendance.${a.status}`)) : `<span class="xsmall subtle">${t('attendance.unmarked')}</span>` %></div>
+        <% } %>
+      <% } else { %><p class="small subtle"><%= t('classes.no_attendance') %></p><% } %>
+    </section>
+  </aside>
+</div>

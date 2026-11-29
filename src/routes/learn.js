@@ -111,7 +111,8 @@ router.get('/learn/:slug/assignments/:id', async (req, res) => {
   const a = await assignments.studentView(req.params.id, enrollment);
   const resources = await curriculum.resourcesFor('assignment', a.id, { publishedOnly: true });
   page(res, 'assignment', { title: res.locals.pick(a, 'title'), course, enrollment, a, resources, need: assignments.needs(a.submission_type), maxMb: Math.min(a.max_file_mb, storage.MAX_UPLOAD_MB),
-    instructions: render(res.locals.pick(a, 'instructions')), uploadsEnabled: storage.enabled(), form: { values: { code_body: a.submission?.code_body ?? a.starter_code ?? '' }, errors: {} }, nav: 'learn' });
+    instructions: render(res.locals.pick(a, 'instructions')), uploadsEnabled: storage.enabled(),
+    feedbackHtml: a.submission?.grade?.feedback ? render(a.submission.grade.feedback) : '', scripts: assignments.needs(a.submission_type).code ? ['/js/editor.bundle.js', '/js/playground.js'] : [], form: { values: { code_body: a.submission?.code_body ?? a.starter_code ?? '' }, errors: {} }, nav: 'learn' });
 });
 
 router.post('/learn/:slug/assignments/:id/submit', multipart({ maxFiles: 10 }), async (req, res) => {
@@ -157,7 +158,7 @@ router.get('/learn/:slug/exercises/:id', async (req, res) => {
   const left = x.max_attempts ? Math.max(0, x.max_attempts - attempts.length) : null;
   const hasCode = x.questions.some(q => q.type === 'code');
   page(res, 'exercise', { title: res.locals.pick(x, 'title'), course, enrollment, preview, x, questions, attempts, showAttempt, reveal, left,
-    instructions: render(res.locals.pick(x, 'instructions')), hasCode, nav: 'learn' });
+    instructions: render(res.locals.pick(x, 'instructions')), hasCode, renderText: render, scripts: hasCode ? ['/js/editor.bundle.js', '/js/playground.js'] : [], nav: 'learn' });
 });
 
 router.post('/learn/:slug/exercises/:id/attempt', async (req, res) => {
@@ -265,7 +266,7 @@ router.post('/notifications/read-all', async (req, res) => {
 
 // ---------------------------------------------------------------- Free Python practice
 router.get('/playground', (req, res) => {
-  page(res, 'playground', { title: res.locals.t('playground.title'), nav: 'playground' });
+  page(res, 'playground', { title: res.locals.t('playground.title'), scripts: ['/js/editor.bundle.js', '/js/playground.js'], nav: 'playground' });
 });
 
 module.exports = router;

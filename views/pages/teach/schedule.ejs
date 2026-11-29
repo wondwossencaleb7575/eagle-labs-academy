@@ -1,0 +1,29 @@
+<%
+  const todayIso = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+  const hm = d => new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Africa/Addis_Ababa' }).format(new Date(d));
+  const dayName = iso => new Intl.DateTimeFormat(lang === 'am' ? 'am-ET' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`));
+  const total = days.reduce((n, d) => n + d.sessions.length, 0);
+%>
+<div class="page-title">
+  <div><h1><%= t('teach.schedule') %></h1><p><%= t('teach.week_of', { date: date(weekStart) }) %> · <%= t('classes.addis_time') %></p></div>
+  <div class="actions-bar">
+    <a class="btn btn--sm" href="<%= href(`/teach/schedule?week=${prevWeek}`) %>"><%- icon('arrow-left', 'icon--sm') %><%= t('teach.prev_week') %></a>
+    <a class="btn btn--sm btn--ghost" href="<%= href('/teach/schedule') %>"><%= t('teach.this_week') %></a>
+    <a class="btn btn--sm" href="<%= href(`/teach/schedule?week=${nextWeek}`) %>"><%= t('teach.next_week') %><%- icon('arrow-right', 'icon--sm') %></a>
+  </div>
+</div>
+<div class="agenda">
+  <% for (const d of days) { %>
+    <section class="agenda-day<%= d.iso === todayIso ? ' agenda-day--today' : '' %>" aria-label="<%= dayName(d.iso) %>">
+      <div class="agenda-day__head"><b><%= dayName(d.iso) %></b><span><%= d.sessions.length || '' %></span></div>
+      <div class="agenda-day__list">
+        <% for (const s of d.sessions) { %>
+          <a class="agenda-item<%= s.status === 'cancelled' ? ' agenda-item--cancelled' : '' %>" href="<%= href(`/teach/sessions/${s.id}`) %>">
+            <b><%= hm(s.starts_at) %>–<%= hm(s.ends_at) %></b><span><%= s.cohort_name %></span><span class="subtle"><%= t(`session_status.${s.effective_status}`) %></span>
+          </a>
+        <% } %>
+      </div>
+    </section>
+  <% } %>
+</div>
+<% if (!total) { %><p class="small subtle mt-5"><%= t('teach.no_sessions_week') %></p><% } %>

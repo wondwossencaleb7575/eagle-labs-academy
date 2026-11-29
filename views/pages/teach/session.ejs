@@ -1,0 +1,67 @@
+<% const locked = s.status === 'cancelled'; %>
+<a class="back-link" href="<%= href(`/teach/cohorts/${s.cohort_id}#sessions`) %>"><%- icon('arrow-left', 'icon--sm') %><%= s.cohort_name %></a>
+<div class="page-title">
+  <div><h1><%= datetime(s.starts_at) %></h1><p><%= s.title || t('classes.session') %> · <%= s.cohort_name %><% if (s.previous_starts_at) { %> · <%= t('classes.moved_from', { date: datetime(s.previous_starts_at) }) %><% } %></p></div>
+  <%- badge({ scheduled: 'planned', rescheduled: 'info_requested', in_progress: 'open', completed: 'completed', cancelled: 'cancelled' }[s.effective_status], t(`session_status.${s.effective_status}`)) %>
+</div>
+<% if (locked) { %><div class="alert alert--error mb-5"><%- icon('alert') %><div><%= t('classes.cancelled_note') %><%= s.cancel_reason ? `: ${s.cancel_reason}` : '' %></div></div><% } %>
+
+<div class="panel-grid">
+  <div class="stack stack--xl">
+    <form class="card stack" id="attendance" method="post" action="<%= href(`/teach/sessions/${s.id}/attendance`) %>">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="flex-between"><h2 class="card__title"><%= t('classes.attendance') %></h2><span class="xsmall subtle"><%= t('classes.marked', { n: roster.filter(r => r.status).length, total: roster.length }) %></span></div>
+      <% if (roster.length) { %>
+        <div class="table-wrap"><table class="table"><thead><tr><th><%= t('teach.student') %></th><th><%= t('admin.users.status') %></th><th><%= t('classes.note') %></th></tr></thead><tbody>
+          <% for (const r of roster) { %>
+            <tr><td><%= r.full_name %><span class="cell-sub"><%= r.marked_at ? t('classes.marked_at', { date: datetime(r.marked_at) }) : t('attendance.unmarked') %></span></td>
+              <td><fieldset class="att-choices" aria-label="<%= r.full_name %>"<% if (locked) { %> disabled<% } %>>
+                <% for (const st of statuses) { %><label class="att-choice"><input type="radio" name="status_<%= r.enrollment_id %>" value="<%= st %>"<% if (r.status === st) { %> checked<% } %>><span><%= t(`attendance.${st}`) %></span></label><% } %>
+              </fieldset></td>
+              <td><label class="sr-only" for="n-<%= r.enrollment_id %>"><%= t('classes.note') %></label><input class="input" id="n-<%= r.enrollment_id %>" name="note_<%= r.enrollment_id %>" value="<%= r.note || '' %>" maxlength="500"<% if (locked) { %> disabled<% } %>></td></tr>
+          <% } %>
+        </tbody></table></div>
+        <% if (!locked) { %><div class="form-actions"><button class="btn btn--primary" type="submit"><%= t('classes.save_attendance') %></button><span class="xsmall subtle"><%= t('classes.attendance_history_note') %></span></div><% } %>
+      <% } else { %><p class="small subtle"><%= t('teach.no_learners') %></p><% } %>
+    </form>
+
+    <form class="card form" method="post" action="<%= href(`/teach/sessions/${s.id}`) %>" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <h2 class="card__title"><%= t('classes.details') %></h2>
+      <div class="form-row form-row--3">
+        <%- include('/partials/field', { form, name: 'date', label: t('classes.date'), type: 'date', required: true }) %>
+        <%- include('/partials/field', { form, name: 'start', label: t('admin.cohorts.start'), type: 'time', required: true }) %>
+        <%- include('/partials/field', { form, name: 'end', label: t('admin.cohorts.end'), type: 'time', required: true }) %>
+      </div>
+      <p class="hint"><%= t('classes.reschedule_hint') %></p>
+      <div class="form-row form-row--2">
+        <%- include('/partials/field', { form, name: 'title', label: t('classes.title'), optional: true, maxlength: 160 }) %>
+        <%- include('/partials/field', { form, name: 'meeting_url', label: t('classes.meeting_url'), type: 'url', optional: true, hint: t('classes.meeting_hint') }) %>
+      </div>
+      <%- include('/partials/field', { form, name: 'location', label: t('admin.cohorts.location'), optional: true, maxlength: 200 }) %>
+      <%- include('/partials/field', { form, name: 'description', label: t('classes.description'), type: 'textarea', rows: 3, optional: true }) %>
+      <% if (!locked) { %><div class="form-actions"><button class="btn btn--primary" type="submit"><%= t('common.save_changes') %></button></div><% } %>
+    </form>
+  </div>
+
+  <aside class="stack stack--lg">
+    <% if (!locked) { %>
+      <section class="card stack">
+        <h2 class="card__title"><%= t('classes.status') %></h2>
+        <div class="actions-bar">
+          <% for (const st of ['in_progress', 'completed']) { if (s.status === st) continue; %>
+            <form method="post" action="<%= href(`/teach/sessions/${s.id}/status`) %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="status" value="<%= st %>"><button class="btn btn--sm" type="submit"><%= t(`classes.mark_${st}`) %></button></form>
+          <% } %>
+        </div>
+        <form class="stack stack--sm" method="post" action="<%= href(`/teach/sessions/${s.id}/status`) %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="status" value="cancelled">
+          <label class="small" for="cr"><%= t('classes.cancel_reason') %></label><textarea class="textarea" id="cr" name="reason" rows="2" maxlength="1000"></textarea>
+          <button class="btn btn--danger btn--sm" type="submit" data-confirm="<%= t('classes.confirm_cancel') %>"><%= t('classes.cancel_session') %></button></form>
+      </section>
+    <% } %>
+    <%- include('/partials/resource-editor', { resources, target: 'session', targetId: s.id, maxMb, uploadsEnabled }) %>
+    <% if (history.length) { %>
+      <section class="card"><h2 class="card__title mb-4"><%= t('classes.attendance_changes') %></h2>
+        <ol class="history"><% for (const h of history.slice(0, 20)) { %><li><div><strong><%= h.student_name %></strong> <span class="small muted"><%= h.old_status ? t(`attendance.${h.old_status}`) + ' → ' : '' %><%= t(`attendance.${h.new_status}`) %></span><div class="when"><%= datetime(h.created_at) %><%= h.actor_name ? ` · ${h.actor_name}` : '' %></div></div></li><% } %></ol></section>
+    <% } %>
+  </aside>
+</div>

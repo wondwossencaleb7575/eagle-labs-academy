@@ -1,0 +1,94 @@
+<% const kinds = ['text', 'video', 'resource', 'embed', 'exercise', 'assignment']; %>
+<a class="back-link" href="<%= href('/teach/courses') %>"><%- icon('arrow-left', 'icon--sm') %><%= t('builder.title') %></a>
+<div class="page-title">
+  <div><h1><%= course.title_en %></h1><p><%= t('builder.course_subtitle') %></p></div>
+  <div class="actions-bar">
+    <a class="btn" href="<%= href(`/learn/${course.slug}`) %>"><%- icon('eye') %><%= t('builder.preview') %></a>
+    <% if (hasRole('admin')) { %><a class="btn btn--ghost" href="<%= href(`/admin/courses/${course.id}`) %>"><%- icon('edit') %><%= t('builder.course_settings') %></a><% } %>
+  </div>
+</div>
+<div class="alert alert--info mb-6"><%- icon('info') %><div><%= t('builder.publish_note') %></div></div>
+
+<div class="panel-grid">
+  <div class="stack stack--xl">
+    <section>
+      <h2 class="h4 mb-4"><%= t('builder.modules_lessons') %></h2>
+      <div class="outline">
+        <% modules.forEach((m, mi) => { %>
+          <div class="outline-module<%= m.status === 'draft' ? ' is-draft' : '' %>" id="module-<%= m.id %>">
+            <div class="outline-module__head">
+              <div class="stack stack--sm"><h3><%= m.title_en %></h3><span class="xsmall subtle"><%= m.title_am || t('builder.no_am') %> · <%= t('builder.lessons_count', { n: m.lessons.length }) %></span></div>
+              <div class="builder-actions">
+                <%- badge(m.status === 'published' ? 'published' : 'draft', m.status === 'published' ? t('builder.published') : t('builder.draft')) %>
+                <form method="post" action="<%= href(`/teach/modules/${m.id}/move`) %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="direction" value="up"><button class="icon-btn no-loading" type="submit"<% if (mi === 0) { %> disabled<% } %> aria-label="<%= t('builder.move_up') %>" title="<%= t('builder.move_up') %>">↑</button></form>
+                <form method="post" action="<%= href(`/teach/modules/${m.id}/move`) %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="direction" value="down"><button class="icon-btn no-loading" type="submit"<% if (mi === modules.length - 1) { %> disabled<% } %> aria-label="<%= t('builder.move_down') %>" title="<%= t('builder.move_down') %>">↓</button></form>
+                <form method="post" action="<%= href(`/teach/modules/${m.id}/status`) %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="status" value="<%= m.status === 'published' ? 'draft' : 'published' %>"><button class="btn btn--sm<%= m.status === 'published' ? '' : ' btn--primary' %>" type="submit"><%= m.status === 'published' ? t('builder.unpublish') : t('builder.publish') %></button></form>
+              </div>
+            </div>
+            <% if (m.lessons.length) { %>
+              <ol class="outline-lessons">
+                <% m.lessons.forEach((l, li) => { %>
+                  <li class="outline-lesson<%= l.status === 'draft' ? ' is-draft' : '' %>" id="lesson-<%= l.id %>">
+                    <span class="tick<%= l.status === 'published' ? ' tick--done' : '' %>" title="<%= l.status === 'published' ? t('builder.published') : t('builder.draft') %>"><%- icon('check') %></span>
+                    <div><a href="<%= href(`/teach/lessons/${l.id}`) %>"><%= l.title_en %></a><div class="meta"><%= t(`lesson_kind.${l.kind}`) %> · <%= l.status === 'published' ? t('builder.published') : t('builder.draft') %><% if (l.completions) { %> · <%= t('builder.completions', { n: l.completions }) %><% } %></div></div>
+                    <div class="builder-actions">
+                      <form method="post" action="<%= href(`/teach/lessons/${l.id}/move`) %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="direction" value="up"><button class="icon-btn no-loading" type="submit"<% if (li === 0) { %> disabled<% } %> aria-label="<%= t('builder.move_up') %>">↑</button></form>
+                      <form method="post" action="<%= href(`/teach/lessons/${l.id}/move`) %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="direction" value="down"><button class="icon-btn no-loading" type="submit"<% if (li === m.lessons.length - 1) { %> disabled<% } %> aria-label="<%= t('builder.move_down') %>">↓</button></form>
+                      <form method="post" action="<%= href(`/teach/lessons/${l.id}/status`) %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="return" value="builder"><input type="hidden" name="status" value="<%= l.status === 'published' ? 'draft' : 'published' %>"><button class="icon-btn no-loading" type="submit" aria-label="<%= l.status === 'published' ? t('builder.unpublish') : t('builder.publish') %>" title="<%= l.status === 'published' ? t('builder.unpublish') : t('builder.publish') %>"><%- icon(l.status === 'published' ? 'shield' : 'eye') %></button></form>
+                      <a class="icon-btn" href="<%= href(`/teach/lessons/${l.id}`) %>" aria-label="<%= t('builder.edit') %>"><%- icon('edit') %></a>
+                    </div>
+                  </li>
+                <% }) %>
+              </ol>
+            <% } %>
+            <form class="inline-add" method="post" action="<%= href(`/teach/modules/${m.id}/lessons`) %>">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <label class="sr-only" for="nl-<%= m.id %>"><%= t('builder.new_lesson_title') %></label><input class="input" id="nl-<%= m.id %>" name="title_en" placeholder="<%= t('builder.new_lesson_title') %>" required maxlength="160">
+              <label class="sr-only" for="nk-<%= m.id %>"><%= t('builder.lesson_type') %></label><select class="select" id="nk-<%= m.id %>" name="kind"><% for (const k of kinds) { %><option value="<%= k %>"><%= t(`lesson_kind.${k}`) %></option><% } %></select>
+              <button class="btn btn--sm" type="submit"><%- icon('plus', 'icon--sm') %><%= t('builder.add_lesson') %></button>
+            </form>
+            <details class="disclosure inline-add">
+              <summary><%- icon('edit', 'icon--sm') %><%= t('builder.edit_module') %></summary>
+              <form class="form w-full" method="post" action="<%= href(`/teach/modules/${m.id}`) %>">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <div class="form-row form-row--2">
+                  <div class="field"><label for="mt-<%= m.id %>"><%= t('admin.courses.title_en') %></label><input class="input" id="mt-<%= m.id %>" name="title_en" value="<%= m.title_en %>" required maxlength="160"></div>
+                  <div class="field"><label for="ma-<%= m.id %>"><%= t('admin.courses.title_am') %></label><input class="input" id="ma-<%= m.id %>" name="title_am" value="<%= m.title_am || '' %>" maxlength="160"></div>
+                </div>
+                <div class="form-row form-row--2">
+                  <div class="field"><label for="ms-<%= m.id %>"><%= t('builder.summary_en') %></label><textarea class="textarea" id="ms-<%= m.id %>" name="summary_en" rows="2"><%= m.summary_en || '' %></textarea></div>
+                  <div class="field"><label for="msa-<%= m.id %>"><%= t('builder.summary_am') %></label><textarea class="textarea" id="msa-<%= m.id %>" name="summary_am" rows="2"><%= m.summary_am || '' %></textarea></div>
+                </div>
+                <div class="form-actions"><button class="btn btn--primary btn--sm" type="submit"><%= t('common.save') %></button>
+                  <button class="btn btn--danger btn--sm" type="submit" formaction="<%= href(`/teach/modules/${m.id}/delete`) %>" data-confirm="<%= t('builder.confirm_delete_module') %>"><%= t('common.delete') %></button></div>
+              </form>
+            </details>
+          </div>
+        <% }) %>
+      </div>
+      <form class="card form mt-5" method="post" action="<%= href(`/teach/courses/${course.id}/modules`) %>">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <h3 class="card__title"><%= t('builder.add_module') %></h3>
+        <div class="form-row form-row--2">
+          <div class="field"><label for="nm-en"><%= t('admin.courses.title_en') %></label><input class="input" id="nm-en" name="title_en" required maxlength="160" placeholder="<%= t('builder.module_placeholder') %>"></div>
+          <div class="field"><label for="nm-am"><%= t('admin.courses.title_am') %> <span class="optional">(<%= t('common.optional') %>)</span></label><input class="input" id="nm-am" name="title_am" maxlength="160"></div>
+        </div>
+        <div class="form-actions"><button class="btn btn--sm btn--primary" type="submit"><%- icon('plus', 'icon--sm') %><%= t('builder.add_module') %></button></div>
+      </form>
+    </section>
+  </div>
+
+  <aside class="stack stack--lg">
+    <section class="card" id="assignments">
+      <div class="flex-between mb-4"><h2 class="card__title"><%= t('learn.assignments') %></h2><a class="btn btn--sm" href="<%= href(`/teach/courses/${course.id}/assignments/new`) %>"><%- icon('plus', 'icon--sm') %><%= t('builder.new') %></a></div>
+      <% if (assignmentList.length) { %><% for (const a of assignmentList) { %><div class="row-item"><div class="row-item__main"><b><a href="<%= href(`/teach/assignments/${a.id}`) %>"><%= a.title_en %></a></b><span><%= t(`submission_type.${a.submission_type}`) %> · <%= t('builder.submissions_count', { n: a.submissions }) %><%= a.to_review ? ` · ${t('builder.to_review', { n: a.to_review })}` : '' %></span></div><%- badge(a.status === 'published' ? 'published' : 'draft', a.status === 'published' ? t('builder.published') : t('builder.draft')) %></div><% } %>
+      <% } else { %><p class="small subtle"><%= t('learn.no_assignments') %></p><% } %>
+    </section>
+    <section class="card" id="exercises">
+      <div class="flex-between mb-4"><h2 class="card__title"><%= t('learn.exercises') %></h2><a class="btn btn--sm" href="<%= href(`/teach/courses/${course.id}/exercises/new`) %>"><%- icon('plus', 'icon--sm') %><%= t('builder.new') %></a></div>
+      <% if (exerciseList.length) { %><% for (const x of exerciseList) { %><div class="row-item"><div class="row-item__main"><b><a href="<%= href(`/teach/exercises/${x.id}`) %>"><%= x.title_en %></a></b><span><%= t(`exercise_mode.${x.mode}`) %> · <%= t('learn.questions', { n: x.questions }) %><%= x.to_review ? ` · ${t('builder.to_review', { n: x.to_review })}` : '' %></span></div><%- badge(x.status === 'published' ? 'published' : 'draft', x.status === 'published' ? t('builder.published') : t('builder.draft')) %></div><% } %>
+      <% } else { %><p class="small subtle"><%= t('builder.no_exercises') %></p><% } %>
+    </section>
+    <%- include('/partials/resource-editor', { resources, target: 'course', targetId: course.id, maxMb, uploadsEnabled }) %>
+  </aside>
+</div>

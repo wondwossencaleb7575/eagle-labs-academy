@@ -1,0 +1,15 @@
+<div class="page-title"><div><h1><%= t('builder.title') %></h1><p><%= t('builder.subtitle') %></p></div></div>
+<% if (list.length) { %>
+  <div class="grid grid--3">
+    <% for (const c of list) { %>
+      <a class="card card--interactive course-card card-link" href="<%= href(`/teach/courses/${c.id}`) %>">
+        <div class="course-card__media"><% if (c.cover_image_url) { %><img src="<%= c.cover_image_url %>" alt="" loading="lazy" width="640" height="360"><% } %></div>
+        <div class="course-card__body"><div class="course-card__top"><span class="eyebrow"><%= t(`delivery.${c.delivery_mode}`) %></span><%- badge(c.status, t(`course_status.${c.status}`)) %></div>
+          <h2 class="course-card__title"><%= lang === 'am' ? c.title_am : c.title_en %></h2></div>
+        <div class="course-card__foot"><span class="small subtle"><%= t('builder.manage_content') %></span><%- icon('arrow-right', 'icon--sm') %></div>
+      </a>
+    <% } %>
+  </div>
+<% } else { %>
+  <div class="empty"><span class="icon-tile"><%- icon('layers') %></span><h3><%= t('teach.no_courses') %></h3><p><%= t('teach.no_courses_text') %></p></div>
+<% } %>

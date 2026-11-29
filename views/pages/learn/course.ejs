@@ -1,0 +1,100 @@
+<%- include('/partials/learn-head', { active: 'home', prog }) %>
+<%
+  const done = prog ? prog.done : new Set();
+  const nextId = prog && prog.next ? prog.next.id : null;
+  const kindIcon = { text: 'file', video: 'launch', resource: 'layers', embed: 'external', exercise: 'target', assignment: 'edit' };
+%>
+<div class="panel-grid">
+  <div class="stack stack--xl">
+    <% if (prog && prog.next) { %>
+      <a class="card card--interactive card-link flex-between" href="<%= href(`/learn/${course.slug}/lessons/${prog.next.id}`) %>">
+        <div class="stack stack--sm"><span class="eyebrow"><%= prog.completed ? t('learn.continue') : t('learn.start') %></span><h2 class="h4"><%= pick(prog.next, 'title') %></h2></div>
+        <span class="btn btn--primary"><%= prog.completed ? t('learn.continue') : t('learn.start') %><%- icon('arrow-right') %></span>
+      </a>
+    <% } else if (prog && prog.total) { %>
+      <div class="alert alert--success"><%- icon('check-circle') %><div><strong><%= t('learn.all_done') %></strong> <%= t('learn.all_done_text') %></div></div>
+    <% } %>
+
+    <section>
+      <h2 class="h4 mb-4"><%= t('learn.curriculum') %></h2>
+      <% if (modules.length) { %>
+        <div class="outline">
+          <% for (const m of modules) { const mp = prog && prog.byModule[m.id]; %>
+            <div class="outline-module<%= m.status === 'draft' ? ' is-draft' : '' %>">
+              <div class="outline-module__head">
+                <h3><%= pick(m, 'title') %><% if (m.status === 'draft') { %> <span class="badge badge--muted"><%= t('builder.draft') %></span><% } %></h3>
+                <% if (mp) { %><span class="xsmall subtle"><%= t('learn.module_progress', { done: mp.completed, total: mp.total }) %></span><% } %>
+              </div>
+              <% if (m.lessons.length) { %>
+                <ol class="outline-lessons">
+                  <% for (const l of m.lessons) { %>
+                    <li class="outline-lesson<%= l.status === 'draft' ? ' is-draft' : '' %>">
+                      <span class="tick<%= done.has(l.id) ? ' tick--done' : l.id === nextId ? ' tick--next' : '' %>" aria-label="<%= done.has(l.id) ? t('learn.completed') : t('learn.not_completed') %>"><%- icon('check') %></span>
+                      <a href="<%= href(`/learn/${course.slug}/lessons/${l.id}`) %>"><%= pick(l, 'title') %></a>
+                      <span class="meta"><%- icon(kindIcon[l.kind] || 'file', 'icon--sm') %> <%= t(`lesson_kind.${l.kind}`) %><%= l.duration_minutes ? ` · ${l.duration_minutes} min` : '' %></span>
+                    </li>
+                  <% } %>
+                </ol>
+              <% } else { %><p class="small subtle outline-lesson"><%= t('learn.module_empty') %></p><% } %>
+            </div>
+          <% } %>
+        </div>
+      <% } else { %>
+        <div class="empty"><span class="icon-tile"><%- icon('layers') %></span><h3><%= t('learn.no_lessons') %></h3><p><%= t('learn.no_lessons_text') %></p></div>
+      <% } %>
+    </section>
+
+    <section id="assignments">
+      <h2 class="h4 mb-4"><%= t('learn.assignments') %></h2>
+      <% if (assignmentList.length) { %>
+        <div class="card card--flat">
+          <% for (const a of assignmentList) { %>
+            <div class="row-item">
+              <span class="icon-tile"><%- icon('edit', 'icon--sm') %></span>
+              <div class="row-item__main"><b><a href="<%= href(`/learn/${course.slug}/assignments/${a.id}`) %>"><%= pick(a, 'title') %></a></b>
+                <span><%= a.due_at ? t('learn.due', { date: datetime(a.due_at) }) : t('learn.no_due') %><% if (a.score != null) { %> · <%= t('learn.score', { score: Number(a.score), max: Number(a.max_score) }) %><% } %></span></div>
+              <% if (enrollment) { %><%- badge(a.submission_status || 'draft', t(`submission_status.${a.submission_status || 'not_submitted'}`)) %><% } %>
+            </div>
+          <% } %>
+        </div>
+      <% } else { %><p class="small subtle"><%= t('learn.no_assignments') %></p><% } %>
+    </section>
+
+    <% if (exerciseList.length) { %>
+      <section id="exercises">
+        <h2 class="h4 mb-4"><%= t('learn.exercises') %></h2>
+        <div class="card card--flat">
+          <% for (const x of exerciseList) { %>
+            <div class="row-item">
+              <span class="icon-tile"><%- icon('target', 'icon--sm') %></span>
+              <div class="row-item__main"><b><a href="<%= href(`/learn/${course.slug}/exercises/${x.id}`) %>"><%= pick(x, 'title') %></a></b>
+                <span><%= t(`exercise_mode.${x.mode}`) %><%= x.difficulty ? ` · ${t(`difficulty.${x.difficulty}`)}` : '' %> · <%= t('learn.questions', { n: x.questions }) %></span></div>
+              <%- icon('arrow-right', 'icon--sm') %>
+            </div>
+          <% } %>
+        </div>
+      </section>
+    <% } %>
+  </div>
+
+  <aside class="stack stack--lg">
+    <section class="card">
+      <div class="flex-between mb-4"><h2 class="card__title"><%= t('learn.upcoming_classes') %></h2><% if (enrollment) { %><a class="small" href="<%= href(`/learn/${course.slug}/classes`) %>"><%= t('learn.all') %></a><% } %></div>
+      <% if (sessions.length) { %>
+        <% for (const s of sessions) { %>
+          <div class="row-item">
+            <div class="row-item__main"><b><%= datetime(s.starts_at) %></b><span><%= s.title || t('classes.session') %> · <%= t(`session_status.${s.effective_status}`) %></span></div>
+            <% if (s.meeting_url && ['scheduled', 'rescheduled', 'in_progress'].includes(s.effective_status)) { %><a class="btn btn--sm btn--primary" href="<%= s.meeting_url %>" target="_blank" rel="noopener noreferrer"><%= t('classes.join') %></a><% } %>
+          </div>
+        <% } %>
+      <% } else { %><p class="small subtle"><%= t('learn.no_upcoming') %></p><% } %>
+    </section>
+    <section class="card">
+      <h2 class="card__title mb-4"><%= t('learn.announcements') %></h2>
+      <% if (announcements.length) { %>
+        <% for (const a of announcements) { %><div class="row-item"><div class="row-item__main"><b><%= a.title %></b><span><%= datetime(a.published_at) %><%= a.author ? ` · ${a.author}` : '' %></span><p class="small muted mt-2 pre-line"><%= a.body.length > 280 ? a.body.slice(0, 280) + '…' : a.body %></p></div></div><% } %>
+      <% } else { %><p class="small subtle"><%= t('learn.no_announcements') %></p><% } %>
+    </section>
+    <% if (resources.length) { %><section class="card"><h2 class="card__title mb-4"><%= t('learn.course_resources') %></h2><%- include('/partials/resource-list', { resources }) %></section><% } %>
+  </aside>
+</div>

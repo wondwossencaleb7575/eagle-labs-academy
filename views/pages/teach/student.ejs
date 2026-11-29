@@ -1,0 +1,38 @@
+<% const counts = attendance.reduce((c, a) => { c[a.status || 'unmarked'] = (c[a.status || 'unmarked'] || 0) + 1; return c; }, {}); %>
+<a class="back-link" href="<%= href(`/teach/cohorts/${cohort.id}#students`) %>"><%- icon('arrow-left', 'icon--sm') %><%= cohort.name %></a>
+<div class="page-title"><div class="cluster"><span class="avatar avatar--lg"><%= initials(e.full_name) %></span><div><h1><%= e.full_name %></h1><p class="break"><%= e.email %><%= e.phone ? ` · ${e.phone}` : '' %></p></div></div><%- badge(e.status, t(`status.${e.status}`)) %></div>
+
+<div class="kpi-row mb-6">
+  <div class="stat"><span class="stat__label"><%= t('learn.progress') %></span><span class="stat__value"><%= prog.percent %>%</span></div>
+  <div class="stat"><span class="stat__label"><%= t('teach.lessons') %></span><span class="stat__value"><%= prog.completed %>/<%= prog.total %></span></div>
+  <div class="stat"><span class="stat__label"><%= t('teach.submitted') %></span><span class="stat__value"><%= work.filter(w => w.submission_status).length %>/<%= work.length %></span></div>
+  <div class="stat"><span class="stat__label"><%= t('attendance.present') %></span><span class="stat__value"><%= (counts.present || 0) + (counts.late || 0) %>/<%= attendance.length %></span></div>
+</div>
+
+<div class="split-even">
+  <section class="card">
+    <h2 class="card__title mb-4"><%= t('teach.lesson_progress') %></h2>
+    <% for (const m of modules) { %>
+      <h3 class="small mt-4 mb-4"><%= m.title_en %></h3>
+      <% for (const l of m.lessons) { %><div class="row-item"><span class="tick<%= prog.done.has(l.id) ? ' tick--done' : '' %>"><%- icon('check') %></span><div class="row-item__main"><b><%= l.title_en %></b></div></div><% } %>
+    <% } %>
+    <% if (!modules.length) { %><p class="small subtle"><%= t('learn.no_lessons') %></p><% } %>
+  </section>
+  <div class="stack stack--lg">
+    <section class="card">
+      <h2 class="card__title mb-4"><%= t('learn.assignments') %></h2>
+      <% if (work.length) { %><% for (const w of work) { %><div class="row-item"><div class="row-item__main"><b><%= w.submission_id ? '' : '' %><% if (w.submission_id) { %><a href="<%= href(`/teach/submissions/${w.submission_id}`) %>"><%= w.title_en %></a><% } else { %><%= w.title_en %><% } %></b><span><%= w.due_at ? t('learn.due', { date: datetime(w.due_at) }) : t('learn.no_due') %><%= w.score != null ? ` · ${Number(w.score)}/${Number(w.max_score)}` : '' %></span></div><%- badge(w.submission_status || 'draft', t(`submission_status.${w.submission_status || 'not_submitted'}`)) %></div><% } %>
+      <% } else { %><p class="small subtle"><%= t('learn.no_assignments') %></p><% } %>
+    </section>
+    <section class="card">
+      <h2 class="card__title mb-4"><%= t('learn.exercises') %></h2>
+      <% if (attemptsList.length) { %><% for (const a of attemptsList) { %><div class="row-item"><div class="row-item__main"><b><a href="<%= href(`/teach/attempts/${a.id}`) %>"><%= a.title_en %></a></b><span>#<%= a.attempt_no %> · <%= datetime(a.submitted_at) %></span></div><span class="small"><%= a.score == null ? '–' : Number(a.score) %>/<%= Number(a.max_score) %></span></div><% } %>
+      <% } else { %><p class="small subtle"><%= t('exercises.no_attempts') %></p><% } %>
+    </section>
+    <section class="card">
+      <h2 class="card__title mb-4"><%= t('classes.attendance') %></h2>
+      <% if (attendance.length) { %><% for (const a of attendance.slice(0, 15)) { %><div class="row-item"><div class="row-item__main"><b><%= datetime(a.starts_at) %></b><span><%= a.note || '' %></span></div><span class="small"><%= a.status ? t(`attendance.${a.status}`) : t('attendance.unmarked') %></span></div><% } %>
+      <% } else { %><p class="small subtle"><%= t('classes.no_attendance') %></p><% } %>
+    </section>
+  </div>
+</div>

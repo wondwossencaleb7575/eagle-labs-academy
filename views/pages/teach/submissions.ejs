@@ -1,0 +1,14 @@
+<a class="back-link" href="<%= href(`/teach/assignments/${a.id}`) %>"><%- icon('arrow-left', 'icon--sm') %><%= a.title_en %></a>
+<div class="page-title"><div><h1><%= t('assignments.submissions') %></h1><p><%= a.title_en %> · <%= t('assignments.max_score', { n: Number(a.max_score) }) %></p></div></div>
+<% if (rows.length) { %>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th><%= t('teach.student') %></th><th><%= t('admin.cohorts.cohort') %></th><th><%= t('admin.users.status') %></th><th><%= t('assignments.submitted_at') %></th><th class="num"><%= t('exercises.score') %></th></tr></thead>
+    <tbody><% for (const r of rows) { %><tr>
+      <td><% if (r.submission_id) { %><a class="row-link" href="<%= href(`/teach/submissions/${r.submission_id}`) %>"><%= r.full_name %></a><% } else { %><%= r.full_name %><% } %><span class="cell-sub break"><%= r.email %></span></td>
+      <td class="small"><%= r.cohort_name %><span class="cell-sub"><%= r.due_at ? t('learn.due', { date: datetime(r.due_at) }) : t('learn.no_due') %></span></td>
+      <td><%- badge(r.status || 'draft', t(`submission_status.${r.status || 'not_submitted'}`)) %><% if (r.is_late) { %> <span class="badge badge--warn"><%= t('assignments.late') %></span><% } %></td>
+      <td class="nowrap small"><%= r.submitted_at ? datetime(r.submitted_at) : '—' %><% if (r.version > 1) { %><span class="cell-sub"><%= t('assignments.version_n', { n: r.version }) %></span><% } %></td>
+      <td class="num"><%= r.score != null ? Number(r.score) : '—' %></td>
+    </tr><% } %></tbody>
+  </table></div>
+<% } else { %><div class="empty"><span class="icon-tile"><%- icon('inbox') %></span><h3><%= t('teach.no_learners') %></h3></div><% } %>

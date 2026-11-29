@@ -131,16 +131,19 @@ const TARGETS = { course: 'course_id', module: 'module_id', lesson: 'lesson_id',
 
 function resourcesFor(target, id, { publishedOnly = false } = {}) {
   const col = TARGETS[target];
-  return db.many(`select * from academy.materials where ${col} = $1 ${publishedOnly ? `and status = 'published'` : ''} order by position, created_at`, [id]);
+  // Every resource records its course; "course" resources are the ones attached to nothing narrower.
+  const only = target === 'course' ? 'and module_id is null and lesson_id is null and session_id is null and assignment_id is null' : '';
+  return db.many(`select * from academy.materials where ${col} = $1 ${only} ${publishedOnly ? `and status = 'published'` : ''} order by position, created_at`, [id]);
 }
 
 async function addResource(scope, v, userId) {
-  const position = (await db.one(`select coalesce(max(position), 0) + 1 as p from academy.materials where ${TARGETS[scope.target]} = $1`, [scope.id])).p;
+  const only = scope.target === 'course' ? 'and module_id is null and lesson_id is null and session_id is null and assignment_id is null' : '';
+  const position = (await db.one(`select coalesce(max(position), 0) + 1 as p from academy.materials where ${TARGETS[scope.target]} = $1 ${only}`, [scope.id])).p;
   return (await db.one(
     `insert into academy.materials (course_id, cohort_id, module_id, lesson_id, session_id, assignment_id, title, description, kind, url,
                                     storage_bucket, storage_path, mime_type, size_bytes, original_name, visibility, status, position, uploaded_by)
      values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19) returning id`,
-    [scope.course_id || null, scope.cohort_id || null, scope.module_id || null, scope.lesson_id || null, scope.session_id || null, scope.assignment_id || null,
+    [scope.course_id || scope.courseId || null, scope.cohort_id || null, scope.module_id || null, scope.lesson_id || null, scope.session_id || null, scope.assignment_id || null,
       v.title, v.description, v.kind, v.url || null, v.bucket || null, v.key || null, v.mime || null, v.size || null, v.original_name || null,
       v.visibility || 'enrolled', v.status || 'published', position, userId])).id;
 }

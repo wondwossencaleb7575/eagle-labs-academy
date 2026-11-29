@@ -28,7 +28,7 @@ test('every literal key used in the code exists', () => {
   for (const f of [...files(path.join(root, 'views'), /\.ejs$/), ...files(path.join(root, 'src'), /\.js$/)]) {
     const s = fs.readFileSync(f, 'utf8');
     for (const m of s.matchAll(/\bt\(\s*'([a-z0-9_.]+)'/g)) used.add(m[1]);
-    for (const m of s.matchAll(/'((?:validation|errors|auth|apply|applications|admin|account|teach|contact)\.[a-z0-9_.]+)'/g)) used.add(m[1]);
+    for (const m of s.matchAll(/'((?:validation|errors|auth|apply|applications|admin|account|teach|contact|builder|assignments|exercises|classes|learn|uploads|notify|announce|playground)\.[a-z0-9_.]+)'/g)) used.add(m[1]);
   }
   const missing = [...used].filter(k => !(k in en) && k !== 'a.b');
   assert.deepEqual(missing, []);
@@ -38,7 +38,7 @@ test('templates never use inline style attributes or inline scripts (blocked by 
   for (const f of files(path.join(root, 'views'), /\.ejs$/)) {
     const s = fs.readFileSync(f, 'utf8');
     assert.doesNotMatch(s, /\sstyle="/, f);
-    assert.doesNotMatch(s, /<script(?![^>]*\bsrc=)[^>]*>/, f);
+    assert.doesNotMatch(s, /<script(?![^>]*\b(src=|type="application\/json"))[^>]*>/, f);
     assert.doesNotMatch(s, /\son[a-z]+="/, f);
   }
 });

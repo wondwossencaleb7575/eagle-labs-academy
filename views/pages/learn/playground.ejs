@@ -1,0 +1,3 @@
+<div class="page-title"><div><h1><%= t('playground.title') %></h1><p><%= t('playground.subtitle') %></p></div></div>
+<div class="alert alert--info mb-5"><%- icon('shield') %><div><%= t('playground.safety_note') %></div></div>
+<%- include('/partials/code-workspace', { name: 'playground_code', code: t('playground.starter'), tests: [], withStdin: true }) %>

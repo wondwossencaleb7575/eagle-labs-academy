@@ -1,0 +1,73 @@
+<%
+  const upcoming = sessions.filter(s => ['scheduled', 'rescheduled', 'in_progress'].includes(s.effective_status));
+  const pastOrCancelled = sessions.filter(s => !upcoming.includes(s));
+%>
+<a class="back-link" href="<%= href('/teach') %>"><%- icon('arrow-left', 'icon--sm') %><%= t('teach.title') %></a>
+<div class="page-title">
+  <div><h1><%= cohort.name %></h1><p><%= cohort.course_title %> · <%= cohort.starts_on ? `${date(cohort.starts_on)}${cohort.ends_on ? ` – ${date(cohort.ends_on)}` : ''}` : t('course.dates_tba') %></p></div>
+  <div class="actions-bar"><%- badge(cohort.status, t(`cohort_status.${cohort.status}`)) %><a class="btn btn--sm" href="<%= href(`/learn/${cohort.course_slug}`) %>"><%- icon('eye', 'icon--sm') %><%= t('builder.preview') %></a></div>
+</div>
+
+<div class="panel-grid">
+  <div class="stack stack--xl">
+    <section id="sessions">
+      <div class="flex-between mb-4"><h2 class="h4"><%= t('classes.sessions') %> <span class="subtle small">(<%= sessions.length %>)</span></h2>
+        <form method="post" action="<%= href(`/teach/cohorts/${cohort.id}/sessions/generate`) %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn--sm" type="submit"<% if (!cohort.slots.length || !cohort.starts_on || !cohort.ends_on) { %> disabled<% } %>><%- icon('calendar', 'icon--sm') %><%= t('classes.generate') %></button></form></div>
+      <% if (!cohort.slots.length || !cohort.starts_on || !cohort.ends_on) { %><p class="hint mb-4"><%= t('classes.generate_needs') %></p><% } else { %><p class="hint mb-4"><%= t('classes.generate_hint', { slots: cohort.slots.map(s => `${t(`weekday.${s.weekday}`)} ${time(s.start_time)}`).join(', ') }) %></p><% } %>
+      <% if (sessions.length) { %>
+        <div class="table-wrap"><table class="table"><thead><tr><th><%= t('classes.when') %></th><th><%= t('admin.users.status') %></th><th></th></tr></thead><tbody>
+          <% for (const s of [...upcoming, ...pastOrCancelled]) { %>
+            <tr><td><a class="row-link" href="<%= href(`/teach/sessions/${s.id}`) %>"><%= datetime(s.starts_at) %></a><span class="cell-sub"><%= s.title || t('classes.session') %></span></td>
+              <td><%- badge({ scheduled: 'planned', rescheduled: 'info_requested', in_progress: 'open', completed: 'completed', cancelled: 'cancelled' }[s.effective_status], t(`session_status.${s.effective_status}`)) %></td>
+              <td><a class="btn btn--sm btn--ghost" href="<%= href(`/teach/sessions/${s.id}#attendance`) %>"><%= t('classes.take_attendance') %></a></td></tr>
+          <% } %>
+        </tbody></table></div>
+      <% } else { %><div class="empty"><span class="icon-tile"><%- icon('calendar') %></span><h3><%= t('classes.none') %></h3><p><%= t('classes.none_text') %></p></div><% } %>
+      <details class="disclosure mt-4">
+        <summary><%- icon('plus', 'icon--sm') %><%= t('classes.add_one') %></summary>
+        <form class="card form" method="post" action="<%= href(`/teach/cohorts/${cohort.id}/sessions`) %>">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="form-row form-row--3">
+            <div class="field"><label for="ns-date"><%= t('classes.date') %></label><input class="input" id="ns-date" type="date" name="date" required></div>
+            <div class="field"><label for="ns-start"><%= t('admin.cohorts.start') %></label><input class="input" id="ns-start" type="time" name="start" required></div>
+            <div class="field"><label for="ns-end"><%= t('admin.cohorts.end') %></label><input class="input" id="ns-end" type="time" name="end" required></div>
+          </div>
+          <div class="form-row form-row--2">
+            <div class="field"><label for="ns-title"><%= t('classes.title') %> <span class="optional">(<%= t('common.optional') %>)</span></label><input class="input" id="ns-title" name="title" maxlength="160"></div>
+            <div class="field"><label for="ns-url"><%= t('classes.meeting_url') %> <span class="optional">(<%= t('common.optional') %>)</span></label><input class="input" id="ns-url" name="meeting_url" type="url" placeholder="https://"></div>
+          </div>
+          <div class="field"><label for="ns-loc"><%= t('admin.cohorts.location') %> <span class="optional">(<%= t('common.optional') %>)</span></label><input class="input" id="ns-loc" name="location" maxlength="200" value="<%= cohort.location || '' %>"></div>
+          <p class="hint"><%= t('admin.cohorts.schedule_hint') %></p>
+          <div class="form-actions"><button class="btn btn--primary btn--sm" type="submit"><%= t('classes.create') %></button></div>
+        </form>
+      </details>
+    </section>
+
+    <section id="students">
+      <h2 class="h4 mb-4"><%= t('teach.students') %> <span class="subtle small">(<%= students.length %>)</span></h2>
+      <% if (students.length) { %>
+        <div class="table-wrap"><table class="table"><thead><tr><th><%= t('teach.student') %></th><th><%= t('learn.progress') %></th><th><%= t('classes.attendance') %></th><th></th></tr></thead><tbody>
+          <% for (const s of students) { const a = summary.find(x => x.enrollment_id === s.enrollment_id) || { present: 0, late: 0, held: 0 }; %>
+            <tr><td><a class="row-link" href="<%= href(`/teach/cohorts/${cohort.id}/students/${s.enrollment_id}`) %>"><%= s.full_name %></a><span class="cell-sub break"><%= s.email %></span></td>
+              <td class="nowrap"><progress class="meter w-auto" max="100" value="<%= s.progress.percent %>" aria-label="<%= t('learn.progress') %>"></progress><span class="cell-sub"><%= s.progress.percent %>% · <%= t('learn.lessons_done', { done: s.progress.completed, total: s.progress.total }) %></span></td>
+              <td class="small"><%= a.held ? t('teach.attendance_rate', { n: Math.round(100 * (a.present + a.late) / a.held), held: a.held }) : '—' %></td>
+              <td><a class="btn btn--sm btn--ghost" href="<%= href(`/teach/cohorts/${cohort.id}/students/${s.enrollment_id}`) %>"><%= t('teach.view_record') %></a></td></tr>
+          <% } %>
+        </tbody></table></div>
+      <% } else { %><p class="small subtle"><%= t('teach.no_learners') %></p><% } %>
+    </section>
+  </div>
+
+  <aside class="stack stack--lg">
+    <section class="card">
+      <div class="flex-between mb-4"><h2 class="card__title"><%= t('learn.assignments') %></h2></div>
+      <% if (assignmentList.length) { %><% for (const a of assignmentList) { %><div class="row-item"><div class="row-item__main"><b><a href="<%= href(`/teach/assignments/${a.id}/submissions`) %>"><%= a.title_en %></a></b><span><%= t('builder.submissions_count', { n: a.submissions }) %><%= a.to_review ? ` · ${t('builder.to_review', { n: a.to_review })}` : '' %></span></div></div><% } %>
+      <% } else { %><p class="small subtle"><%= t('learn.no_assignments') %></p><% } %>
+    </section>
+    <section class="card">
+      <div class="flex-between mb-4"><h2 class="card__title"><%= t('learn.announcements') %></h2><a class="btn btn--sm" href="<%= href('/teach/announcements') %>"><%- icon('plus', 'icon--sm') %><%= t('announce.new') %></a></div>
+      <% if (announcements.length) { %><% for (const a of announcements) { %><div class="row-item"><div class="row-item__main"><b><%= a.title %></b><span><%= datetime(a.published_at) %> · <%= t(`announce.scope_${a.scope}`) %></span></div></div><% } %>
+      <% } else { %><p class="small subtle"><%= t('learn.no_announcements') %></p><% } %>
+    </section>
+  </aside>
+</div>

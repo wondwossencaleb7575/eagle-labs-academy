@@ -1,6 +1,11 @@
+<%
+  const active = learning.filter(c => c.status === 'active');
+  const openApps = apps.filter(a => ['submitted', 'info_requested', 'approved'].includes(a.status));
+  const nextClass = upcoming[0];
+%>
 <div class="page-title">
-  <div><h1><%= t('dashboard.greeting', { name: user.full_name.split(' ')[0] }) %></h1><p><%= t('dashboard.subtitle') %></p></div>
-  <a class="btn btn--primary" href="<%= href('/courses') %>"><%= t('nav.browse_courses') %><%- icon('arrow-right') %></a>
+  <div><h1><%= t('dashboard.greeting', { name: user.full_name.split(' ')[0] }) %></h1><p><%= active.length ? t('dashboard.subtitle_learning') : t('dashboard.subtitle') %></p></div>
+  <a class="btn" href="<%= href('/courses') %>"><%= t('nav.browse_courses') %><%- icon('arrow-right') %></a>
 </div>
 
 <% if (!user.email_verified_at) { %>
@@ -13,28 +18,98 @@
   </div>
 <% } %>
 
-<h2 class="h4 mb-4"><%= t('dashboard.applications') %></h2>
-<% if (apps.length) { %>
-  <div class="grid">
-    <% for (const a of apps) { %>
-      <a class="card card--interactive card-link" href="<%= href(`/applications/${a.id}`) %>">
-        <div class="flex-between">
-          <div class="stack stack--sm">
-            <h3 class="card__title"><%= lang === 'am' ? a.course_title_am : a.course_title_en %></h3>
-            <p class="small subtle"><%= a.cohort_name %><% if (a.starts_on) { %> · <%= t('dashboard.starts', { date: date(a.starts_on) }) %><% } %></p>
-          </div>
-          <%- badge(a.status, t(`status.${a.status}`)) %>
-        </div>
-        <p class="small muted mt-4"><%= t(`status_help.${a.status}`) %></p>
-        <p class="xsmall subtle mt-3"><%= t('dashboard.submitted_on', { date: date(a.created_at) }) %></p>
-      </a>
-    <% } %>
+<% if (learning.length) { %>
+  <% const focus = active.find(c => c.progress.next) || active[0]; %>
+  <% if (focus && focus.progress.next) { %>
+    <a class="card card--interactive card-link mb-6 course-banner" href="<%= href(`/learn/${focus.slug}/lessons/${focus.progress.next.id}`) %>">
+      <div class="stack stack--sm"><span class="eyebrow"><%= t('dashboard.pick_up') %></span><h2 class="h3"><%= pick(focus.progress.next, 'title') %></h2><p class="small subtle"><%= lang === 'am' ? focus.title_am : focus.title_en %></p></div>
+      <div class="progress-line"><div class="progress-line__top"><span><%= t('learn.progress') %></span><b><%= focus.progress.percent %>%</b></div><progress class="meter meter--lg" max="100" value="<%= focus.progress.percent %>" aria-label="<%= t('learn.progress') %>"></progress><span class="btn btn--primary btn--sm mt-3"><%= t('learn.continue') %><%- icon('arrow-right', 'icon--sm') %></span></div>
+    </a>
+  <% } %>
+
+  <div class="stat-grid mb-6">
+    <div class="stat"><span class="stat__label"><%= t('dashboard.week_lessons') %></span><span class="stat__value"><%= week.lessons %></span></div>
+    <div class="stat"><span class="stat__label"><%= t('dashboard.week_submissions') %></span><span class="stat__value"><%= week.submissions %></span></div>
+    <div class="stat"><span class="stat__label"><%= t('dashboard.week_exercises') %></span><span class="stat__value"><%= week.exercises %></span></div>
   </div>
-<% } else { %>
-  <div class="empty">
-    <span class="icon-tile"><%- icon('inbox') %></span>
-    <h3><%= t('dashboard.empty_title') %></h3>
-    <p><%= t('dashboard.empty_text') %></p>
-    <a class="btn btn--primary" href="<%= href('/courses') %>"><%= t('nav.browse_courses') %></a>
+
+  <div class="panel-grid">
+    <div class="stack stack--xl">
+      <section>
+        <div class="flex-between mb-4"><h2 class="h4"><%= t('learn.my_courses') %></h2><a class="small" href="<%= href('/learn') %>"><%= t('learn.all') %></a></div>
+        <div class="grid">
+          <% for (const c of learning) { %>
+            <a class="card card--interactive card-link" href="<%= href(`/learn/${c.slug}`) %>">
+              <div class="flex-between"><h3 class="card__title"><%= lang === 'am' ? c.title_am : c.title_en %></h3><%- badge(c.status, t(`status.${c.status}`)) %></div>
+              <div class="progress-line mt-4"><div class="progress-line__top"><span><%= t('learn.lessons_done', { done: c.progress.completed, total: c.progress.total }) %></span><b><%= c.progress.percent %>%</b></div>
+                <progress class="meter<%= c.progress.percent === 100 ? ' meter--ok' : '' %>" max="100" value="<%= c.progress.percent %>" aria-label="<%= t('learn.progress') %>"></progress></div>
+              <% if (c.progress.next) { %><p class="xsmall subtle mt-3"><%= t('learn.up_next') %>: <%= pick(c.progress.next, 'title') %></p><% } %>
+            </a>
+          <% } %>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="h4 mb-4"><%= t('dashboard.needs_attention') %></h2>
+        <% if (todo.length) { %>
+          <div class="card card--flat">
+            <% for (const a of todo) { const overdue = a.due_at && new Date(a.due_at) < new Date(); %>
+              <div class="row-item">
+                <span class="icon-tile"><%- icon('edit', 'icon--sm') %></span>
+                <div class="row-item__main"><b><a href="<%= href(`/learn/${a.slug}/assignments/${a.id}`) %>"><%= pick(a, 'title') %></a></b>
+                  <span><%= a.submission_status === 'revision_requested' ? t('submission_status.revision_requested') : a.due_at ? (overdue ? t('dashboard.overdue', { date: datetime(a.due_at) }) : t('learn.due', { date: datetime(a.due_at) })) : t('learn.no_due') %></span></div>
+                <% if (overdue) { %><span class="badge badge--bad"><%= t('dashboard.late') %></span><% } %>
+              </div>
+            <% } %>
+          </div>
+        <% } else { %><div class="alert alert--success"><%- icon('check-circle') %><div><%= t('dashboard.all_caught_up') %></div></div><% } %>
+      </section>
+
+      <% if (feedback.length) { %>
+        <section>
+          <h2 class="h4 mb-4"><%= t('dashboard.recent_feedback') %></h2>
+          <div class="card card--flat">
+            <% for (const f of feedback) { %><div class="row-item"><div class="row-item__main"><b><a href="<%= href(`/learn/${f.slug}/assignments/${f.assignment_id}#feedback`) %>"><%= pick(f, 'title') %></a></b><span><%= datetime(f.graded_at) %></span></div>
+              <%- f.status === 'graded' ? badge('approved', `${Number(f.score)} / ${Number(f.max_score)}`) : badge('info_requested', t('submission_status.revision_requested')) %></div><% } %>
+          </div>
+        </section>
+      <% } %>
+    </div>
+
+    <aside class="stack stack--lg">
+      <section class="card">
+        <h2 class="card__title mb-4"><%= t('learn.upcoming_classes') %></h2>
+        <% if (upcoming.length) { %>
+          <% for (const s of upcoming) { %><div class="row-item"><div class="row-item__main"><b><%= datetime(s.starts_at) %></b><span><%= s.title || t('classes.session') %> · <%= s.cohort_name %></span></div>
+            <% if (s === nextClass && s.meeting_url) { %><a class="btn btn--sm btn--primary" href="<%= s.meeting_url %>" target="_blank" rel="noopener noreferrer"><%= t('classes.join') %></a><% } %></div><% } %>
+        <% } else { %><p class="small subtle"><%= t('learn.no_upcoming') %></p><% } %>
+      </section>
+      <section class="card">
+        <h2 class="card__title mb-4"><%= t('learn.announcements') %></h2>
+        <% if (announcements.length) { %><% for (const a of announcements) { %><div class="row-item"><div class="row-item__main"><b><%= a.title %></b><span><%= datetime(a.published_at) %></span><p class="small muted mt-2 pre-line"><%= a.body.length > 200 ? a.body.slice(0, 200) + '…' : a.body %></p></div></div><% } %>
+        <% } else { %><p class="small subtle"><%= t('learn.no_announcements') %></p><% } %>
+      </section>
+      <% if (recent.length) { %>
+        <section class="card"><h2 class="card__title mb-4"><%= t('dashboard.recently_viewed') %></h2>
+          <% for (const l of recent) { %><div class="row-item"><div class="row-item__main"><b><a href="<%= href(`/learn/${l.slug}/lessons/${l.id}`) %>"><%= pick(l, 'title') %></a></b><span><%= datetime(l.last_viewed_at) %></span></div></div><% } %></section>
+      <% } %>
+    </aside>
   </div>
 <% } %>
+
+<section class="<%= learning.length ? 'mt-7' : '' %>">
+  <h2 class="h4 mb-4"><%= t('dashboard.applications') %></h2>
+  <% if (apps.length) { %>
+    <div class="grid grid--2">
+      <% for (const a of (learning.length ? openApps : apps)) { %>
+        <a class="card card--interactive card-link" href="<%= href(`/applications/${a.id}`) %>">
+          <div class="flex-between"><div class="stack stack--sm"><h3 class="card__title"><%= lang === 'am' ? a.course_title_am : a.course_title_en %></h3><p class="small subtle"><%= a.cohort_name %><% if (a.starts_on) { %> · <%= t('dashboard.starts', { date: date(a.starts_on) }) %><% } %></p></div><%- badge(a.status, t(`status.${a.status}`)) %></div>
+          <p class="small muted mt-4"><%= t(`status_help.${a.status}`) %></p>
+        </a>
+      <% } %>
+    </div>
+    <% if (learning.length && !openApps.length) { %><p class="small subtle"><%= t('dashboard.no_open_applications') %></p><% } %>
+  <% } else { %>
+    <div class="empty"><span class="icon-tile"><%- icon('inbox') %></span><h3><%= t('dashboard.empty_title') %></h3><p><%= t('dashboard.empty_text') %></p><a class="btn btn--primary" href="<%= href('/courses') %>"><%= t('nav.browse_courses') %></a></div>
+  <% } %>
+</section>

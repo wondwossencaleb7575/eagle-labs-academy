@@ -1,0 +1,76 @@
+<%
+  const kindIcon = { text: 'file', video: 'launch', resource: 'layers', embed: 'external', exercise: 'target', assignment: 'edit' };
+  const done = prog ? prog.done : new Set();
+  const seqForOutline = prog ? prog.sequence : [];
+%>
+<% if (preview) { %><div class="preview-bar"><span><%- icon('eye', 'icon--sm') %> <%= t('learn.preview_mode') %> · <%= lesson.status === 'draft' ? t('builder.draft') : t('builder.published') %></span><a class="btn btn--sm" href="<%= href(`/teach/lessons/${lesson.id}`) %>"><%- icon('edit', 'icon--sm') %><%= t('builder.edit_lesson') %></a></div><% } %>
+<a class="back-link" href="<%= href(`/learn/${course.slug}`) %>"><%- icon('arrow-left', 'icon--sm') %><%= lang === 'am' ? course.title_am : course.title_en %></a>
+
+<div class="lesson-layout">
+  <article>
+    <div class="stack stack--sm mb-6">
+      <span class="eyebrow"><%= pick({ title_en: lesson.module_title_en, title_am: lesson.module_title_am }, 'title') %> · <%= t('learn.lesson_of', { n: position, total: count }) %></span>
+      <h1 class="h2"><%= pick(lesson, 'title') %></h1>
+      <div class="cluster small subtle"><span class="tag"><%- icon(kindIcon[lesson.kind] || 'file', 'icon--sm') %><%= t(`lesson_kind.${lesson.kind}`) %></span><% if (lesson.duration_minutes) { %><span class="tag"><%- icon('clock', 'icon--sm') %><%= t('learn.minutes', { n: lesson.duration_minutes }) %></span><% } %><% if (done.has(lesson.id)) { %><span class="badge badge--ok"><%= t('learn.completed') %></span><% } %></div>
+      <% if (prog) { %><progress class="meter mt-3" max="100" value="<%= prog.percent %>" aria-label="<%= t('learn.progress') %>"></progress><% } %>
+    </div>
+
+    <% if (objectives.length) { %>
+      <div class="card card--flat mb-6"><h2 class="card__title mb-4"><%= t('learn.objectives') %></h2><ul class="checklist"><% for (const o of objectives) { %><li><%- icon('target') %><span><%= o %></span></li><% } %></ul></div>
+    <% } %>
+
+    <% if (video) { %><div class="video-frame mb-6"><iframe src="<%= video %>" title="<%= pick(lesson, 'title') %>" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+    <% } else if (lesson.video_url) { %><p class="mb-6"><a class="btn" href="<%= lesson.video_url %>" target="_blank" rel="noopener noreferrer"><%- icon('launch') %><%= t('learn.watch_video') %></a></p><% } %>
+    <% if (embed) { %><div class="video-frame video-frame--doc mb-6"><iframe src="<%= embed %>" title="<%= pick(lesson, 'title') %>" loading="lazy" allow="fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+    <% } else if (lesson.embed_url) { %><p class="mb-6"><a class="btn" href="<%= lesson.embed_url %>" target="_blank" rel="noopener noreferrer"><%- icon('external') %><%= t('learn.open_resource') %></a></p><% } %>
+
+    <% if (html) { %><div class="lesson-body"><%- html %></div><% } else if (!video && !embed && !resources.length && !lessonExercises.length && !lessonAssignments.length) { %><p class="muted"><%= t('learn.empty_lesson') %></p><% } %>
+
+    <% if (lessonExercises.length || lessonAssignments.length) { %>
+      <section class="mt-7 stack">
+        <h2 class="h4"><%= t('learn.practice') %></h2>
+        <% for (const x of lessonExercises) { %><a class="card card--interactive card-link flex-between" href="<%= href(`/learn/${course.slug}/exercises/${x.id}`) %>"><span class="cluster"><span class="icon-tile"><%- icon('target') %></span><span><b><%= pick(x, 'title') %></b><br><span class="xsmall subtle"><%= t(`exercise_mode.${x.mode}`) %><%= x.difficulty ? ` · ${t(`difficulty.${x.difficulty}`)}` : '' %></span></span></span><%- icon('arrow-right') %></a><% } %>
+        <% for (const a of lessonAssignments) { %><a class="card card--interactive card-link flex-between" href="<%= href(`/learn/${course.slug}/assignments/${a.id}`) %>"><span class="cluster"><span class="icon-tile"><%- icon('edit') %></span><span><b><%= pick(a, 'title') %></b><br><span class="xsmall subtle"><%= t(`submission_type.${a.submission_type}`) %></span></span></span><%- icon('arrow-right') %></a><% } %>
+      </section>
+    <% } %>
+
+    <% if (resources.length) { %><section class="mt-7"><h2 class="h4 mb-4"><%= t('learn.resources') %></h2><%- include('/partials/resource-list', { resources }) %></section><% } %>
+
+    <% if (enrollment) { %>
+      <div class="complete-box<%= done.has(lesson.id) ? ' complete-box--done' : '' %>">
+        <% if (done.has(lesson.id)) { %>
+          <div class="cluster"><%- icon('check-circle') %><span><strong><%= t('learn.lesson_done') %></strong></span></div>
+          <div class="cluster">
+            <form method="post" action="<%= href(`/learn/${course.slug}/lessons/${lesson.id}/incomplete`) %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn--ghost btn--sm" type="submit"><%= t('learn.mark_incomplete') %></button></form>
+            <% if (next) { %><a class="btn btn--primary" href="<%= href(`/learn/${course.slug}/lessons/${next.id}`) %>"><%= t('learn.next_lesson') %><%- icon('arrow-right') %></a><% } %>
+          </div>
+        <% } else if (blocker) { %>
+          <div class="cluster"><%- icon('info') %><span class="small"><%= t(blocker) %></span></div>
+        <% } else { %>
+          <span class="small muted"><%= t('learn.complete_prompt') %></span>
+          <form method="post" action="<%= href(`/learn/${course.slug}/lessons/${lesson.id}/complete`) %>">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>"><% if (next) { %><input type="hidden" name="go_next" value="<%= next.id %>"><% } %>
+            <button class="btn btn--success" type="submit"><%- icon('check') %><%= next ? t('learn.complete_and_next') : t('learn.mark_complete') %></button>
+          </form>
+        <% } %>
+      </div>
+    <% } %>
+
+    <nav class="lesson-pager" aria-label="<%= t('learn.lesson_navigation') %>">
+      <div><% if (prev) { %><a class="btn btn--ghost" href="<%= href(`/learn/${course.slug}/lessons/${prev.id}`) %>"><%- icon('arrow-left') %><%= pick(prev, 'title') %></a><% } %></div>
+      <a class="btn btn--sm btn--outline" href="<%= href(`/learn/${course.slug}`) %>"><%= t('learn.curriculum') %></a>
+      <div class="lesson-pager__next"><% if (next) { %><a class="btn btn--ghost" href="<%= href(`/learn/${course.slug}/lessons/${next.id}`) %>"><%= pick(next, 'title') %><%- icon('arrow-right') %></a><% } %></div>
+    </nav>
+  </article>
+
+  <% if (seqForOutline.length) { %>
+    <aside class="hide-mobile">
+      <nav class="card side-outline" aria-label="<%= t('learn.curriculum') %>">
+        <h2 class="card__title mb-4"><%= t('learn.curriculum') %></h2>
+        <ol>
+          <% for (const l of seqForOutline) { %><li><a href="<%= href(`/learn/${course.slug}/lessons/${l.id}`) %>"<% if (l.id === lesson.id) { %> aria-current="page"<% } %>><span class="dot<%= done.has(l.id) ? ' dot--done' : '' %>"></span><span><%= pick(l, 'title') %></span></a></li><% } %>
+        </ol>
+      </nav>
+    </aside>
+  <% } %>
+</div>

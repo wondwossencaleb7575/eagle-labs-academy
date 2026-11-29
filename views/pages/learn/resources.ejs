@@ -1,0 +1,28 @@
+<%- include('/partials/learn-head', { active: 'resources', prog: null }) %>
+<% const groups = [['recording', t('resource_group.recordings')], ['video', t('resource_group.videos')], ['file', t('resource_group.files')], ['link', t('resource_group.links')]]; %>
+<% if (rows.length) { %>
+  <div class="stack stack--xl">
+    <% for (const [kind, label] of groups) { const list = rows.filter(r => r.kind === kind); if (!list.length) continue; %>
+      <section>
+        <h2 class="h4 mb-4"><%= label %> <span class="subtle small">(<%= list.length %>)</span></h2>
+        <ul class="resource-list">
+          <% for (const r of list) { %>
+            <li class="resource<%= r.status === 'draft' ? ' is-draft' : '' %>">
+              <span class="icon-tile"><%- icon({ file: 'file', link: 'external', video: 'launch', recording: 'history' }[r.kind], 'icon--sm') %></span>
+              <div>
+                <a class="resource__title break" href="<%= r.storage_path ? href(`/files/${r.id}`) : r.url %>"<% if (!r.storage_path) { %> target="_blank" rel="noopener noreferrer"<% } %>><%= r.title %></a>
+                <div class="meta">
+                  <% if (r.l_id) { %><a href="<%= href(`/learn/${course.slug}/lessons/${r.l_id}`) %>"><%= pick({ title_en: r.lesson_title_en, title_am: r.lesson_title_am }, 'title') %></a><% } else if (r.module_title_en) { %><%= pick({ title_en: r.module_title_en, title_am: r.module_title_am }, 'title') %><% } else if (r.assignment_title_en) { %><%= r.assignment_title_en %><% } else if (r.session_starts_at) { %><%= t('classes.session') %> · <%= date(r.session_starts_at) %><% } else { %><%= t('learn.course_resources') %><% } %>
+                  <% if (r.size_bytes) { %> · <%= Math.max(1, Math.round(r.size_bytes / 1024)) %> KB<% } %>
+                </div>
+              </div>
+              <%- icon(r.storage_path ? 'arrow-right' : 'external', 'icon--sm') %>
+            </li>
+          <% } %>
+        </ul>
+      </section>
+    <% } %>
+  </div>
+<% } else { %>
+  <div class="empty"><span class="icon-tile"><%- icon('file') %></span><h3><%= t('learn.no_resources') %></h3><p><%= t('learn.no_resources_text') %></p></div>
+<% } %>

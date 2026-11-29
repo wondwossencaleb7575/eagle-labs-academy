@@ -1,0 +1,30 @@
+<div class="page-title"><div><h1><%= t('announce.title') %></h1><p><%= t('announce.subtitle') %></p></div></div>
+<div class="panel-grid">
+  <section class="stack">
+    <% if (list.length) { %>
+      <% for (const a of list) { %>
+        <article class="card stack stack--sm">
+          <div class="flex-between"><h2 class="card__title"><%= a.title %></h2>
+            <% if (hasRole('admin') || a.created_by === user.id) { %><form method="post" action="<%= href(`/teach/announcements/${a.id}/archive`) %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn--sm btn--ghost" type="submit" data-confirm="<%= t('announce.confirm_archive') %>"><%= t('announce.archive') %></button></form><% } %></div>
+          <p class="xsmall subtle"><%= datetime(a.published_at) %> · <%= a.author || '' %> · <%= a.scope === 'global' ? t('announce.scope_global') : a.scope === 'course' ? `${t('announce.scope_course')}: ${a.course_title}` : `${t('announce.scope_cohort')}: ${a.cohort_name}` %></p>
+          <div class="lesson-body small"><%- renderText(a.body) %></div>
+        </article>
+      <% } %>
+    <% } else { %><div class="empty"><span class="icon-tile"><%- icon('chat') %></span><h3><%= t('learn.no_announcements') %></h3></div><% } %>
+  </section>
+  <form class="card form" method="post" action="<%= href('/teach/announcements') %>">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <h2 class="card__title"><%= t('announce.new') %></h2>
+    <div class="field"><label for="scope"><%= t('announce.audience') %></label><select class="select" id="scope" name="scope">
+      <option value="cohort"><%= t('announce.scope_cohort') %></option><option value="course"><%= t('announce.scope_course') %></option>
+      <% if (hasRole('admin')) { %><option value="global"><%= t('announce.scope_global') %></option><% } %></select></div>
+    <div class="field"><label for="target"><%= t('announce.target') %></label><select class="select" id="target" name="target">
+      <% if (cohorts.length) { %><optgroup label="<%= t('announce.scope_cohort') %>"><% for (const c of cohorts) { %><option value="<%= c.id %>"><%= c.name %> · <%= c.course ? c.course.title_en : '' %></option><% } %></optgroup><% } %>
+      <% if (courses.length) { %><optgroup label="<%= t('announce.scope_course') %>"><% for (const c of courses) { %><option value="<%= c.id %>"><%= c.title_en %></option><% } %></optgroup><% } %>
+    </select><p class="hint"><%= t('announce.target_hint') %></p></div>
+    <div class="field"><label for="a-title"><%= t('announce.title_label') %></label><input class="input" id="a-title" name="title" required maxlength="160"></div>
+    <div class="field"><label for="a-body"><%= t('announce.body') %></label><textarea class="textarea" id="a-body" name="body" rows="7" required maxlength="8000"></textarea><p class="hint"><%= t('builder.format_hint') %></p></div>
+    <p class="xsmall subtle"><%= t('announce.notify_note') %></p>
+    <div class="form-actions"><button class="btn btn--primary" type="submit"><%- icon('launch') %><%= t('announce.publish') %></button></div>
+  </form>
+</div>

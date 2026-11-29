@@ -1,0 +1,39 @@
+<div class="page-title"><div><h1><%= t('admin.learning.title') %></h1><p><%= t('admin.learning.subtitle') %></p></div>
+  <div class="actions-bar"><a class="btn" href="<%= href('/teach/courses') %>"><%- icon('layers') %><%= t('builder.title') %></a><a class="btn btn--primary" href="<%= href('/teach/announcements') %>"><%- icon('chat') %><%= t('announce.new') %></a></div></div>
+<form class="toolbar" method="get" action="<%= href('/admin/learning') %>" data-autosubmit>
+  <div class="field"><label for="course"><%= t('admin.applications.course') %></label><select class="select" id="course" name="course"><option value=""><%= t('catalog.all') %></option><% for (const c of courseRows) { %><option value="<%= c.id %>"<% if (courseId === c.id) { %> selected<% } %>><%= c.title || c.slug %></option><% } %></select></div>
+  <button class="btn" type="submit"><%= t('catalog.apply_filters') %></button>
+</form>
+
+<div class="stat-grid stat-grid--6 mb-6">
+  <div class="stat"><span class="stat__label"><%= t('admin.learning.learners') %></span><span class="stat__value"><%= figures.learners %></span></div>
+  <div class="stat"><span class="stat__label"><%= t('admin.learning.lessons') %></span><span class="stat__value"><%= figures.lessons %></span></div>
+  <div class="stat"><span class="stat__label"><%= t('admin.learning.completions') %></span><span class="stat__value"><%= figures.completions %></span></div>
+  <div class="stat<%= figures.to_review ? ' stat--alert' : '' %>"><span class="stat__label"><%= t('admin.learning.to_review') %></span><span class="stat__value"><%= figures.to_review %></span></div>
+  <div class="stat<%= figures.attempts_to_review ? ' stat--alert' : '' %>"><span class="stat__label"><%= t('admin.learning.attempts_to_review') %></span><span class="stat__value"><%= figures.attempts_to_review %></span></div>
+  <div class="stat"><span class="stat__label"><%= t('admin.learning.attendance_rate') %></span><span class="stat__value"><%= figures.attendance_rate == null ? '—' : `${figures.attendance_rate}%` %></span></div>
+</div>
+
+<div class="split-even">
+  <section class="card">
+    <h2 class="card__title mb-4"><%= t('admin.learning.submissions_waiting') %></h2>
+    <% if (toReview.length) { %><div class="table-wrap"><table class="table"><tbody>
+      <% for (const s of toReview) { %><tr><td><a class="row-link" href="<%= href(`/teach/submissions/${s.id}`) %>"><%= s.full_name %></a><span class="cell-sub"><%= s.title_en %> · <%= s.cohort_name %></span></td><td class="nowrap small"><%= datetime(s.submitted_at) %><%= s.is_late ? ` · ${t('assignments.late')}` : '' %></td><td><%- badge(s.status === 'submitted' ? 'submitted' : 'info_requested', t(`submission_status.${s.status}`)) %></td></tr><% } %>
+    </tbody></table></div><% } else { %><p class="small subtle"><%= t('teach.nothing_to_grade') %></p><% } %>
+    <% if (attemptsToReview.length) { %><h3 class="small mt-6 mb-4"><%= t('admin.learning.attempts_waiting') %></h3>
+      <% for (const a of attemptsToReview) { %><div class="row-item"><div class="row-item__main"><b><a href="<%= href(`/teach/attempts/${a.id}`) %>"><%= a.full_name %></a></b><span><%= a.title_en %> · <%= datetime(a.submitted_at) %></span></div></div><% } %><% } %>
+  </section>
+  <div class="stack stack--lg">
+    <section class="card">
+      <h2 class="card__title mb-4"><%= t('admin.learning.attendance_by_cohort') %></h2>
+      <% if (attendance.length) { %><div class="table-wrap"><table class="table"><thead><tr><th><%= t('admin.cohorts.cohort') %></th><th class="num"><%= t('admin.learning.sessions_held') %></th><th class="num"><%= t('admin.learning.rate') %></th></tr></thead><tbody>
+        <% for (const c of attendance) { %><tr><td><a class="row-link" href="<%= href(`/teach/cohorts/${c.id}`) %>"><%= c.name %></a><span class="cell-sub"><%= c.course_title %></span></td><td class="num"><%= c.held %></td><td class="num"><%= c.marked ? `${Math.round(100 * c.attended / c.marked)}%` : '—' %></td></tr><% } %>
+      </tbody></table></div><% } else { %><p class="small subtle"><%= t('admin.cohorts.none') %></p><% } %>
+    </section>
+    <section class="card">
+      <h2 class="card__title mb-4"><%= t('learn.upcoming_classes') %></h2>
+      <% if (upcoming.length) { %><% for (const s of upcoming) { %><div class="row-item"><div class="row-item__main"><b><a href="<%= href(`/teach/sessions/${s.id}`) %>"><%= datetime(s.starts_at) %></a></b><span><%= s.cohort_name %> · <%= s.course_title %></span></div></div><% } %>
+      <% } else { %><p class="small subtle"><%= t('learn.no_upcoming') %></p><% } %>
+    </section>
+  </div>
+</div>

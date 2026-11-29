@@ -92,6 +92,7 @@ function createApp() {
 
   app.use(security.parseCookies);
   app.use(express.urlencoded({ extended: false, limit: '256kb', parameterLimit: 1000 }));
+  app.use(require('./lib/multipart').parseMultipart);
   app.use(flash);
   app.use(security.csrf);
   app.use(loadUser);

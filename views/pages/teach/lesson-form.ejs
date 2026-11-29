@@ -1,0 +1,67 @@
+<% const v = form.values; const kinds = ['text', 'video', 'resource', 'embed', 'exercise', 'assignment']; %>
+<a class="back-link" href="<%= href(`/teach/courses/${course.id}#lesson-${lesson.id}`) %>"><%- icon('arrow-left', 'icon--sm') %><%= course.title_en %></a>
+<div class="page-title">
+  <div><h1><%= lesson.title_en %></h1><p><%= lesson.module_title_en %> · <%= t(`lesson_kind.${lesson.kind}`) %></p></div>
+  <div class="actions-bar">
+    <%- badge(lesson.status === 'published' ? 'published' : 'draft', lesson.status === 'published' ? t('builder.published') : t('builder.draft')) %>
+    <a class="btn btn--sm" href="<%= href(`/learn/${course.slug}/lessons/${lesson.id}`) %>"><%- icon('eye', 'icon--sm') %><%= t('builder.preview') %></a>
+    <form method="post" action="<%= href(`/teach/lessons/${lesson.id}/status`) %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="status" value="<%= lesson.status === 'published' ? 'draft' : 'published' %>">
+      <button class="btn btn--sm<%= lesson.status === 'published' ? '' : ' btn--primary' %>" type="submit"><%= lesson.status === 'published' ? t('builder.unpublish') : t('builder.publish') %></button></form>
+  </div>
+</div>
+<% if (lesson.status === 'published' && lesson.module_status !== 'published') { %><div class="alert alert--warn mb-5"><%- icon('alert') %><div><%= t('builder.module_still_draft') %></div></div><% } %>
+<% if (Object.keys(form.errors).length) { %><div class="form-error-summary mb-5" role="alert"><strong><%= t('admin.common.fix_errors', { n: Object.keys(form.errors).length }) %></strong></div><% } %>
+
+<div class="panel-grid">
+  <form class="stack stack--lg" method="post" action="<%= href(`/teach/lessons/${lesson.id}`) %>" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <section class="card form">
+      <h2 class="card__title"><%= t('admin.courses.basics') %></h2>
+      <div class="form-row form-row--2">
+        <%- include('/partials/field', { form, name: 'title_en', label: t('admin.courses.title_en'), required: true, maxlength: 160 }) %>
+        <%- include('/partials/field', { form, name: 'title_am', label: t('admin.courses.title_am'), optional: true, maxlength: 160 }) %>
+      </div>
+      <div class="form-row form-row--3">
+        <%- include('/partials/field', { form, name: 'module_id', label: t('builder.module'), type: 'select', options: modules.map(m => [m.id, m.title_en]) }) %>
+        <%- include('/partials/field', { form, name: 'kind', label: t('builder.lesson_type'), type: 'select', options: kinds.map(k => [k, t(`lesson_kind.${k}`)]) }) %>
+        <%- include('/partials/field', { form, name: 'duration_minutes', label: t('builder.duration'), type: 'number', optional: true, min: 1, max: 600 }) %>
+      </div>
+      <div class="form-row form-row--2">
+        <%- include('/partials/field', { form, name: 'summary_en', label: t('builder.summary_en'), type: 'textarea', rows: 2, optional: true, maxlength: 600 }) %>
+        <%- include('/partials/field', { form, name: 'summary_am', label: t('builder.summary_am'), type: 'textarea', rows: 2, optional: true, maxlength: 600 }) %>
+      </div>
+      <div class="form-row form-row--2">
+        <%- include('/partials/field', { form, name: 'objectives_en', label: t('builder.objectives_en'), type: 'textarea', rows: 4, optional: true, hint: t('admin.courses.one_per_line') }) %>
+        <%- include('/partials/field', { form, name: 'objectives_am', label: t('builder.objectives_am'), type: 'textarea', rows: 4, optional: true, hint: t('admin.courses.one_per_line') }) %>
+      </div>
+    </section>
+
+    <section class="card form">
+      <h2 class="card__title"><%= t('builder.media') %></h2>
+      <%- include('/partials/field', { form, name: 'video_url', label: t('builder.video_url'), type: 'url', optional: true, hint: t('builder.video_hint') }) %>
+      <%- include('/partials/field', { form, name: 'embed_url', label: t('builder.embed_url'), type: 'url', optional: true, hint: t('builder.embed_hint') }) %>
+    </section>
+
+    <section class="card form">
+      <h2 class="card__title"><%= t('builder.content') %></h2>
+      <p class="hint"><%= t('builder.format_hint') %></p>
+      <%- include('/partials/field', { form, name: 'body_en', label: t('builder.body_en'), type: 'textarea', tall: true, rows: 16, optional: true }) %>
+      <%- include('/partials/field', { form, name: 'body_am', label: t('builder.body_am'), type: 'textarea', tall: true, rows: 10, optional: true, hint: t('builder.am_fallback') }) %>
+    </section>
+
+    <div class="form-actions"><button class="btn btn--primary btn--lg" type="submit"><%= t('common.save_changes') %></button>
+      <button class="btn btn--danger" type="submit" formaction="<%= href(`/teach/lessons/${lesson.id}/delete`) %>" data-confirm="<%= t('builder.confirm_delete_lesson') %>"><%= t('common.delete') %></button></div>
+  </form>
+
+  <aside class="stack stack--lg">
+    <section class="card stack">
+      <h2 class="card__title"><%= t('builder.linked_work') %></h2>
+      <p class="small muted"><%= t('builder.linked_work_hint') %></p>
+      <% for (const x of linked.exercises) { %><a class="small" href="<%= href(`/teach/exercises/${x.id}`) %>"><%- icon('target', 'icon--sm') %> <%= x.title_en %> (<%= x.status === 'published' ? t('builder.published') : t('builder.draft') %>)</a><% } %>
+      <% for (const a of linked.assignments) { %><a class="small" href="<%= href(`/teach/assignments/${a.id}`) %>"><%- icon('edit', 'icon--sm') %> <%= a.title_en %> (<%= a.status === 'published' ? t('builder.published') : t('builder.draft') %>)</a><% } %>
+      <div class="cluster"><a class="btn btn--sm" href="<%= href(`/teach/courses/${course.id}/exercises/new?lesson=${lesson.id}`) %>"><%- icon('plus', 'icon--sm') %><%= t('builder.add_exercise') %></a><a class="btn btn--sm" href="<%= href(`/teach/courses/${course.id}/assignments/new?lesson=${lesson.id}`) %>"><%- icon('plus', 'icon--sm') %><%= t('builder.add_assignment') %></a></div>
+    </section>
+    <%- include('/partials/resource-editor', { resources, target: 'lesson', targetId: lesson.id, maxMb, uploadsEnabled }) %>
+    <% if (preview) { %><section class="card"><h2 class="card__title mb-4"><%= t('builder.saved_preview') %></h2><div class="lesson-body small"><%- preview %></div></section><% } %>
+  </aside>
+</div>

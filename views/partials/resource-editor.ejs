@@ -1,0 +1,47 @@
+<%# Resource manager for instructors. Params: resources, target ('course'|'module'|'lesson'|'assignment'|'session'), targetId, maxMb, uploadsEnabled %>
+<% const kindIcon = { file: 'file', link: 'external', video: 'launch', recording: 'history' }; %>
+<section class="card stack" id="resources">
+  <div class="flex-between"><h2 class="card__title"><%= t('builder.resources') %></h2><span class="xsmall subtle"><%= t('builder.resources_count', { n: resources.length }) %></span></div>
+  <% if (resources.length) { %>
+    <ul class="resource-list">
+      <% for (const r of resources) { %>
+        <li class="resource<%= r.status === 'draft' ? ' is-draft' : '' %>">
+          <span class="icon-tile"><%- icon(kindIcon[r.kind] || 'file', 'icon--sm') %></span>
+          <div>
+            <a class="resource__title break" href="<%= r.storage_path ? href(`/files/${r.id}`) : r.url %>" target="_blank" rel="noopener noreferrer"><%= r.title %></a>
+            <div class="meta"><%= t(`resource_kind.${r.kind}`) %> · <%= r.status === 'draft' ? t('builder.draft') : t('builder.published') %><% if (r.visibility === 'instructors') { %> · <%= t('builder.staff_only') %><% } %><% if (r.size_bytes) { %> · <%= Math.max(1, Math.round(r.size_bytes / 1024)) %> KB<% } %></div>
+          </div>
+          <div class="builder-actions">
+            <form method="post" action="<%= href(`/teach/resources/item/${r.id}/status`) %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="status" value="<%= r.status === 'draft' ? 'published' : 'draft' %>">
+              <button class="icon-btn no-loading" type="submit" title="<%= r.status === 'draft' ? t('builder.publish') : t('builder.unpublish') %>" aria-label="<%= r.status === 'draft' ? t('builder.publish') : t('builder.unpublish') %>"><%- icon(r.status === 'draft' ? 'eye' : 'shield') %></button></form>
+            <form method="post" action="<%= href(`/teach/resources/item/${r.id}/delete`) %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button class="icon-btn" type="submit" data-confirm="<%= t('builder.confirm_delete_resource', { title: r.title }) %>" aria-label="<%= t('common.delete') %>"><%- icon('trash') %></button></form>
+          </div>
+        </li>
+      <% } %>
+    </ul>
+  <% } else { %><p class="small subtle"><%= t('builder.no_resources') %></p><% } %>
+  <details class="disclosure">
+    <summary><%- icon('plus', 'icon--sm') %><%= t('builder.add_resource') %></summary>
+    <form class="form" method="post" action="<%= href(`/teach/resources/${target}/${targetId}`) %>" enctype="multipart/form-data" data-upload data-upload-error="<%= t('uploads.network_error') %>">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="form-row form-row--2">
+        <div class="field"><label for="r-title-<%= targetId %>"><%= t('builder.resource_title') %></label><input class="input" id="r-title-<%= targetId %>" name="title" required maxlength="160"></div>
+        <div class="field"><label for="r-kind-<%= targetId %>"><%= t('builder.resource_kind') %></label><select class="select" id="r-kind-<%= targetId %>" name="kind">
+          <% for (const k of ['file', 'link', 'video', 'recording']) { %><option value="<%= k %>"<% if (target === 'session' && k === 'recording') { %> selected<% } %>><%= t(`resource_kind.${k}`) %></option><% } %></select></div>
+      </div>
+      <div class="dropzone">
+        <label for="r-file-<%= targetId %>" class="small"><%= t('builder.upload_file') %></label>
+        <input id="r-file-<%= targetId %>" name="file" type="file"<% if (!uploadsEnabled) { %> disabled<% } %>>
+        <p class="hint"><%= uploadsEnabled ? t('builder.upload_hint', { mb: maxMb }) : t('uploads.disabled') %></p>
+      </div>
+      <div class="field"><label for="r-url-<%= targetId %>"><%= t('builder.or_link') %></label><input class="input" id="r-url-<%= targetId %>" name="url" type="url" placeholder="https://"><p class="hint"><%= t('builder.link_hint') %></p></div>
+      <div class="form-row form-row--2">
+        <div class="field"><label for="r-desc-<%= targetId %>"><%= t('builder.resource_description') %> <span class="optional">(<%= t('common.optional') %>)</span></label><input class="input" id="r-desc-<%= targetId %>" name="description" maxlength="1000"></div>
+        <div class="field"><label for="r-vis-<%= targetId %>"><%= t('builder.visibility') %></label><select class="select" id="r-vis-<%= targetId %>" name="visibility"><option value="enrolled"><%= t('builder.visible_students') %></option><option value="instructors"><%= t('builder.staff_only') %></option></select></div>
+      </div>
+      <div class="upload-progress" data-upload-progress><progress class="meter" max="100" value="0"></progress><span><%= t('uploads.uploading') %> <span data-upload-label>0%</span></span></div>
+      <div class="form-actions"><button class="btn btn--primary btn--sm" type="submit"><%= t('builder.add_resource') %></button></div>
+    </form>
+  </details>
+</section>

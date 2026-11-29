@@ -1,0 +1,25 @@
+<%# Course header + sub-navigation inside the learning environment. Params: course, enrollment, preview, active, prog (optional) %>
+<% const ctitle = lang === 'am' ? course.title_am : course.title_en; %>
+<% if (preview) { %>
+  <div class="preview-bar"><span><%- icon('eye', 'icon--sm') %> <%= t('learn.preview_mode') %></span><a class="btn btn--sm" href="<%= href(`/teach/courses/${course.id}`) %>"><%= t('builder.open') %></a></div>
+<% } %>
+<a class="back-link" href="<%= href('/learn') %>"><%- icon('arrow-left', 'icon--sm') %><%= t('learn.my_courses') %></a>
+<div class="course-banner">
+  <div class="stack stack--sm">
+    <span class="eyebrow"><%= enrollment ? enrollment.cohort_name : t('learn.preview') %></span>
+    <h1><%= ctitle %></h1>
+  </div>
+  <% if (typeof prog !== 'undefined' && prog) { %>
+    <div class="progress-line">
+      <div class="progress-line__top"><span><%= t('learn.progress') %></span><b><%= prog.percent %>%</b></div>
+      <progress class="meter meter--lg<%= prog.percent === 100 ? ' meter--ok' : '' %>" max="100" value="<%= prog.percent %>" aria-label="<%= t('learn.progress') %>"></progress>
+      <span class="xsmall subtle"><%= t('learn.lessons_done', { done: prog.completed, total: prog.total }) %></span>
+    </div>
+  <% } %>
+</div>
+<nav class="subnav" aria-label="<%= t('learn.course_sections') %>">
+  <% for (const [key, path, label] of [['home', '', t('learn.overview')], ['resources', '/resources', t('learn.resources')], ['classes', '/classes', t('learn.classes')]]) { %>
+    <% if (key === 'classes' && !enrollment) continue; %>
+    <a href="<%= href(`/learn/${course.slug}${path}`) %>"<% if (active === key) { %> aria-current="page"<% } %>><%= label %></a>
+  <% } %>
+</nav>

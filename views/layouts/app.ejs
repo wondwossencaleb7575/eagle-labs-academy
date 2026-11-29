@@ -12,16 +12,22 @@
   const active = typeof nav !== 'undefined' ? nav : '';
   const groups = [];
   if (hasRole('student')) groups.push([t('side.learning'), [
-    ['dashboard', '/dashboard', 'grid', t('nav.my_applications')],
-    ['courses', '/courses', 'book', t('nav.browse_courses')],
+    ['dashboard', '/dashboard', 'grid', t('side.dashboard')],
+    ['learn', '/learn', 'book', t('learn.my_courses')],
+    ['playground', '/playground', 'code', t('playground.title')],
+    ['courses', '/courses', 'search', t('nav.browse_courses')],
   ]]);
-  if (hasRole('instructor')) groups.push([t('side.teaching'), [
-    ['teach', '/teach', 'book', t('side.my_teaching')],
-    ['teach-profile', '/teach/profile', 'user', t('side.instructor_profile')],
+  if (hasRole('instructor') || hasRole('admin')) groups.push([t('side.teaching'), [
+    ['teach', '/teach', 'grid', t('side.teaching_overview')],
+    ['teach-schedule', '/teach/schedule', 'calendar', t('teach.schedule')],
+    ['teach-courses', '/teach/courses', 'layers', t('builder.title')],
+    ['teach-announcements', '/teach/announcements', 'chat', t('announce.title')],
+    ...(hasRole('instructor') ? [['teach-profile', '/teach/profile', 'user', t('side.instructor_profile')]] : []),
   ]]);
   if (hasRole('admin')) groups.push([t('side.administration'), [
     ['admin', '/admin', 'grid', t('side.overview')],
     ['admin-applications', '/admin/applications', 'inbox', t('side.applications')],
+    ['admin-learning', '/admin/learning', 'target', t('admin.learning.title')],
     ['admin-courses', '/admin/courses', 'book', t('side.courses')],
     ['admin-cohorts', '/admin/cohorts', 'calendar', t('side.cohorts')],
     ['admin-categories', '/admin/categories', 'tag', t('side.categories')],
@@ -33,7 +39,10 @@
     ['admin-messages', '/admin/messages', 'mail', t('side.messages')],
     ['admin-audit', '/admin/audit', 'history', t('side.audit')],
   ]]);
-  groups.push([t('side.account'), [['account', '/account', 'user', t('nav.account')]]]);
+  groups.push([t('side.account'), [
+    ['notifications', '/notifications', 'inbox', t('notify.title')],
+    ['account', '/account', 'user', t('nav.account')],
+  ]]);
   const all = groups.flatMap(g => g[1]);
 %>
 <nav class="app-tabs" aria-label="<%= t('side.sections') %>">

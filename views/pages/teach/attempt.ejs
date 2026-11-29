@@ -1,0 +1,26 @@
+<% const needs = x.questions.filter(q => (a.results[q.id] || {}).review || (a.results[q.id] || {}).reviewed); %>
+<a class="back-link" href="<%= href(`/teach/exercises/${x.id}/attempts`) %>"><%- icon('arrow-left', 'icon--sm') %><%= t('exercises.attempts') %></a>
+<div class="page-title"><div><h1><%= a.full_name %></h1><p><%= x.title_en %> · <%= t('exercises.attempt_n', { n: a.attempt_no }) %> · <%= datetime(a.submitted_at) %></p></div>
+  <%- badge(a.status === 'needs_review' ? 'info_requested' : 'approved', t(`attempt_status.${a.status}`)) %></div>
+
+<form class="stack stack--lg" method="post" action="<%= href(`/teach/attempts/${a.id}/review`) %>">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <% x.questions.forEach((q, i) => { const r = a.results[q.id] || {}; const ans = a.answers[q.id]; %>
+    <section class="question<%= r.review ? ' question--review' : r.correct ? ' question--correct' : ' question--wrong' %>">
+      <div class="question__head"><span class="question__num"><%= t('exercises.question_n', { n: i + 1 }) %> · <%= t(`question_type.${q.type}`) %></span><span class="xsmall subtle"><%= r.points != null ? r.points : '?' %> / <%= Number(q.points) %></span></div>
+      <p><%= q.prompt_en %></p>
+      <% if (q.type === 'code') { %>
+        <pre class="code-block"><code><%= ans && ans.code ? ans.code : '' %></code></pre>
+        <% if (ans && ans.client_results && ans.client_results.length) { %><p class="answer-key"><%= t('exercises.client_results', { passed: ans.client_results.filter(c => c.passed).length, total: ans.client_results.length }) %></p><% } %>
+        <% if (r.tests) { %><p class="answer-key"><%= t('exercises.server_tests', { passed: r.tests.filter(z => z.passed).length, total: r.tests.length }) %></p><% } %>
+      <% } else { %>
+        <p class="answer-key"><%= t('exercises.their_answer') %>: <%= typeof ans === 'string' ? ans : JSON.stringify(ans) %></p>
+      <% } %>
+      <% if (r.review || r.reviewed) { %>
+        <div class="field"><label for="p-<%= q.id %>"><%= t('exercises.award_points', { max: Number(q.points) }) %></label><input class="input w-auto" id="p-<%= q.id %>" name="points_<%= q.id %>" inputmode="decimal" value="<%= r.reviewed ? r.points : '' %>"></div>
+      <% } %>
+    </section>
+  <% }) %>
+  <div class="field"><label for="fb"><%= t('assignments.feedback') %></label><textarea class="textarea" id="fb" name="feedback" rows="4"><%= a.feedback || '' %></textarea></div>
+  <% if (needs.length) { %><div class="form-actions"><button class="btn btn--primary" type="submit"><%= t('exercises.save_review') %></button></div><% } else { %><p class="small subtle"><%= t('exercises.auto_graded') %></p><% } %>
+</form>

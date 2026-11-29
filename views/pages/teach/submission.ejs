@@ -1,0 +1,56 @@
+<%
+  const current = s.versions.find(v => v.version === s.version) || s.versions[0];
+  const filesFor = ver => s.files.filter(f => f.version === ver);
+%>
+<a class="back-link" href="<%= href(`/teach/assignments/${s.assignment_id}/submissions`) %>"><%- icon('arrow-left', 'icon--sm') %><%= s.assignment_title %></a>
+<div class="page-title">
+  <div><h1><%= s.full_name %></h1><p><%= s.assignment_title %> · <%= s.cohort_name %> · <%= t('assignments.version_n', { n: s.version }) %></p></div>
+  <div class="actions-bar"><%- badge(s.status, t(`submission_status.${s.status}`)) %><% if (s.is_late) { %><span class="badge badge--warn"><%= t('assignments.late') %></span><% } %></div>
+</div>
+
+<div class="panel-grid">
+  <div class="stack stack--lg">
+    <section class="card">
+      <h2 class="card__title mb-4"><%= t('assignments.latest_version') %></h2>
+      <dl class="dl mb-5">
+        <dt><%= t('assignments.submitted_at') %></dt><dd><%= datetime(s.submitted_at) %></dd>
+        <dt><%= t('assignments.due') %></dt><dd><%= s.due_at ? datetime(s.due_at) : t('learn.no_due') %></dd>
+        <% if (current && current.link_url) { %><dt><%= t('assignments.link') %></dt><dd><a href="<%= current.link_url %>" target="_blank" rel="noopener noreferrer"><%= current.link_url %></a></dd><% } %>
+        <% if (filesFor(s.version).length) { %><dt><%= t('assignments.files') %></dt><dd><% for (const f of filesFor(s.version)) { %><a href="<%= href(`/submission-files/${f.id}`) %>"><%= f.original_name %></a> <span class="xsmall subtle">(<%= Math.max(1, Math.round(f.size_bytes / 1024)) %> KB)</span><br><% } %></dd><% } %>
+      </dl>
+      <% if (current && current.text_body) { %><div class="quote"><%= current.text_body %></div><% } %>
+      <% if (current && current.code_body) { %><p class="small subtle mt-4"><%= t('assignments.code_readonly') %></p><pre class="code-block mt-2"><code><%= current.code_body %></code></pre><% } %>
+    </section>
+
+    <% if (s.versions.length > 1) { %>
+      <section class="card"><h2 class="card__title mb-4"><%= t('assignments.earlier_versions') %></h2>
+        <% for (const v of s.versions.filter(v => v.version !== s.version)) { %>
+          <details class="disclosure mb-4"><summary><%= t('assignments.version_n', { n: v.version }) %> · <%= datetime(v.submitted_at) %><%= v.is_late ? ` · ${t('assignments.late')}` : '' %></summary>
+            <% if (v.text_body) { %><div class="quote"><%= v.text_body %></div><% } %>
+            <% if (v.code_body) { %><pre class="code-block mt-2"><code><%= v.code_body %></code></pre><% } %>
+            <% if (v.link_url) { %><p class="small"><a href="<%= v.link_url %>" target="_blank" rel="noopener noreferrer"><%= v.link_url %></a></p><% } %>
+            <% for (const f of filesFor(v.version)) { %><a class="small" href="<%= href(`/submission-files/${f.id}`) %>"><%= f.original_name %></a><br><% } %>
+          </details>
+        <% } %>
+      </section>
+    <% } %>
+  </div>
+
+  <aside class="stack stack--lg">
+    <form class="card form" method="post" action="<%= href(`/teach/submissions/${s.id}/review`) %>">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <h2 class="card__title"><%= t('assignments.grade_title') %></h2>
+      <div class="field"><label for="score"><%= t('assignments.score_out_of', { max: Number(s.max_score) }) %></label><input class="input" id="score" name="score" inputmode="decimal" value="<%= s.grade && s.grade.score != null ? Number(s.grade.score) : '' %>"></div>
+      <div class="field"><label for="feedback"><%= t('assignments.feedback') %></label><textarea class="textarea" id="feedback" name="feedback" rows="7" maxlength="10000"><%= s.grade ? s.grade.feedback || '' : '' %></textarea><p class="hint"><%= t('assignments.feedback_hint') %></p></div>
+      <div class="stack stack--sm">
+        <button class="btn btn--success btn--block" name="action" value="grade" type="submit"><%- icon('check') %><%= s.status === 'graded' ? t('assignments.update_grade') : t('assignments.publish_grade') %></button>
+        <% if (s.status !== 'revision_requested') { %><button class="btn btn--block" name="action" value="request_revision" type="submit"><%- icon('history') %><%= t('assignments.request_revision') %></button><% } %>
+        <% if (s.status === 'submitted') { %><button class="btn btn--ghost btn--block" name="action" value="mark_under_review" type="submit"><%= t('assignments.mark_under_review') %></button><% } %>
+      </div>
+    </form>
+    <% if (s.history.length) { %>
+      <section class="card"><h2 class="card__title mb-4"><%= t('assignments.grading_history') %></h2>
+        <ol class="history"><% for (const h of s.history) { %><li><div><strong><%= t(`grade_action.${h.action}`) %></strong><%= h.score != null ? ` · ${Number(h.score)}` : '' %> <span class="small muted">(v<%= h.version %>)</span><div class="when"><%= datetime(h.created_at) %><%= h.actor_name ? ` · ${h.actor_name}` : '' %></div></div></li><% } %></ol></section>
+    <% } %>
+  </aside>
+</div>

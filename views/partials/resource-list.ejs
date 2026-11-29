@@ -1,0 +1,16 @@
+<%# Read-only list of resources. Params: resources %>
+<% const kindIcon = { file: 'file', link: 'external', video: 'launch', recording: 'history' }; %>
+<% if (resources.length) { %>
+  <ul class="resource-list">
+    <% for (const r of resources) { %>
+      <li class="resource">
+        <span class="icon-tile"><%- icon(kindIcon[r.kind] || 'file', 'icon--sm') %></span>
+        <div>
+          <a class="resource__title break" href="<%= r.kind === 'file' || r.storage_path ? href(`/files/${r.id}`) : r.url %>"<% if (!(r.kind === 'file' || r.storage_path)) { %> target="_blank" rel="noopener noreferrer"<% } %>><%= r.title %></a>
+          <div class="meta"><%= t(`resource_kind.${r.kind}`) %><% if (r.size_bytes) { %> · <%= Math.max(1, Math.round(r.size_bytes / 1024)) %> KB<% } %><% if (r.description) { %> · <%= r.description %><% } %></div>
+        </div>
+        <%- icon(r.kind === 'file' || r.storage_path ? 'arrow-right' : 'external', 'icon--sm') %>
+      </li>
+    <% } %>
+  </ul>
+<% } %>

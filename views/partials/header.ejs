@@ -26,6 +26,7 @@
         <%- icon('globe', 'icon--sm') %><span><%= t('lang.switch_to') %></span>
       </a>
       <% if (user) { %>
+        <a class="bell" href="<%= href('/notifications') %>" aria-label="<%= unread ? t('notify.bell_unread', { n: unread }) : t('notify.title') %>"><%- icon('inbox') %><% if (unread) { %><span class="bell__count" aria-hidden="true"><%= unread > 99 ? '99+' : unread %></span><% } %></a>
         <details class="dropdown">
           <summary class="dropdown__trigger" aria-label="<%= t('nav.account_menu') %>">
             <span class="avatar" aria-hidden="true"><%= initials(user.full_name) %></span>
@@ -34,8 +35,8 @@
           </summary>
           <div class="dropdown__menu">
             <div class="dropdown__head"><strong><%= user.full_name %></strong><span><%= user.email %></span></div>
-            <% if (hasRole('student')) { %><a class="dropdown__item" href="<%= href('/dashboard') %>"><%- icon('grid') %><%= t('nav.my_applications') %></a><% } %>
-            <% if (hasRole('instructor')) { %><a class="dropdown__item" href="<%= href('/teach') %>"><%- icon('book') %><%= t('nav.teaching') %></a><% } %>
+            <% if (hasRole('student')) { %><a class="dropdown__item" href="<%= href('/dashboard') %>"><%- icon('grid') %><%= t('side.dashboard') %></a><a class="dropdown__item" href="<%= href('/learn') %>"><%- icon('book') %><%= t('learn.my_courses') %></a><% } %>
+            <% if (hasRole('instructor')) { %><a class="dropdown__item" href="<%= href('/teach') %>"><%- icon('layers') %><%= t('nav.teaching') %></a><% } %>
             <% if (hasRole('admin')) { %><a class="dropdown__item" href="<%= href('/admin') %>"><%- icon('shield') %><%= t('nav.admin') %></a><% } %>
             <a class="dropdown__item" href="<%= href('/account') %>"><%- icon('user') %><%= t('nav.account') %></a>
             <form method="post" action="<%= href('/logout') %>">

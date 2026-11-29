@@ -49,7 +49,7 @@ router.get('/courses/:courseId', async (req, res) => {
   const [modules, assignmentList, exerciseList, resources] = await Promise.all([
     curriculum.outline(course.id), assignments.listForCourse(course.id), exercises.listForCourse(course.id), curriculum.resourcesFor('course', course.id),
   ]);
-  view(res, 'builder', { title: course.title_en, course, modules, assignmentList, exerciseList, resources, nav: 'teach-courses' });
+  view(res, 'builder', { title: course.title_en, course, modules, assignmentList, exerciseList, resources, maxMb: storage.MAX_UPLOAD_MB, uploadsEnabled: storage.enabled(), nav: 'teach-courses' });
 });
 
 // ---------------------------------------------------------------- modules
@@ -285,7 +285,7 @@ async function assignmentPage(req, res, a, course, form, status = 200) {
   const deadlines = a ? await assignments.deadlines(a.id) : [];
   for (const d of deadlines) if (d.due_at) Object.assign(d, await classes.toLocal(d.due_at));
   const resources = a ? await curriculum.resourcesFor('assignment', a.id) : [];
-  const values = form ? form.values : a ? { ...a, max_score: Number(a.max_score) } : { submission_type: 'text', max_score: 100, max_files: 1, max_file_mb: Math.min(4, storage.MAX_UPLOAD_MB), allow_resubmission: true, allow_late: true, allowed_extensions: [] };
+  const values = form ? form.values : a ? { ...a, max_score: Number(a.max_score) } : { lesson_id: isUuid(req.query.lesson) ? req.query.lesson : null, submission_type: 'text', max_score: 100, max_files: 1, max_file_mb: Math.min(4, storage.MAX_UPLOAD_MB), allow_resubmission: true, allow_late: true, allowed_extensions: [] };
   view(res, 'assignment-form', { title: a ? a.title_en : res.locals.t('assignments.new'), a, course, modules, deadlines, resources, form: form || { values, errors: {} },
     fileTypes: filetypes.RESOURCE_TYPES, maxMb: storage.MAX_UPLOAD_MB, uploadsEnabled: storage.enabled(), nav: 'teach-courses' }, status);
 }
@@ -373,10 +373,22 @@ function exerciseForm(body) {
   f.values.lesson_id = isUuid(lesson) ? lesson : null;
   return f;
 }
+function questionValues(q) {
+  const v = { type: q.type, prompt_en: q.prompt_en, prompt_am: q.prompt_am, explanation_en: q.explanation_en, explanation_am: q.explanation_am, points: Number(q.points) };
+  if (q.type === 'single_choice' || q.type === 'multiple_choice') v.choices = q.options.map(o => `${q.answer.correct.includes(o.id) ? '* ' : ''}${o.text}`).join('\n');
+  if (q.type === 'true_false') v.correct_tf = String(q.answer.correct);
+  if (q.type === 'short_answer') v.accepted = (q.answer.accepted || []).join('\n');
+  if (q.type === 'matching') v.pairs = q.options.left.map(l => `${l.text} = ${(q.options.right.find(r => r.id === q.answer.pairs[l.id]) || {}).text}`).join('\n');
+  if (q.type === 'ordering') v.order_items = q.answer.order.map(id => (q.options.find(o => o.id === id) || {}).text).join('\n');
+  if (q.type === 'code') { v.starter_code = q.options.starter_code; v.hints = (q.options.hints || []).join('\n'); v.tests = q.options.tests; }
+  return v;
+}
 async function exercisePage(req, res, x, course, form, status = 200, qForm = null) {
   const modules = await curriculum.outline(course.id);
-  const values = form ? form.values : x ? x : { mode: 'practice', reveal_answers: 'after_each_attempt' };
-  view(res, 'exercise-form', { title: x ? x.title_en : res.locals.t('exercises.new'), x, course, modules, form: form || { values, errors: {} }, qForm,
+  const values = form ? form.values : x ? x : { lesson_id: isUuid(req.query.lesson) ? req.query.lesson : null, mode: 'practice', reveal_answers: 'after_each_attempt' };
+  // Existing questions, turned back into the authoring form's fields.
+  const questionForms = x ? x.questions.map(q => ({ q, values: questionValues(q) })) : [];
+  view(res, 'exercise-form', { title: x ? x.title_en : res.locals.t('exercises.new'), x, course, modules, form: form || { values, errors: {} }, qForm, questionForms,
     types: exercises.QUESTION_TYPES, runnerConfigured: coderunner.configured(), nav: 'teach-courses' }, status);
 }
 router.get('/courses/:courseId/exercises/new', async (req, res) => {

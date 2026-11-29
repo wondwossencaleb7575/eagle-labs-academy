@@ -1,0 +1,92 @@
+<%
+  const used = attempts.length;
+  const canAttempt = !!enrollment && (left === null || left > 0);
+  const result = showAttempt;
+  const res_ = result ? result.results : {};
+%>
+<a class="back-link" href="<%= href(`/learn/${course.slug}#exercises`) %>"><%- icon('arrow-left', 'icon--sm') %><%= lang === 'am' ? course.title_am : course.title_en %></a>
+<div class="page-title">
+  <div><h1><%= pick(x, 'title') %></h1>
+    <p><%= t(`exercise_mode.${x.mode}`) %><%= x.difficulty ? ` · ${t(`difficulty.${x.difficulty}`)}` : '' %> · <%= x.max_attempts ? t('exercises.attempts_used', { used, max: x.max_attempts }) : t('exercises.unlimited_attempts') %></p></div>
+  <% if (preview) { %><a class="btn btn--sm" href="<%= href(`/teach/exercises/${x.id}`) %>"><%- icon('edit', 'icon--sm') %><%= t('builder.edit') %></a><% } %>
+</div>
+
+<% if (instructions) { %><div class="lesson-body mb-6"><%- instructions %></div><% } %>
+
+<% if (result) { %>
+  <section class="card mb-6" id="result">
+    <div class="flex-between">
+      <div class="stack stack--sm"><h2 class="card__title"><%= t('exercises.attempt_n', { n: result.attempt_no }) %></h2>
+        <p class="small subtle"><%= datetime(result.submitted_at) %> · <%= t(`attempt_status.${result.status}`) %></p></div>
+      <span class="score-ring"><%= result.score == null ? '–' : Number(result.score) %><span class="xsmall subtle">/<%= Number(result.max_score) %></span></span>
+    </div>
+    <% if (result.status === 'needs_review') { %><div class="alert alert--warn mt-4"><%- icon('info') %><div><%= t('exercises.awaiting_review') %></div></div><% } %>
+    <% if (result.feedback) { %><div class="quote mt-4"><%= result.feedback %></div><% } %>
+    <% if (!reveal) { %><p class="xsmall subtle mt-4"><%= x.reveal_answers === 'never' ? t('exercises.answers_hidden') : t('exercises.answers_after_final') %></p><% } %>
+  </section>
+<% } %>
+
+<% if (!enrollment && !preview) { %><div class="alert alert--info"><%- icon('info') %><div><%= t('learn.not_enrolled') %></div></div><% } %>
+
+<form class="stack stack--lg" method="post" action="<%= href(`/learn/${course.slug}/exercises/${x.id}/attempt`) %>">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <% questions.forEach((q, i) => { const r = res_[q.id]; const cls = reveal && r ? (r.review ? ' question--review' : r.correct ? ' question--correct' : ' question--wrong') : ''; const prior = result ? result.answers[q.id] : null; const name = `q_${q.id}`; %>
+    <fieldset class="question<%= cls %>">
+      <legend class="sr-only"><%= t('exercises.question_n', { n: i + 1 }) %></legend>
+      <div class="question__head"><span class="question__num"><%= t('exercises.question_n', { n: i + 1 }) %></span><span class="xsmall subtle"><%= reveal && r && r.points != null ? `${r.points} / ` : '' %><%= t('exercises.points', { n: q.points }) %></span></div>
+      <div class="lesson-body"><%- renderText(pick(q, 'prompt')) %></div>
+
+      <% if (q.type === 'single_choice' || q.type === 'multiple_choice') { %>
+        <div class="options">
+          <% for (const o of q.options) { const checked = Array.isArray(prior) ? prior.includes(o.id) : prior === o.id; %>
+            <label class="check"><input type="<%= q.type === 'single_choice' ? 'radio' : 'checkbox' %>" name="<%= name %>" value="<%= o.id %>"<% if (checked) { %> checked<% } %><% if (!canAttempt) { %> disabled<% } %>><span><%= o.text %><% if (reveal && q.key && q.key.correct.includes(o.id)) { %> <span class="badge badge--ok"><%= t('exercises.correct_answer') %></span><% } %></span></label>
+          <% } %>
+        </div>
+      <% } else if (q.type === 'true_false') { %>
+        <div class="options">
+          <% for (const v of ['true', 'false']) { %><label class="check"><input type="radio" name="<%= name %>" value="<%= v %>"<% if (prior === v) { %> checked<% } %><% if (!canAttempt) { %> disabled<% } %>><span><%= t(`exercises.${v}`) %><% if (reveal && q.key && String(q.key.correct) === v) { %> <span class="badge badge--ok"><%= t('exercises.correct_answer') %></span><% } %></span></label><% } %>
+        </div>
+      <% } else if (q.type === 'short_answer') { %>
+        <div class="field"><label for="<%= name %>" class="sr-only"><%= t('exercises.your_answer') %></label><input class="input" id="<%= name %>" name="<%= name %>" maxlength="2000" value="<%= typeof prior === 'string' ? prior : '' %>"<% if (!canAttempt) { %> disabled<% } %>></div>
+        <% if (reveal && q.key && q.key.accepted && q.key.accepted.length) { %><p class="answer-key"><%= t('exercises.accepted_answers') %>: <%= q.key.accepted.join(' · ') %></p><% } %>
+      <% } else if (q.type === 'matching') { %>
+        <div class="options">
+          <% for (const l of q.options.left) { %>
+            <div class="match-row"><span><%= l.text %></span>
+              <select class="select" name="<%= name %>_<%= l.id %>" aria-label="<%= l.text %>"<% if (!canAttempt) { %> disabled<% } %>><option value=""><%= t('apply.choose') %></option>
+                <% for (const rr of q.options.right) { %><option value="<%= rr.id %>"<% if (prior && prior[l.id] === rr.id) { %> selected<% } %>><%= rr.text %></option><% } %></select></div>
+          <% } %>
+        </div>
+        <% if (reveal && q.key) { %><p class="answer-key"><%= q.options.left.map(l => `${l.text} → ${(q.fullOptions.right.find(rr => rr.id === q.key.pairs[l.id]) || {}).text}`).join(' · ') %></p><% } %>
+      <% } else if (q.type === 'ordering') { %>
+        <p class="hint"><%= t('exercises.order_hint') %></p>
+        <div class="options">
+          <% q.options.forEach((o, k) => { const rank = Array.isArray(prior) ? prior.indexOf(o.id) + 1 : k + 1; %>
+            <div class="order-row"><input class="input" type="number" min="1" max="<%= q.options.length %>" name="<%= name %>_<%= o.id %>" value="<%= rank || k + 1 %>" aria-label="<%= t('exercises.position_of', { item: o.text }) %>"<% if (!canAttempt) { %> disabled<% } %>><span><%= o.text %></span></div>
+          <% }) %>
+        </div>
+        <% if (reveal && q.key) { %><p class="answer-key"><%= t('exercises.correct_order') %>: <%= q.key.order.map(id => (q.fullOptions.find(o => o.id === id) || {}).text).join(' → ') %></p><% } %>
+      <% } else if (q.type === 'code') { %>
+        <% if (q.options.hints && q.options.hints.length) { %><details class="disclosure"><summary><%- icon('info', 'icon--sm') %><%= t('exercises.hints', { n: q.options.hints.length }) %></summary><ol class="checklist"><% for (const h of q.options.hints) { %><li><%- icon('spark') %><span><%= h %></span></li><% } %></ol></details><% } %>
+        <%- include('/partials/code-workspace', { name, code: prior && prior.code ? prior.code : q.options.starter_code, tests: q.options.tests, clientField: `${name}_client`, withStdin: true, readOnly: !canAttempt }) %>
+        <% if (r && r.tests) { %><p class="answer-key"><%= t('exercises.server_tests', { passed: r.tests.filter(x => x.passed).length, total: r.tests.length }) %></p><% } %>
+      <% } %>
+
+      <% if (q.explanation) { %><div class="answer-key"><strong><%= t('exercises.explanation') %>:</strong> <%= q.explanation %></div><% } %>
+    </fieldset>
+  <% }) %>
+
+  <% if (canAttempt) { %>
+    <div class="form-actions"><button class="btn btn--primary btn--lg" type="submit"<% if (x.max_attempts) { %> data-confirm="<%= t('exercises.confirm_submit', { left }) %>"<% } %>><%= used ? t('exercises.submit_again') : t('exercises.submit') %></button>
+      <% if (x.max_attempts) { %><span class="small subtle"><%= t('exercises.attempts_left', { n: left }) %></span><% } %></div>
+  <% } else if (enrollment) { %>
+    <div class="alert alert--info"><%- icon('info') %><div><%= t('exercises.no_attempts_left') %></div></div>
+  <% } %>
+</form>
+
+<% if (attempts.length > 1) { %>
+  <section class="card mt-7"><h2 class="card__title mb-4"><%= t('exercises.history') %></h2>
+    <div class="table-wrap"><table class="table"><thead><tr><th><%= t('exercises.attempt') %></th><th><%= t('exercises.score') %></th><th><%= t('admin.users.status') %></th><th></th></tr></thead><tbody>
+      <% for (const at of attempts) { %><tr><td>#<%= at.attempt_no %> · <%= datetime(at.submitted_at) %></td><td><%= at.score == null ? '–' : Number(at.score) %> / <%= Number(at.max_score) %></td><td><%= t(`attempt_status.${at.status}`) %></td><td><a href="<%= href(`/learn/${course.slug}/exercises/${x.id}?attempt=${at.id}#result`) %>"><%= t('exercises.view') %></a></td></tr><% } %>
+    </tbody></table></div></section>
+<% } %>

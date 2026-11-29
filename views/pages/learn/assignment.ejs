@@ -1,0 +1,80 @@
+<%
+  const sub = a.submission;
+  const grade = sub && sub.grade;
+  const now = new Date();
+  const overdue = a.due_at && new Date(a.due_at) < now;
+%>
+<a class="back-link" href="<%= href(`/learn/${course.slug}#assignments`) %>"><%- icon('arrow-left', 'icon--sm') %><%= lang === 'am' ? course.title_am : course.title_en %></a>
+<div class="page-title">
+  <div><h1><%= pick(a, 'title') %></h1><p><%= t(`submission_type.${a.submission_type}`) %> · <%= t('assignments.max_score', { n: Number(a.max_score) }) %></p></div>
+  <%- badge(sub ? sub.status : 'draft', t(`submission_status.${sub ? sub.status : 'not_submitted'}`)) %>
+</div>
+
+<div class="panel-grid">
+  <div class="stack stack--lg">
+    <% if (pick(a, 'description')) { %><p class="lead"><%= pick(a, 'description') %></p><% } %>
+    <% if (instructions) { %><section class="card"><h2 class="card__title mb-4"><%= t('assignments.instructions') %></h2><div class="lesson-body"><%- instructions %></div></section><% } %>
+    <% if (resources.length) { %><section><h2 class="h4 mb-4"><%= t('learn.resources') %></h2><%- include('/partials/resource-list', { resources }) %></section><% } %>
+
+    <% if (grade) { %>
+      <section class="card<%= sub.status === 'graded' ? '' : ' question--review' %>" id="feedback">
+        <div class="flex-between mb-4"><h2 class="card__title"><%= sub.status === 'graded' ? t('assignments.your_grade') : t('assignments.revision_requested') %></h2>
+          <% if (sub.status === 'graded' && grade.score != null) { %><span class="score-ring"><%= Number(grade.score) %><span class="xsmall subtle">/<%= Number(a.max_score) %></span></span><% } %></div>
+        <% if (feedbackHtml) { %><div class="lesson-body"><%- feedbackHtml %></div><% } %>
+        <p class="xsmall subtle mt-4"><%= t('assignments.graded_on', { date: datetime(grade.graded_at), v: grade.version }) %></p>
+      </section>
+    <% } %>
+
+    <section class="card" id="submit">
+      <h2 class="card__title mb-4"><%= sub ? t('assignments.your_submission') : t('assignments.submit_work') %></h2>
+      <% if (sub) { %>
+        <dl class="dl mb-5">
+          <dt><%= t('assignments.submitted_at') %></dt><dd><%= datetime(sub.submitted_at) %><% if (sub.is_late) { %> · <span class="badge badge--warn"><%= t('assignments.late') %></span><% } %></dd>
+          <dt><%= t('assignments.version') %></dt><dd><%= sub.version %></dd>
+          <% if (sub.link_url) { %><dt><%= t('assignments.link') %></dt><dd><a href="<%= sub.link_url %>" target="_blank" rel="noopener noreferrer"><%= sub.link_url %></a></dd><% } %>
+          <% const current = sub.files.filter(f => f.version === sub.version); if (current.length) { %><dt><%= t('assignments.files') %></dt><dd><% for (const f of current) { %><a href="<%= href(`/submission-files/${f.id}`) %>"><%= f.original_name %></a> <span class="subtle xsmall">(<%= Math.max(1, Math.round(f.size_bytes / 1024)) %> KB)</span><br><% } %></dd><% } %>
+        </dl>
+        <% if (sub.text_body) { %><div class="quote mb-5"><%= sub.text_body %></div><% } %>
+      <% } %>
+
+      <% if (a.canSubmit) { %>
+        <div class="alert alert--info"><%- icon('info') %><div><%= t(a.canSubmit) %></div></div>
+        <% if (sub && sub.code_body) { %><pre class="code-block mt-4"><code><%= sub.code_body %></code></pre><% } %>
+      <% } else { %>
+        <% if (a.due_at) { %><div class="alert alert--<%= overdue ? 'warn' : 'info' %> mb-5"><%- icon('clock') %><div><%= overdue ? (a.allow_late ? t('assignments.late_allowed', { date: datetime(a.due_at) }) : t('assignments.closed_deadline')) : t('assignments.due_on', { date: datetime(a.due_at) }) %></div></div><% } %>
+        <form class="form" method="post" action="<%= href(`/learn/${course.slug}/assignments/${a.id}/submit`) %>" enctype="multipart/form-data" data-upload data-upload-error="<%= t('uploads.network_error') %>">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <% if (need.text) { %><div class="field"><label for="text_body"><%= t('assignments.answer_text') %></label><textarea class="textarea textarea--tall" id="text_body" name="text_body" maxlength="50000"><%= sub ? sub.text_body || '' : '' %></textarea></div><% } %>
+          <% if (need.code) { %><div class="field"><span class="label"><%= t('assignments.code') %></span><%- include('/partials/code-workspace', { name: 'code_body', code: form.values.code_body, tests: [], withStdin: true }) %></div><% } %>
+          <% if (need.link) { %><div class="field"><label for="link_url"><%= t('assignments.project_link') %></label><input class="input" id="link_url" name="link_url" type="url" placeholder="https://" value="<%= sub ? sub.link_url || '' : '' %>"><p class="hint"><%= t('assignments.project_link_hint') %></p></div><% } %>
+          <% if (need.files && a.max_files > 0) { %>
+            <div class="dropzone">
+              <label for="files" class="small"><%= t('assignments.attach_files', { n: a.max_files }) %></label>
+              <input id="files" name="files" type="file"<% if (a.max_files > 1) { %> multiple<% } %><% if (!uploadsEnabled) { %> disabled<% } %><% if (a.allowed_extensions.length) { %> accept="<%= a.allowed_extensions.map(e => '.' + e).join(',') %>"<% } %>>
+              <p class="hint"><%= uploadsEnabled ? t('assignments.file_rules', { mb: maxMb, types: (a.allowed_extensions.length ? a.allowed_extensions : ['pdf', 'docx', 'pptx', 'png', 'jpg', 'zip', 'py']).join(', ') }) : t('uploads.disabled') %></p>
+              <% if (sub && sub.files.length) { %><p class="hint"><%= t('assignments.files_kept') %></p><% } %>
+            </div>
+          <% } %>
+          <div class="upload-progress" data-upload-progress><progress class="meter" max="100" value="0"></progress><span><%= t('uploads.uploading') %> <span data-upload-label>0%</span></span></div>
+          <div class="form-actions"><button class="btn btn--primary btn--lg" type="submit"<% if (sub) { %> data-confirm="<%= t('assignments.confirm_resubmit') %>"<% } %>><%- icon('launch') %><%= sub ? t('assignments.resubmit') : t('assignments.submit') %></button></div>
+        </form>
+      <% } %>
+    </section>
+  </div>
+
+  <aside class="stack stack--lg">
+    <section class="card">
+      <h2 class="card__title mb-4"><%= t('assignments.details') %></h2>
+      <ul class="key-facts">
+        <li><span class="k"><%- icon('calendar', 'icon--sm') %><%= t('assignments.due') %></span><span class="v"><%= a.due_at ? datetime(a.due_at) : t('learn.no_due') %></span></li>
+        <li><span class="k"><%- icon('target', 'icon--sm') %><%= t('assignments.points') %></span><span class="v"><%= Number(a.max_score) %></span></li>
+        <li><span class="k"><%- icon('history', 'icon--sm') %><%= t('assignments.resubmission') %></span><span class="v"><%= a.allow_resubmission ? t('common.yes') : t('common.no') %></span></li>
+        <li><span class="k"><%- icon('clock', 'icon--sm') %><%= t('assignments.late_work') %></span><span class="v"><%= a.allow_late ? t('assignments.accepted_flagged') : t('assignments.not_accepted') %></span></li>
+      </ul>
+    </section>
+    <% if (sub && sub.versions.length) { %>
+      <section class="card"><h2 class="card__title mb-4"><%= t('assignments.history') %></h2>
+        <ol class="history"><% for (const v of sub.versions) { %><li><div><strong><%= t('assignments.version_n', { n: v.version }) %></strong><% if (v.is_late) { %> <span class="badge badge--warn"><%= t('assignments.late') %></span><% } %><div class="when"><%= datetime(v.submitted_at) %></div></div></li><% } %></ol></section>
+    <% } %>
+  </aside>
+</div>

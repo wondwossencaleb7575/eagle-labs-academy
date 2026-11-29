@@ -1,0 +1,15 @@
+<div class="page-title"><div><h1><%= t('notify.title') %></h1><p><%= t('notify.subtitle') %></p></div>
+  <% if (list.some(n => !n.read_at)) { %><form method="post" action="<%= href('/notifications/read-all') %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn--sm" type="submit"><%- icon('check', 'icon--sm') %><%= t('notify.mark_all') %></button></form><% } %></div>
+<% if (list.length) { %>
+  <ul class="notice-list">
+    <% for (const n of list) { %>
+      <li><a class="notice<%= n.read_at ? '' : ' notice--unread' %>" href="<%= href(`/notifications/${n.id}/open`) %>">
+        <span class="notice__dot" aria-hidden="true"></span>
+        <span><b><%= n.title %></b><% if (n.body) { %><p><%= n.body.length > 240 ? n.body.slice(0, 240) + '…' : n.body %></p><% } %><% if (!n.read_at) { %><span class="sr-only"><%= t('notify.unread') %></span><% } %></span>
+        <time datetime="<%= new Date(n.created_at).toISOString() %>"><%= datetime(n.created_at) %></time>
+      </a></li>
+    <% } %>
+  </ul>
+<% } else { %>
+  <div class="empty"><span class="icon-tile"><%- icon('inbox') %></span><h3><%= t('notify.empty') %></h3><p><%= t('notify.empty_text') %></p></div>
+<% } %>

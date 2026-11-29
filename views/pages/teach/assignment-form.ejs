@@ -1,0 +1,80 @@
+<%
+  const v = form.values;
+  const isEdit = Boolean(a);
+  const lessonOptions = [['', t('builder.no_lesson')], ...modules.flatMap(m => m.lessons.map(l => [l.id, `${m.title_en} › ${l.title_en}`]))];
+  const has = (arr, x) => Array.isArray(arr) && arr.includes(x);
+%>
+<a class="back-link" href="<%= href(`/teach/courses/${course.id}#assignments`) %>"><%- icon('arrow-left', 'icon--sm') %><%= course.title_en %></a>
+<div class="page-title">
+  <div><h1><%= isEdit ? a.title_en : t('assignments.new') %></h1><p><%= course.title_en %></p></div>
+  <% if (isEdit) { %><div class="actions-bar">
+    <%- badge(a.status === 'published' ? 'published' : 'draft', a.status === 'published' ? t('builder.published') : t('builder.draft')) %>
+    <a class="btn btn--sm" href="<%= href(`/teach/assignments/${a.id}/submissions`) %>"><%- icon('inbox', 'icon--sm') %><%= t('assignments.submissions') %></a>
+    <form method="post" action="<%= href(`/teach/assignments/${a.id}/status`) %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="status" value="<%= a.status === 'published' ? 'draft' : 'published' %>">
+      <button class="btn btn--sm<%= a.status === 'published' ? '' : ' btn--primary' %>" type="submit"<% if (a.status !== 'published') { %> data-confirm="<%= t('assignments.confirm_publish') %>"<% } %>><%= a.status === 'published' ? t('builder.unpublish') : t('builder.publish') %></button></form>
+  </div><% } %>
+</div>
+<% if (Object.keys(form.errors).length) { %><div class="form-error-summary mb-5" role="alert"><strong><%= t('admin.common.fix_errors', { n: Object.keys(form.errors).length }) %></strong></div><% } %>
+
+<div class="panel-grid">
+  <form class="stack stack--lg" method="post" action="<%= href(isEdit ? `/teach/assignments/${a.id}` : `/teach/courses/${course.id}/assignments`) %>" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <section class="card form">
+      <h2 class="card__title"><%= t('admin.courses.basics') %></h2>
+      <div class="form-row form-row--2">
+        <%- include('/partials/field', { form, name: 'title_en', label: t('admin.courses.title_en'), required: true, maxlength: 160 }) %>
+        <%- include('/partials/field', { form, name: 'title_am', label: t('admin.courses.title_am'), optional: true, maxlength: 160 }) %>
+      </div>
+      <div class="form-row form-row--3">
+        <%- include('/partials/field', { form, name: 'submission_type', label: t('assignments.type'), type: 'select', options: ['text', 'file', 'code', 'project', 'mixed'].map(x => [x, t(`submission_type.${x}`)]) }) %>
+        <%- include('/partials/field', { form, name: 'max_score', label: t('assignments.max_points'), required: true, inputmode: 'decimal' }) %>
+        <%- include('/partials/field', { form, name: 'lesson_id', label: t('builder.attach_to_lesson'), type: 'select', options: lessonOptions }) %>
+      </div>
+      <div class="form-row form-row--2">
+        <%- include('/partials/field', { form, name: 'description_en', label: t('assignments.description_en'), type: 'textarea', rows: 3, optional: true }) %>
+        <%- include('/partials/field', { form, name: 'description_am', label: t('assignments.description_am'), type: 'textarea', rows: 3, optional: true }) %>
+      </div>
+      <p class="hint"><%= t('builder.format_hint') %></p>
+      <%- include('/partials/field', { form, name: 'instructions_en', label: t('assignments.instructions_en'), type: 'textarea', rows: 10, optional: true }) %>
+      <%- include('/partials/field', { form, name: 'instructions_am', label: t('assignments.instructions_am'), type: 'textarea', rows: 6, optional: true }) %>
+    </section>
+
+    <section class="card form">
+      <h2 class="card__title"><%= t('assignments.submission_rules') %></h2>
+      <div class="form-row form-row--2">
+        <%- include('/partials/field', { form, name: 'max_files', label: t('assignments.max_files'), type: 'number', min: 0, max: 10, required: true, hint: t('assignments.max_files_hint') }) %>
+        <%- include('/partials/field', { form, name: 'max_file_mb', label: t('assignments.max_file_mb'), type: 'number', min: 1, max: 50, required: true, hint: t('assignments.max_file_mb_hint', { mb: maxMb }) }) %>
+      </div>
+      <fieldset><legend><%= t('assignments.allowed_types') %></legend>
+        <div class="cluster mt-3"><% for (const ft of fileTypes) { %><label class="check"><input type="checkbox" name="allowed_extensions" value="<%= ft %>"<% if (has(v.allowed_extensions, ft)) { %> checked<% } %>><span>.<%= ft %></span></label><% } %></div>
+        <p class="hint mt-2"><%= t('assignments.allowed_types_hint') %></p></fieldset>
+      <label class="check"><input type="checkbox" name="allow_resubmission" value="on"<% if (v.allow_resubmission) { %> checked<% } %>><span><%= t('assignments.allow_resubmission') %></span></label>
+      <label class="check"><input type="checkbox" name="allow_late" value="on"<% if (v.allow_late) { %> checked<% } %>><span><%= t('assignments.allow_late') %></span></label>
+      <div class="field"><label for="starter_code"><%= t('assignments.starter_code') %> <span class="optional">(<%= t('common.optional') %>)</span></label>
+        <textarea class="textarea textarea--code" id="starter_code" name="starter_code" rows="8" spellcheck="false"><%= v.starter_code || '' %></textarea><p class="hint"><%= t('assignments.starter_code_hint') %></p></div>
+    </section>
+    <div class="form-actions"><button class="btn btn--primary btn--lg" type="submit"><%= isEdit ? t('common.save_changes') : t('assignments.create') %></button>
+      <% if (isEdit) { %><button class="btn btn--danger" type="submit" formaction="<%= href(`/teach/assignments/${a.id}/delete`) %>" data-confirm="<%= t('assignments.confirm_delete') %>"><%= t('common.delete') %></button><% } %></div>
+  </form>
+
+  <% if (isEdit) { %>
+  <aside class="stack stack--lg">
+    <form class="card form" id="deadlines" method="post" action="<%= href(`/teach/assignments/${a.id}/deadlines`) %>">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <h2 class="card__title"><%= t('assignments.deadlines') %></h2>
+      <p class="hint"><%= t('assignments.deadlines_hint') %></p>
+      <% if (deadlines.length) { %>
+        <% for (const d of deadlines) { %>
+          <fieldset><legend><%= d.name %></legend>
+            <div class="form-row form-row--2 mt-3">
+              <div class="field"><label for="dd-<%= d.cohort_id %>"><%= t('assignments.due_date') %></label><input class="input" type="date" id="dd-<%= d.cohort_id %>" name="due_date_<%= d.cohort_id %>" value="<%= d.date || '' %>"></div>
+              <div class="field"><label for="dt-<%= d.cohort_id %>"><%= t('assignments.due_time') %></label><input class="input" type="time" id="dt-<%= d.cohort_id %>" name="due_time_<%= d.cohort_id %>" value="<%= d.time || '23:59' %>"></div>
+            </div></fieldset>
+        <% } %>
+        <button class="btn btn--sm btn--primary" type="submit"><%= t('assignments.save_deadlines') %></button>
+      <% } else { %><p class="small subtle"><%= t('assignments.no_cohorts') %></p><% } %>
+    </form>
+    <%- include('/partials/resource-editor', { resources, target: 'assignment', targetId: a.id, maxMb, uploadsEnabled }) %>
+  </aside>
+  <% } %>
+</div>

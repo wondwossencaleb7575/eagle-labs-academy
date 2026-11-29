@@ -1,0 +1,101 @@
+<%
+  const v = form.values;
+  const isEdit = Boolean(x);
+  const lessonOptions = [['', t('builder.no_lesson')], ...modules.flatMap(m => m.lessons.map(l => [l.id, `${m.title_en} › ${l.title_en}`]))];
+%>
+<a class="back-link" href="<%= href(`/teach/courses/${course.id}#exercises`) %>"><%- icon('arrow-left', 'icon--sm') %><%= course.title_en %></a>
+<div class="page-title">
+  <div><h1><%= isEdit ? x.title_en : t('exercises.new') %></h1><p><%= course.title_en %></p></div>
+  <% if (isEdit) { %><div class="actions-bar">
+    <%- badge(x.status === 'published' ? 'published' : 'draft', x.status === 'published' ? t('builder.published') : t('builder.draft')) %>
+    <a class="btn btn--sm" href="<%= href(`/learn/${course.slug}/exercises/${x.id}`) %>"><%- icon('eye', 'icon--sm') %><%= t('builder.preview') %></a>
+    <a class="btn btn--sm" href="<%= href(`/teach/exercises/${x.id}/attempts`) %>"><%- icon('inbox', 'icon--sm') %><%= t('exercises.attempts') %></a>
+    <form method="post" action="<%= href(`/teach/exercises/${x.id}/status`) %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="status" value="<%= x.status === 'published' ? 'draft' : 'published' %>">
+      <button class="btn btn--sm<%= x.status === 'published' ? '' : ' btn--primary' %>" type="submit"><%= x.status === 'published' ? t('builder.unpublish') : t('builder.publish') %></button></form>
+  </div><% } %>
+</div>
+<% if (!runnerConfigured) { %><div class="alert alert--info mb-5"><%- icon('info') %><div><%= t('exercises.runner_off') %></div></div><% } %>
+
+<form class="card form mb-6" method="post" action="<%= href(isEdit ? `/teach/exercises/${x.id}` : `/teach/courses/${course.id}/exercises`) %>" novalidate>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <h2 class="card__title"><%= t('admin.courses.basics') %></h2>
+  <div class="form-row form-row--2">
+    <%- include('/partials/field', { form, name: 'title_en', label: t('admin.courses.title_en'), required: true, maxlength: 160 }) %>
+    <%- include('/partials/field', { form, name: 'title_am', label: t('admin.courses.title_am'), optional: true, maxlength: 160 }) %>
+  </div>
+  <div class="form-row form-row--3">
+    <%- include('/partials/field', { form, name: 'mode', label: t('exercises.mode'), type: 'select', options: ['practice', 'assessment'].map(m => [m, t(`exercise_mode.${m}`)]) }) %>
+    <%- include('/partials/field', { form, name: 'difficulty', label: t('exercises.difficulty'), type: 'select', options: [['', '—'], ...['easy', 'medium', 'hard'].map(d => [d, t(`difficulty.${d}`)])] }) %>
+    <%- include('/partials/field', { form, name: 'lesson_id', label: t('builder.attach_to_lesson'), type: 'select', options: lessonOptions }) %>
+  </div>
+  <div class="form-row form-row--2">
+    <%- include('/partials/field', { form, name: 'max_attempts', label: t('exercises.max_attempts'), type: 'number', optional: true, min: 1, max: 100, hint: t('exercises.max_attempts_hint') }) %>
+    <%- include('/partials/field', { form, name: 'reveal_answers', label: t('exercises.reveal'), type: 'select', options: ['after_each_attempt', 'after_final_attempt', 'never'].map(r => [r, t(`reveal.${r}`)]) }) %>
+  </div>
+  <%- include('/partials/field', { form, name: 'instructions_en', label: t('exercises.instructions_en'), type: 'textarea', rows: 4, optional: true }) %>
+  <%- include('/partials/field', { form, name: 'instructions_am', label: t('exercises.instructions_am'), type: 'textarea', rows: 3, optional: true }) %>
+  <div class="form-actions"><button class="btn btn--primary" type="submit"><%= isEdit ? t('common.save_changes') : t('exercises.create') %></button>
+    <% if (isEdit) { %><button class="btn btn--danger" type="submit" formaction="<%= href(`/teach/exercises/${x.id}/delete`) %>" data-confirm="<%= t('exercises.confirm_delete') %>"><%= t('common.delete') %></button><% } %></div>
+</form>
+
+<% if (isEdit) { %>
+<section id="questions" class="stack stack--lg">
+  <h2 class="h4"><%= t('exercises.questions_title', { n: x.questions.length }) %></h2>
+  <% const blocks = [...questionForms.map(qf => ({ id: qf.q.id, values: qForm && qForm.id === qf.q.id ? qForm.values : qf.values, errors: qForm && qForm.id === qf.q.id ? qForm.errors : {}, n: qf.q.position })), { id: null, values: qForm && !qForm.id ? qForm.values : { type: 'single_choice', points: 1 }, errors: qForm && !qForm.id ? qForm.errors : {} }]; %>
+  <% blocks.forEach((b, i) => { const isNew = !b.id; const qv = b.values; const tests = Array.isArray(qv.tests) ? qv.tests : []; %>
+    <details class="card"<% if (isNew ? (qForm && !qForm.id) || !x.questions.length : qForm && qForm.id === b.id) { %> open<% } %> id="<%= isNew ? 'new-question' : `q-${b.id}` %>">
+      <summary class="flex-between"><strong><%= isNew ? t('exercises.add_question') : `${i + 1}. ${String(qv.prompt_en || '').slice(0, 90)}` %></strong><span class="xsmall subtle"><%= t(`question_type.${qv.type}`) %> · <%= t('exercises.points', { n: qv.points }) %></span></summary>
+      <form class="form mt-5" method="post" action="<%= href(isNew ? `/teach/exercises/${x.id}/questions` : `/teach/exercises/${x.id}/questions/${b.id}`) %>">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <% if (b.errors.question) { %><div class="alert alert--error"><%- icon('alert') %><div><%= t(b.errors.question) %></div></div><% } %>
+        <div class="form-row form-row--2">
+          <div class="field"><label for="qt-<%= i %>"><%= t('exercises.question_type') %></label><select class="select" id="qt-<%= i %>" name="type"><% for (const ty of types) { %><option value="<%= ty %>"<% if (qv.type === ty) { %> selected<% } %>><%= t(`question_type.${ty}`) %></option><% } %></select><p class="hint"><%= t('exercises.type_hint') %></p></div>
+          <div class="field"><label for="qp-<%= i %>"><%= t('exercises.points_label') %></label><input class="input" id="qp-<%= i %>" name="points" inputmode="decimal" value="<%= qv.points %>"></div>
+        </div>
+        <div class="field<%= b.errors.prompt_en ? ' has-error' : '' %>"><label for="qe-<%= i %>"><%= t('exercises.prompt_en') %></label><textarea class="textarea" id="qe-<%= i %>" name="prompt_en" rows="3"><%= qv.prompt_en || '' %></textarea></div>
+        <div class="field"><label for="qa-<%= i %>"><%= t('exercises.prompt_am') %> <span class="optional">(<%= t('common.optional') %>)</span></label><textarea class="textarea" id="qa-<%= i %>" name="prompt_am" rows="2"><%= qv.prompt_am || '' %></textarea></div>
+
+        <fieldset><legend><%= t('exercises.answer_setup') %></legend>
+          <div class="stack mt-3">
+            <div class="field"><label for="qc-<%= i %>"><%= t('exercises.choices') %></label><textarea class="textarea" id="qc-<%= i %>" name="choices" rows="4" placeholder="<%= t('exercises.choices_placeholder') %>"><%= qv.choices || '' %></textarea><p class="hint"><%= t('exercises.choices_hint') %></p></div>
+            <div class="field"><label for="qtf-<%= i %>"><%= t('exercises.correct_tf') %></label><select class="select" id="qtf-<%= i %>" name="correct_tf"><option value=""><%= t('apply.choose') %></option><option value="true"<% if (qv.correct_tf === 'true') { %> selected<% } %>><%= t('exercises.true') %></option><option value="false"<% if (qv.correct_tf === 'false') { %> selected<% } %>><%= t('exercises.false') %></option></select><p class="hint"><%= t('exercises.tf_hint') %></p></div>
+            <div class="field"><label for="qac-<%= i %>"><%= t('exercises.accepted_answers') %></label><textarea class="textarea" id="qac-<%= i %>" name="accepted" rows="3"><%= qv.accepted || '' %></textarea><p class="hint"><%= t('exercises.accepted_hint') %></p></div>
+            <div class="field"><label for="qm-<%= i %>"><%= t('exercises.pairs') %></label><textarea class="textarea" id="qm-<%= i %>" name="pairs" rows="4" placeholder="print = shows output"><%= qv.pairs || '' %></textarea><p class="hint"><%= t('exercises.pairs_hint') %></p></div>
+            <div class="field"><label for="qo-<%= i %>"><%= t('exercises.order_items') %></label><textarea class="textarea" id="qo-<%= i %>" name="order_items" rows="4"><%= qv.order_items || '' %></textarea><p class="hint"><%= t('exercises.order_items_hint') %></p></div>
+            <div class="field"><label for="qs-<%= i %>"><%= t('exercises.starter_code') %></label><textarea class="textarea textarea--code" id="qs-<%= i %>" name="starter_code" rows="6" spellcheck="false"><%= qv.starter_code || '' %></textarea></div>
+            <div class="field"><label for="qh-<%= i %>"><%= t('exercises.hints_label') %></label><textarea class="textarea" id="qh-<%= i %>" name="hints" rows="2"><%= qv.hints || '' %></textarea><p class="hint"><%= t('admin.courses.one_per_line') %></p></div>
+            <div class="stack" data-tests-editor>
+              <span class="label small"><%= t('exercises.tests') %></span>
+              <% const rows = tests.length ? tests : [{ name: '', stdin: '', expected: '', mode: 'exact', hidden: false }]; rows.forEach((tt, k) => { %>
+                <div class="card card--flat stack stack--sm test-edit">
+                  <div class="form-row form-row--2"><div class="field"><label><%= t('exercises.test_name') %></label><input class="input" name="test_name" value="<%= tt.name %>"></div>
+                    <div class="field"><label><%= t('exercises.test_mode') %></label><select class="select" name="test_mode"><option value="exact"<% if (tt.mode !== 'contains') { %> selected<% } %>><%= t('exercises.mode_exact') %></option><option value="contains"<% if (tt.mode === 'contains') { %> selected<% } %>><%= t('exercises.mode_contains') %></option></select></div></div>
+                  <div class="form-row form-row--2"><div class="field"><label><%= t('exercises.test_stdin') %></label><textarea class="textarea textarea--code" name="test_stdin" rows="2"><%= tt.stdin %></textarea></div>
+                    <div class="field"><label><%= t('exercises.test_expected') %></label><textarea class="textarea textarea--code" name="test_expected" rows="2"><%= tt.expected %></textarea></div></div>
+                  <label class="check"><input type="checkbox" name="test_hidden" value="<%= k %>"<% if (tt.hidden) { %> checked<% } %>><span><%= t('exercises.test_hidden') %></span></label>
+                </div>
+              <% }) %>
+              <% for (let k = rows.length; k < rows.length + 2; k++) { %>
+                <div class="card card--flat stack stack--sm test-edit">
+                  <div class="form-row form-row--2"><div class="field"><label><%= t('exercises.test_name') %> (<%= t('common.optional') %>)</label><input class="input" name="test_name"></div>
+                    <div class="field"><label><%= t('exercises.test_mode') %></label><select class="select" name="test_mode"><option value="exact"><%= t('exercises.mode_exact') %></option><option value="contains"><%= t('exercises.mode_contains') %></option></select></div></div>
+                  <div class="form-row form-row--2"><div class="field"><label><%= t('exercises.test_stdin') %></label><textarea class="textarea textarea--code" name="test_stdin" rows="2"></textarea></div>
+                    <div class="field"><label><%= t('exercises.test_expected') %></label><textarea class="textarea textarea--code" name="test_expected" rows="2"></textarea></div></div>
+                  <label class="check"><input type="checkbox" name="test_hidden" value="<%= k %>"><span><%= t('exercises.test_hidden') %></span></label>
+                </div>
+              <% } %>
+              <p class="hint"><%= t('exercises.tests_hint') %></p>
+            </div>
+          </div>
+        </fieldset>
+        <div class="form-row form-row--2">
+          <div class="field"><label for="qx-<%= i %>"><%= t('exercises.explanation_en') %> <span class="optional">(<%= t('common.optional') %>)</span></label><textarea class="textarea" id="qx-<%= i %>" name="explanation_en" rows="2"><%= qv.explanation_en || '' %></textarea></div>
+          <div class="field"><label for="qxa-<%= i %>"><%= t('exercises.explanation_am') %> <span class="optional">(<%= t('common.optional') %>)</span></label><textarea class="textarea" id="qxa-<%= i %>" name="explanation_am" rows="2"><%= qv.explanation_am || '' %></textarea></div>
+        </div>
+        <div class="form-actions"><button class="btn btn--primary btn--sm" type="submit"><%= isNew ? t('exercises.add_question') : t('common.save') %></button>
+          <% if (!isNew) { %><button class="btn btn--danger btn--sm" type="submit" formaction="<%= href(`/teach/exercises/${x.id}/questions/${b.id}/delete`) %>" data-confirm="<%= t('exercises.confirm_delete_question') %>"><%= t('common.delete') %></button><% } %></div>
+      </form>
+    </details>
+  <% }) %>
+</section>
+<% } %>

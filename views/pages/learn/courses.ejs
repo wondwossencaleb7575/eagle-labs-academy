@@ -1,0 +1,30 @@
+<div class="page-title"><div><h1><%= t('learn.my_courses') %></h1><p><%= t('learn.my_courses_sub') %></p></div>
+  <a class="btn" href="<%= href('/playground') %>"><%- icon('code') %><%= t('playground.title') %></a></div>
+<% if (list.length) { %>
+  <div class="grid grid--2">
+    <% for (const c of list) { %>
+      <article class="card course-card">
+        <a class="card-link" href="<%= href(`/learn/${c.slug}`) %>">
+          <div class="course-card__media"><% if (c.cover_image_url) { %><img src="<%= c.cover_image_url %>" alt="" loading="lazy" width="640" height="360"><% } %></div>
+          <div class="course-card__body">
+            <div class="course-card__top"><span class="eyebrow"><%= c.cohort_name %></span><%- badge(c.status, t(`status.${c.status}`)) %></div>
+            <h2 class="course-card__title"><%= lang === 'am' ? c.title_am : c.title_en %></h2>
+            <% if (c.instructors.length) { %><p class="small subtle"><%- icon('user', 'icon--sm') %> <%= c.instructors.map(i => i.full_name).join(', ') %></p><% } %>
+            <div class="progress-line mt-3">
+              <div class="progress-line__top"><span><%= t('learn.progress') %></span><b><%= c.progress.percent %>%</b></div>
+              <progress class="meter<%= c.progress.percent === 100 ? ' meter--ok' : '' %>" max="100" value="<%= c.progress.percent %>" aria-label="<%= t('learn.progress') %>"></progress>
+            </div>
+            <div class="course-card__meta">
+              <% if (c.progress.next) { %><span><%- icon('book', 'icon--sm') %><%= t('learn.up_next') %>: <%= pick(c.progress.next, 'title') %></span><% } else if (c.progress.total) { %><span><%- icon('check-circle', 'icon--sm') %><%= t('learn.all_done') %></span><% } %>
+              <% if (c.next) { %><span><%- icon('calendar', 'icon--sm') %><%= t('learn.next_class') %>: <%= datetime(c.next.starts_at) %></span><% } %>
+            </div>
+          </div>
+          <div class="course-card__foot"><span class="small subtle"><%= t('learn.lessons_done', { done: c.progress.completed, total: c.progress.total }) %></span><span class="link-arrow small"><%= c.progress.completed ? t('learn.continue') : t('learn.start') %><%- icon('arrow-right', 'icon--sm') %></span></div>
+        </a>
+      </article>
+    <% } %>
+  </div>
+<% } else { %>
+  <div class="empty"><span class="icon-tile"><%- icon('book') %></span><h3><%= t('learn.no_courses') %></h3><p><%= t('learn.no_courses_text') %></p>
+    <div class="cluster"><a class="btn btn--primary" href="<%= href('/courses') %>"><%= t('nav.browse_courses') %></a><a class="btn" href="<%= href('/dashboard') %>"><%= t('nav.my_applications') %></a></div></div>
+<% } %>

@@ -1,0 +1,53 @@
+<%#
+  Python coding workspace. Params: name (textarea name), code (initial code), tests (visible tests array or []),
+  clientField (name of hidden field for self-check results, optional), withStdin (bool), readOnly (bool), label
+%>
+<%
+  const _tests = typeof tests !== 'undefined' && tests ? tests : [];
+  const _id = `ws-${name.replace(/[^a-z0-9]/gi, '')}`;
+%>
+<div class="workspace<%= _tests.length ? ' workspace--split' : '' %>" data-workspace
+     data-t-running="<%= t('playground.running') %>" data-t-ready="<%= t('playground.ready') %>" data-t-checking="<%= t('playground.checking') %>"
+     data-t-timeout="<%= t('playground.timeout') %>" data-t-no_output="<%= t('playground.no_output') %>" data-t-line="<%= t('playground.line') %>"
+     data-t-got="<%= t('playground.got') %>" data-t-summary="<%= t('playground.summary') %>" data-t-reset_confirm="<%= t('playground.reset_confirm') %>">
+  <div class="stack">
+    <div class="editor-shell">
+      <div class="editor-bar">
+        <span class="editor-bar__file"><%- icon('code', 'icon--sm') %>main.py</span>
+        <span class="runner-status" data-status data-state="idle"><span class="dot"></span><span data-status-text><%= t('playground.idle') %></span></span>
+      </div>
+      <label class="sr-only" for="<%= _id %>"><%= typeof label !== 'undefined' ? label : t('playground.code') %></label>
+      <textarea class="code-fallback" id="<%= _id %>" name="<%= name %>" data-code spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="<%= typeof label !== 'undefined' ? label : t('playground.code') %>"<% if (typeof readOnly !== 'undefined' && readOnly) { %> readonly<% } %>><%= code || '' %></textarea>
+    </div>
+    <div class="cluster">
+      <button class="btn btn--primary no-loading" type="button" data-run><%- icon('launch') %><%= t('playground.run') %></button>
+      <% if (_tests.length) { %><button class="btn no-loading" type="button" data-check><%- icon('check') %><%= t('playground.check') %></button><% } %>
+      <% if (!(typeof readOnly !== 'undefined' && readOnly)) { %><button class="btn btn--ghost no-loading" type="button" data-reset><%= t('playground.reset') %></button><% } %>
+    </div>
+    <% if (typeof withStdin !== 'undefined' && withStdin) { %>
+      <div class="field"><label for="<%= _id %>-stdin"><%= t('playground.stdin') %> <span class="optional">(<%= t('common.optional') %>)</span></label>
+        <textarea class="textarea stdin-box" id="<%= _id %>-stdin" data-stdin rows="3" spellcheck="false" placeholder="<%= t('playground.stdin_placeholder') %>"></textarea>
+        <p class="hint"><%= t('playground.stdin_hint') %></p></div>
+    <% } %>
+  </div>
+  <div class="stack">
+    <div class="console" aria-live="polite">
+      <div class="console__head"><span><%= t('playground.output') %></span></div>
+      <pre class="console__out" data-output><span class="muted-line"><%= t('playground.output_placeholder') %></span></pre>
+    </div>
+    <% if (_tests.length) { %>
+      <script type="application/json" data-tests><%- JSON.stringify(_tests.map(x => ({ name: x.name, stdin: x.stdin, expected: x.expected, mode: x.mode }))).replace(/</g, '\\u003c') %></script>
+      <div>
+        <h3 class="small mb-4"><%= t('playground.tests') %></h3>
+        <ol class="tests" data-test-list>
+          <% for (const x of _tests) { %>
+            <li class="test-row" data-test data-state="idle"><span class="state" aria-hidden="true"></span>
+              <div><b><%= x.name %></b><% if (x.stdin) { %><pre><%= t('playground.input') %>: <%= x.stdin %></pre><% } %><pre><%= t('playground.expected') %>: <%= x.expected %></pre><pre data-detail></pre></div></li>
+          <% } %>
+        </ol>
+        <% if (typeof clientField !== 'undefined' && clientField) { %><input type="hidden" name="<%= clientField %>" data-client-results value="[]"><% } %>
+        <p class="hint mt-3"><%= t('playground.tests_note') %></p>
+      </div>
+    <% } %>
+  </div>
+</div>

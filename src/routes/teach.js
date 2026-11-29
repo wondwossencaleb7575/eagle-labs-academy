@@ -10,6 +10,7 @@ const curriculum = require('../services/curriculum');
 const assignments = require('../services/assignments');
 const exercises = require('../services/exercises');
 const classes = require('../services/classes');
+const storage = require('../services/storage');
 const notifications = require('../services/notifications');
 const { cohortsFor } = require('../services/courses');
 const { audit } = require('../services/audit');
@@ -157,7 +158,7 @@ async function sessionPage(req, res, s, form, status = 200) {
   const local = { start: await classes.toLocal(s.starts_at), end: await classes.toLocal(s.ends_at) };
   const [rosterRows, history, resources] = await Promise.all([classes.roster(s.id), classes.attendanceHistory(s.id), curriculum.resourcesFor('session', s.id)]);
   const values = form ? form.values : { title: s.title, description: s.description, date: local.start.date, start: local.start.time, end: local.end.time, meeting_url: s.meeting_url, location: s.location };
-  view(res, 'session', { title: res.locals.t('classes.session'), s, roster: rosterRows, history, resources, form: form || { values, errors: {} }, statuses: classes.ATTENDANCE, nav: 'teach-schedule' }, status);
+  view(res, 'session', { title: res.locals.t('classes.session'), s, roster: rosterRows, history, resources, form: form || { values, errors: {} }, statuses: classes.ATTENDANCE, maxMb: storage.MAX_UPLOAD_MB, uploadsEnabled: storage.enabled(), nav: 'teach-schedule' }, status);
 }
 router.get('/sessions/:sessionId', async (req, res) => sessionPage(req, res, await sessionGuard(req)));
 

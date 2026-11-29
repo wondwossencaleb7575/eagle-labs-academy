@@ -1,17 +1,21 @@
 'use strict';
 // Parses multipart/form-data (forms with files) into req.body and req.files, with hard limits.
 // Files are held in memory (they are small: MAX_UPLOAD_MB each) and validated by content before storage.
+// Parsing happens once, globally, before the CSRF check (the token travels as a form field); routes that accept
+// files then declare their own limit with multipart({ maxFiles }). Any other route ignores req.files.
 const Busboy = require('busboy');
 const { AppError } = require('./errors');
 const { MAX_UPLOAD_MB } = require('../services/storage');
 
-function multipart({ maxFiles = 10 } = {}) {
-  return (req, res, next) => {
-    if (!/^multipart\/form-data/i.test(req.headers['content-type'] || '')) { req.files = []; return next(); }
+const MAX_FILES = 10;
+const isMultipart = req => /^multipart\/form-data/i.test(req.headers['content-type'] || '');
+
+function parse(req) {
+  return new Promise((resolve, reject) => {
     let bb;
     try {
-      bb = Busboy({ headers: req.headers, limits: { files: maxFiles, fileSize: MAX_UPLOAD_MB * 1024 * 1024, fields: 300, fieldSize: 200 * 1024, parts: 400 } });
-    } catch { return next(new AppError(400, 'errors.bad_request')); }
+      bb = Busboy({ headers: req.headers, limits: { files: MAX_FILES, fileSize: MAX_UPLOAD_MB * 1024 * 1024, fields: 300, fieldSize: 200 * 1024, parts: 400 } });
+    } catch { return reject(new AppError(400, 'errors.bad_request')); }
     const body = {}, files = [];
     let failed = null;
     bb.on('field', (name, value) => {
@@ -29,10 +33,26 @@ function multipart({ maxFiles = 10 } = {}) {
     bb.on('close', () => {
       req.body = body;
       req.files = files;
-      next(failed || undefined);
+      req.multipartParsed = true;
+      if (failed) reject(failed); else resolve();
     });
     req.pipe(bb);
+  });
+}
+
+// Global middleware: parse multipart bodies (only for state-changing methods).
+function parseMultipart(req, res, next) {
+  if (['GET', 'HEAD', 'OPTIONS'].includes(req.method) || !isMultipart(req)) return next();
+  parse(req).then(() => next(), next);
+}
+
+// Route-level declaration: this route accepts up to maxFiles files.
+function multipart({ maxFiles = MAX_FILES } = {}) {
+  return (req, res, next) => {
+    if (!req.multipartParsed) req.files = [];
+    if (req.files.length > maxFiles) return next(new AppError(413, 'uploads.too_many'));
+    next();
   };
 }
 
-module.exports = { multipart };
+module.exports = { multipart, parseMultipart };

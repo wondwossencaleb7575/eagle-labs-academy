@@ -96,6 +96,41 @@
     });
   }
 
+  // Upload progress for forms with files: <form data-upload> + <div class="upload-progress" data-upload-progress>.
+  // The form still works without JavaScript; with it, the student sees a percentage and the page is not abandoned mid-way.
+  doc.querySelectorAll('form[data-upload]').forEach(function (form) {
+    var box = form.querySelector('[data-upload-progress]');
+    if (!box || !window.FormData || !window.XMLHttpRequest) return;
+    form.addEventListener('submit', function (e) {
+      var files = form.querySelectorAll('input[type="file"]');
+      var hasFile = [].some.call(files, function (f) { return f.files && f.files.length; });
+      if (!hasFile || e.defaultPrevented) return;
+      e.preventDefault();
+      var bar = box.querySelector('progress'), label = box.querySelector('[data-upload-label]');
+      box.classList.add('is-active');
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', form.action);
+      xhr.upload.onprogress = function (ev) {
+        if (!ev.lengthComputable) return;
+        var pct = Math.round((ev.loaded / ev.total) * 100);
+        if (bar) bar.value = pct;
+        if (label) label.textContent = pct + '%';
+      };
+      xhr.onload = function () {
+        // Show the page the server answered with (it carries the success or error message), at its real address.
+        doc.open(); doc.write(xhr.responseText); doc.close();
+        try { window.history.replaceState(null, '', xhr.responseURL); } catch (err) { /* ignore */ }
+      };
+      xhr.onerror = function () {
+        box.classList.remove('is-active');
+        form.dataset.submitting = '';
+        var btn = form.querySelector('.is-loading'); if (btn) btn.classList.remove('is-loading');
+        window.alert(form.getAttribute('data-upload-error') || 'Upload failed. Check your connection and try again.');
+      };
+      xhr.send(new FormData(form));
+    });
+  });
+
   // Reveal-on-scroll for marketing sections (skipped entirely when motion is reduced)
   if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     var io = new IntersectionObserver(function (entries) {

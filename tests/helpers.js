@@ -21,6 +21,8 @@ Object.assign(process.env, {
   CRON_SECRET: 'test-cron-secret',
   APP_URL: 'http://academy.test',
   TRUST_PROXY: '1', // each test Browser presents its own client address, like separate real visitors
+  STORAGE_DRIVER: 'local',
+  STORAGE_DIR: require('path').join(require('os').tmpdir(), `academy-test-storage-${process.pid}`),
 });
 
 const { migrate } = require('../scripts/migrate');
@@ -76,6 +78,21 @@ class Browser {
     const text = await res.text();
     return { status: res.status, location: res.headers.get('location'), text, headers: res.headers };
   }
+  // multipart/form-data with files: files = [{ field, name, content (Buffer|string), type }]
+  async upload(path, fields = {}, files = []) {
+    if (!this.csrf) await this.get('/en');
+    const fd = new FormData();
+    fd.append('_csrf', this.csrf);
+    for (const [k, v] of Object.entries(fields)) for (const x of [].concat(v)) if (x !== undefined && x !== null) fd.append(k, String(x));
+    for (const f of files) fd.append(f.field, new Blob([f.content], { type: f.type || 'application/octet-stream' }), f.name);
+    const res = await fetch(this.base + path, { method: 'POST', headers: { cookie: this.cookieHeader(), 'x-forwarded-for': this.ip }, body: fd, redirect: 'manual' });
+    this.store(res);
+    return { status: res.status, location: res.headers.get('location'), text: await res.text(), headers: res.headers };
+  }
+  async raw(path) {
+    const res = await fetch(this.base + path, { headers: { cookie: this.cookieHeader(), 'x-forwarded-for': this.ip }, redirect: 'manual' });
+    return { status: res.status, headers: res.headers, body: Buffer.from(await res.arrayBuffer()), location: res.headers.get('location') };
+  }
   // GET first so a csrf cookie exists, like a real visit to the form page.
   get(path, opts) { return this.request('GET', path, opts); }
   async post(path, form = {}, opts = {}) {
@@ -124,6 +141,14 @@ async function createOpenCohort({ slug = 'python-programming', capacity = 2, nam
   return { courseId: c.id, cohortId: co.id };
 }
 
+// A student with an ACTIVE enrollment in a fresh open cohort of the given course (set directly in the database).
+async function activeStudent(base, cohortId, courseId, opts = {}) {
+  const s = await registerStudent(base, opts);
+  const e = await db.one(`insert into academy.enrollments (user_id, cohort_id, course_id, status) values ($1, $2, $3, 'active') returning id`, [s.id, cohortId, courseId]);
+  return { ...s, enrollmentId: e.id };
+}
+
 module.exports = {
+  activeStudent,
   resetDatabase, startApp, Browser, db, outbox, registerStudent, staff, uniqueEmail, PASSWORD, lastMailTo, linkIn, pathOf, createOpenCohort,
 };
