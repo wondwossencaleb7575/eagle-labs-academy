@@ -105,6 +105,30 @@ courses. Online payments come in Phase 3.
 **Deadline reminders.** The daily Vercel Cron job also sends one reminder per student for assignments due within the
 next 48 hours (in-app, and by email when email is configured).
 
+## 7. Business operations (Phase 3)
+
+**Before going live with real money:** Vercel's free Hobby plan is for non-commercial use, and Supabase's free plan
+pauses inactive projects and has no daily backups. Use Vercel Pro and Supabase Pro (check current prices and terms).
+
+1. Apply migration `0005_business.sql` (`npm run migrate`, as in step 2).
+2. Extra environment variables on Vercel (all server-only):
+
+| Name | Value |
+|---|---|
+| `RECEIPT_RELAY_TOKEN` | 64 random characters, shared with the receipt relay in Ethiopia |
+| `RECEIPT_CHECK_MODE` | leave unset (`relay`); `off` disables automatic receipt checks |
+| `CHAPA_SECRET_KEY` | optional: Chapa dashboard > Settings > API keys (test keys contain `_TEST`) |
+| `CHAPA_WEBHOOK_SECRET` | optional: the secret hash you set in Chapa > Webhooks, with URL `https://<your-domain>/api/webhooks/chapa` |
+
+3. Sign in as admin and go to **Settings**: academy details (legal name and TIN appear on receipts), payment methods
+   (the academy's real accounts and instructions), certificate signatory, email sender name. Then switch on
+   *Offer online payment with Chapa* if you configured it.
+4. Set certificate requirements per course (**Admin > Certificates**).
+5. Start the receipt relay on a computer in Ethiopia (see [OPERATIONS.md](OPERATIONS.md)).
+6. Set up backups (see [OPERATIONS.md](OPERATIONS.md), "Backups and restore") and an uptime monitor on `/api/health`.
+
+The PDF fonts in `assets/fonts` are bundled into the serverless function by `vercel.json` (`includeFiles`).
+
 ## Updating
 
 * Code: push to the main branch; Vercel redeploys.
@@ -122,3 +146,6 @@ next 48 hours (in-app, and by email when email is configured).
 | "File uploads are not set up" | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and a private bucket named like `STORAGE_BUCKET` |
 | Upload fails with "too large" on Vercel | keep files under 4 MB there, or share a link |
 | Code answers always wait for review | expected without `CODE_RUNNER_URL`; with it, check the token and that the service answers |
+| Receipt checks always "waiting for the relay" | the relay is not running, or `ACADEMY_URL` / `RECEIPT_RELAY_TOKEN` differ between the relay and Vercel |
+| "Pay online" does not appear | `CHAPA_SECRET_KEY` missing, the setting is off, or the course currency is not accepted |
+| Chapa payments stay "waiting" | the webhook secret or URL in Chapa does not match; students' return page and the daily job still verify |

@@ -148,6 +148,43 @@ nothing pretends to have been sent. The daily cron adds deadline reminders (once
 It injects its styles in `<style>` tags carrying a per-response CSP nonce; inline style attributes and inline
 scripts remain forbidden.
 
+## Business operations (Phase 3)
+
+**Payments** (`services/payments.js`). A student reports a payment for an approved application; the amount and billing
+period always come from the server (the price quoted when they applied). Staff approve or reject. Approval, enrollment
+activation and a gapless receipt number (`EL-YYYY-NNNNNN`) happen in one transaction with row locks. The database itself
+guards the money: amounts, currency and owner of a payment cannot be updated by the app role (column-level grants);
+a trigger writes every status change to `payment_events` and refuses impossible transitions (e.g. rejected ->
+approved); unique indexes stop one transaction reference or provider transaction from backing two live payments, and
+allow only one open payment per enrollment; refunds can never exceed the payment.
+
+**Receipt checks** (`services/receipt-check`). For Telebirr and CBE methods the official receipt is read and compared
+(receiver, amount in cents, currency, status, date, transaction id). Telebirr receipts only answer Ethiopian networks,
+so a relay in Ethiopia (`scripts/receipt-relay.js`) claims queued checks from `/api/relay/*` (bearer token), fetches only
+the official hosts, and returns the raw page; the server parses and decides. It informs staff; it never approves.
+
+**Chapa** (`services/providers`). Built from Chapa's documentation: checkout with our `tx_ref` and the quoted amount;
+the return page, the callback and signed webhooks all lead to one idempotent `finalize()` that trusts only Chapa's
+verify API. Telebirr's merchant API is not connected (it needs merchant onboarding and its official documentation).
+
+**Certificates** (`services/certificates.js`). Eligibility is computed from real records against per-course rules.
+Certificates freeze name, course and signatory at issue time; their public ID (60 random bits) and QR verification
+code (128 bits) are not guessable, and the public lookup is rate-limited. The app role can only insert certificates
+and set the revocation columns; history is append-only. PDFs (receipts and certificates, `services/documents.js`) are
+generated on request from the database, with Ethiopic and Latin fonts.
+
+**Analytics** (`services/analytics.js`). Aggregate SQL over live data with date and course filters; revenue rules in
+[OPERATIONS.md](OPERATIONS.md). CSV exports neutralise spreadsheet formulas.
+
+**Email** (`services/mailer.js`). Branded HTML plus text for every message, a delivery log per recipient, dedupe keys,
+retries for failures, preferences for optional categories. Security emails keep no body.
+
+**Settings** (`services/settings.js`). Declared keys with types and limits, validated, cached for 30 seconds, every
+change audited with before/after values. Secrets are never settings.
+
+**Machine endpoints** (`routes/api.js`) are mounted before cookies and CSRF: they never act as a signed-in user and
+authenticate themselves (relay token, Chapa signature + verification).
+
 ## Internationalisation
 
 * Interface text: `locales/en.json` and `locales/am.json` (760 keys each; a test fails if they diverge or if any

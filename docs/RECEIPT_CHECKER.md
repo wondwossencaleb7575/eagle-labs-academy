@@ -76,13 +76,14 @@ Other options: `--name` / `--account` (instead of `.env`), `--max-age DAYS` (def
 * `transactionId` (Telebirr transaction number, CBE FT number) is what the payment system will store under a unique
   constraint, so one transfer can never pay for two students, even through two different CBE share links.
 
-## Next step (payment milestone)
+## On the website: the relay
 
-The website will store each student's transaction ID with their payment, and a small **relay** running on a computer
-in Ethiopia (a laptop or an Ethiopian-hosted server) will pick up pending checks from the website over HTTPS, read the
-receipts from Ethiopia, and send the raw answer back. The website parses and compares it with this same code, and the
-admin sees the result next to the payment with a one-click approve. Nothing about the relay needs an incoming
-connection or your bank login.
+Each Telebirr/CBE payment a student reports is queued for a check. `scripts/receipt-relay.js`, running on a computer in
+Ethiopia (`ACADEMY_URL=... RECEIPT_RELAY_TOKEN=... npm run receipt-relay`), claims queued checks from the website over
+HTTPS, fetches the official receipt (only the two official hosts, whatever the website asks), and sends the raw answer
+back. The website parses and compares it with this same code and shows the result on the payment page, next to the
+approve and reject buttons. The relay needs no incoming connection and no bank login. `RECEIPT_CHECK_MODE=direct`
+makes the website fetch receipts itself (only useful if it is hosted in Ethiopia); `off` disables checks.
 
 ## Status
 
