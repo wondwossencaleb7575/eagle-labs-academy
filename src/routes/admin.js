@@ -136,17 +136,7 @@ function parseCourse(body, categories) {
   const months = f.int('full_months', { min: 1, max: 24 });
   if (full != null && months == null) f.fail('full_months', 'validation.required');
   f.values.plans = [{ kind: 'monthly', amount: monthly, months: null }, { kind: 'full_course', amount: full, months: full != null ? months : null }];
-  // Curriculum: one module per line, "Title | short summary". Amharic lines match English lines by position.
-  const en = f.lines('modules_en', { maxItems: 60, maxLen: 1200 });
-  const am = f.lines('modules_am', { maxItems: 60, maxLen: 1200 });
-  if (am.length > en.length) f.fail('modules_am', 'admin.courses.modules_mismatch');
-  const split = line => { const i = line.indexOf('|'); return i < 0 ? [line.trim(), null] : [line.slice(0, i).trim(), line.slice(i + 1).trim() || null]; };
-  f.values.modules = en.map((line, i) => {
-    const [title_en, summary_en] = split(line);
-    const [title_am, summary_am] = am[i] ? split(am[i]) : [null, null];
-    if (!title_en || title_en.length > 160 || (summary_en && summary_en.length > 1000) || (title_am && title_am.length > 160)) f.fail('modules_en', 'validation.too_long');
-    return { title_en, summary_en, title_am, summary_am };
-  });
+  // Modules and lessons are managed in the content builder (/teach/courses/:id), not here.
   return f;
 }
 
@@ -168,8 +158,6 @@ function courseValues(c) {
   v.monthly_amount = monthly ? Number(monthly.amount) : '';
   v.full_amount = full ? Number(full.amount) : '';
   v.full_months = full ? full.months : '';
-  v.modules_en = (c.modules || []).map(m => (m.summary_en ? `${m.title_en} | ${m.summary_en}` : m.title_en)).join('\n');
-  v.modules_am = (c.modules || []).map(m => (m.title_am ? (m.summary_am ? `${m.title_am} | ${m.summary_am}` : m.title_am) : '')).join('\n').replace(/\n+$/, '');
   return v;
 }
 
@@ -412,11 +400,20 @@ router.post('/applications/:id/action', (req, res) => attempt(res, `/application
   const f = new Form(req.body);
   const action = f.oneOf('action', Object.keys(enrollments.STAFF_ACTIONS));
   const message = f.text('message', { max: 2000, multiline: true });
-  if (!f.ok) throw new AppError(400, 'validation.invalid');
-  const result = await enrollments.staffAction(req.user, req.params.id, action, message);
-  await audit(null, req, `enrollment.${action}`, 'enrollment', req.params.id, { from: result.from, to: result.status });
+  let payment = null;
+  if (action === 'activate') {
+    const amount = f.money('payment_amount', { max: 1000000 });
+    const method = f.oneOf('payment_method', enrollments.PAYMENT_METHODS, { fallback: 'manual' });
+    const reference = f.text('payment_reference', { max: 120 });
+    const months = f.int('payment_months', { min: 1, max: 24 });
+    if (amount != null) payment = { amount, method, reference, months };
+  }
+  if (!f.ok) throw new AppError(400, Object.values(f.errors)[0] || 'validation.invalid');
+  const result = await enrollments.staffAction(req.user, req.params.id, action, message, payment);
+  await audit(null, req, `enrollment.${action}`, 'enrollment', req.params.id, { from: result.from, to: result.status, payment: payment ? { amount: payment.amount, method: payment.method } : undefined });
   // Tell the student, in their own language.
   const student = await db.one(`select u.email, u.full_name, u.locale from academy.users u where u.id = $1`, [result.user_id]);
+  const slug = (await db.one(`select slug from academy.courses where id = $1`, [result.course_id])).slug;
   const course = await db.one(`select en.title as en, coalesce(nullif(am.title, ''), en.title) as am from academy.course_translations en
     left join academy.course_translations am on am.course_id = en.course_id and am.locale = 'am' where en.course_id = $1 and en.locale = 'en'`, [result.course_id]);
   const lang = student.locale;
@@ -424,7 +421,8 @@ router.post('/applications/:id/action', (req, res) => attempt(res, `/application
     to: student.email,
     subject: translate(lang, `emails.decision.${result.status}.subject`, { course: course[lang] }),
     text: translate(lang, `emails.decision.${result.status}.body`, {
-      name: student.full_name, course: course[lang], message: message ? `\n\n${message}\n` : '', link: `${config.appUrl}/${lang}/applications/${req.params.id}`,
+      name: student.full_name, course: course[lang], message: message ? `\n\n${message}\n` : '',
+      link: result.status === 'active' ? `${config.appUrl}/${lang}/learn/${slug}` : `${config.appUrl}/${lang}/applications/${req.params.id}`,
     }),
   });
   res.flash('success', sent ? `admin.applications.done_${action}` : `admin.applications.done_${action}_no_email`);
@@ -508,6 +506,42 @@ router.post('/messages/:id/status', (req, res) => attempt(res, '/messages', asyn
   if (!f.ok) throw new AppError(400, 'validation.invalid');
   await content.setMessageStatus(req.params.id, status);
 }));
+
+// ---------------------------------------------------------------- learning oversight (Phase 2)
+router.get('/learning', async (req, res) => {
+  const courseId = isUuid(req.query.course) ? req.query.course : '';
+  const cf = col => (courseId ? `and ${col} = $1` : '');
+  const params = courseId ? [courseId] : [];
+  const [figures, toReview, attemptsToReview, attendance, upcoming, courseRows] = await Promise.all([
+    db.one(`select
+      (select count(*) from academy.enrollments e where e.status = 'active' ${cf('e.course_id')})::int as learners,
+      (select count(*) from academy.lessons l join academy.course_modules m on m.id = l.module_id where l.status = 'published' and m.status = 'published' ${cf('l.course_id')})::int as lessons,
+      (select count(*) from academy.lesson_progress p where true ${cf('p.course_id')})::int as completions,
+      (select count(*) from academy.submissions s where s.status in ('submitted', 'under_review') ${cf('s.course_id')})::int as to_review,
+      (select count(*) from academy.exercise_attempts a where a.status = 'needs_review' ${cf('a.course_id')})::int as attempts_to_review,
+      (select count(*) from academy.class_sessions s join academy.cohorts co on co.id = s.cohort_id
+         where s.status <> 'cancelled' and s.starts_at between now() and now() + interval '7 days' ${cf('co.course_id')})::int as sessions_week,
+      (select round(100.0 * count(*) filter (where a.status in ('present', 'late')) / nullif(count(*), 0)) from academy.attendance a
+         join academy.class_sessions s on s.id = a.session_id join academy.cohorts co on co.id = s.cohort_id
+         where s.starts_at > now() - interval '30 days' ${cf('co.course_id')})::int as attendance_rate`, params),
+    db.many(`select s.id, s.status, s.submitted_at, s.is_late, u.full_name, a.title_en, co.name as cohort_name from academy.submissions s
+      join academy.users u on u.id = s.user_id join academy.assignments a on a.id = s.assignment_id join academy.enrollments e on e.id = s.enrollment_id
+      join academy.cohorts co on co.id = e.cohort_id where s.status in ('submitted', 'under_review') ${cf('s.course_id')} order by s.submitted_at limit 25`, params),
+    db.many(`select a.id, a.submitted_at, u.full_name, x.title_en from academy.exercise_attempts a join academy.users u on u.id = a.user_id
+      join academy.exercises x on x.id = a.exercise_id where a.status = 'needs_review' ${cf('a.course_id')} order by a.submitted_at limit 25`, params),
+    db.many(`select co.id, co.name, en.title as course_title,
+        count(a.*) filter (where a.status in ('present', 'late'))::int as attended, count(a.*)::int as marked,
+        (select count(*) from academy.class_sessions s2 where s2.cohort_id = co.id and s2.status <> 'cancelled' and s2.starts_at <= now())::int as held
+      from academy.cohorts co left join academy.course_translations en on en.course_id = co.course_id and en.locale = 'en'
+      left join academy.class_sessions s on s.cohort_id = co.id left join academy.attendance a on a.session_id = s.id
+      where co.status in ('planned', 'active') ${cf('co.course_id')} group by co.id, co.name, en.title order by co.starts_on nulls last`, params),
+    db.many(`select s.id, s.starts_at, s.ends_at, s.status, s.title, co.name as cohort_name, en.title as course_title from academy.class_sessions s
+      join academy.cohorts co on co.id = s.cohort_id left join academy.course_translations en on en.course_id = co.course_id and en.locale = 'en'
+      where s.ends_at >= now() and s.status <> 'cancelled' ${cf('co.course_id')} order by s.starts_at limit 10`, params),
+    courses.adminList({}),
+  ]);
+  res.page(...app('learning', { title: res.locals.t('admin.learning.title'), figures, toReview, attemptsToReview, attendance, upcoming, courseRows, courseId, nav: 'admin-learning' }));
+});
 
 // ---------------------------------------------------------------- audit log
 router.get('/audit', async (req, res) => {

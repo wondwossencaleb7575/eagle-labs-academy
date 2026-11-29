@@ -23,8 +23,8 @@ function getTransport() {
 }
 
 // Returns true when the message was handed to the mail server (or captured in test/dev).
-async function send({ to, subject, text, replyTo }) {
-  const msg = { from: config.mail.from, to, subject, text, replyTo };
+async function send({ to, bcc, subject, text, replyTo }) {
+  const msg = { from: config.mail.from, to, bcc, subject, text, replyTo };
   if (config.isTest) { outbox.push(msg); return true; }
   if (!config.mail.configured) {
     if (!config.isProd) console.log(`\n[mail not configured: development copy]\nTo: ${to}\nSubject: ${subject}\n\n${text}\n`);

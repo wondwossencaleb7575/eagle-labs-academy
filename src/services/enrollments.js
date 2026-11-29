@@ -2,8 +2,11 @@
 // Enrollment applications.
 //   student: apply -> submitted;  reply (info_requested -> submitted);  withdraw (submitted | info_requested | approved -> withdrawn)
 //   staff:   request_info (submitted | info_requested -> info_requested);  approve (-> approved, capacity-checked under a lock);
-//            reject (submitted | info_requested -> rejected);  cancel (approved -> cancelled)
-// Approval does NOT grant course access. Access begins at 'active', which Phase 3 sets once payment is confirmed.
+//            reject (submitted | info_requested -> rejected);  cancel (approved | active -> cancelled)
+//            activate (approved -> active): an administrator confirms payment was received (recorded as a manual payment)
+//            complete (active -> completed)
+// Approval does NOT grant course access. Only 'active' (and later 'completed') gives access to course content.
+// Phase 3 will set 'active' automatically when an online payment is confirmed.
 const db = require('../db');
 const config = require('../config');
 const { AppError, badRequest, conflict, notFound } = require('../lib/errors');
@@ -14,8 +17,11 @@ const STAFF_ACTIONS = {
   request_info: { from: ['submitted', 'info_requested'], to: 'info_requested', needsMessage: true },
   approve: { from: ['submitted', 'info_requested'], to: 'approved' },
   reject: { from: ['submitted', 'info_requested'], to: 'rejected' },
-  cancel: { from: ['approved'], to: 'cancelled' },
+  cancel: { from: ['approved', 'active'], to: 'cancelled' },
+  activate: { from: ['approved'], to: 'active' },
+  complete: { from: ['active'], to: 'completed' },
 };
+const PAYMENT_METHODS = ['manual', 'cash', 'bank_transfer', 'telebirr', 'chapa'];
 const STUDENT_ACTIONS = {
   reply: { from: ['info_requested'], to: 'submitted', needsMessage: true },
   withdraw: { from: ['submitted', 'info_requested', 'approved'], to: 'withdrawn' },
@@ -56,7 +62,7 @@ async function apply(user, v) {
   }
 }
 
-async function transition(actor, id, action, message, { asStaff }) {
+async function transition(actor, id, action, message, { asStaff, payment = null }) {
   const rule = (asStaff ? STAFF_ACTIONS : STUDENT_ACTIONS)[action];
   if (!rule) throw badRequest('errors.invalid_action');
   if (rule.needsMessage && !message) throw badRequest('applications.message_required');
@@ -72,7 +78,7 @@ async function transition(actor, id, action, message, { asStaff }) {
       const taken = (await q.one(`select count(*)::int as n from academy.enrollments where cohort_id = $1 and status in ${SEAT_STATUSES}`, [e.cohort_id])).n;
       if (taken >= co.capacity) throw conflict('applications.cohort_full');
     }
-    const decided = asStaff && ['approved', 'rejected', 'cancelled'].includes(rule.to);
+    const decided = asStaff && ['approved', 'rejected', 'cancelled', 'active'].includes(rule.to);
     await q.query(
       `update academy.enrollments set status = $2,
               decision_message = case when $3 then coalesce($4, decision_message) else decision_message end,
@@ -82,11 +88,19 @@ async function transition(actor, id, action, message, { asStaff }) {
       [id, rule.to, asStaff, message, decided, actor.id]);
     await q.query(`insert into academy.enrollment_events (enrollment_id, from_status, to_status, actor_id, message) values ($1, $2, $3, $4, $5)`,
       [id, e.status, rule.to, actor.id, message]);
+    // Activation can record the payment that was received outside the platform (cash, bank transfer, a Telebirr
+    // reference typed in by hand). Phase 3 will create these rows automatically for online payments.
+    if (action === 'activate' && payment && payment.amount) {
+      await q.query(
+        `insert into academy.payments (enrollment_id, user_id, amount, currency, method, status, provider_reference, months_covered, paid_at, recorded_by, metadata)
+         values ($1, $2, $3, $4, $5, 'succeeded', $6, $7, now(), $8, $9)`,
+        [id, e.user_id, payment.amount, e.quoted_currency || 'ETB', payment.method, payment.reference, payment.months, actor.id, JSON.stringify({ recorded_manually: true })]);
+    }
     return { ...e, from: e.status, status: rule.to };
   });
 }
 
-const staffAction = (actor, id, action, message) => transition(actor, id, action, message, { asStaff: true });
+const staffAction = (actor, id, action, message, payment) => transition(actor, id, action, message, { asStaff: true, payment });
 const studentAction = (actor, id, action, message) => transition(actor, id, action, message, { asStaff: false });
 
 const selectWith = (extra = '') => `
@@ -142,4 +156,4 @@ const setInternalNote = (id, note) => db.query(`update academy.enrollments set i
 const openForCourse = (userId, courseId) => db.many(
   `select id, cohort_id, status from academy.enrollments where user_id = $1 and course_id = $2 and status = any($3)`, [userId, courseId, OPEN]);
 
-module.exports = { apply, staffAction, studentAction, forUser, adminList, get, getForUser, setInternalNote, openForCourse, STAFF_ACTIONS, STUDENT_ACTIONS };
+module.exports = { PAYMENT_METHODS, apply, staffAction, studentAction, forUser, adminList, get, getForUser, setInternalNote, openForCourse, STAFF_ACTIONS, STUDENT_ACTIONS };

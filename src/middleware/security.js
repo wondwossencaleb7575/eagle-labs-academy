@@ -4,7 +4,10 @@ const cookies = require('../lib/cookies');
 const { randomToken, safeEqual } = require('../lib/crypto');
 const { AppError } = require('../lib/errors');
 
-// Strict Content Security Policy: no inline scripts, no third-party scripts, no framing.
+const { FRAME_HOSTS } = require('../lib/markdown');
+
+// Strict Content Security Policy: no inline scripts, no third-party scripts. Only four video/document hosts may be
+// embedded in frames (lesson videos and slides), and the site itself can never be framed.
 const CSP = [
   "default-src 'self'",
   "script-src 'self'",
@@ -12,15 +15,23 @@ const CSP = [
   "img-src 'self' data: https:",
   "font-src 'self'",
   "connect-src 'self'",
+  "media-src 'self'",
+  "worker-src 'self'",
+  `frame-src ${FRAME_HOSTS.join(' ')}`,
   "form-action 'self'",
   "frame-ancestors 'none'",
   "base-uri 'none'",
   "object-src 'none'",
 ].join('; ');
 
+// The Python runtime (a Web Worker) is the only code allowed to compile WebAssembly. It may load its own files from
+// this site and nothing else; it removes its network functions before running any student code (public/js/py-worker.mjs).
+const WORKER_CSP = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'";
+const isWorkerAsset = p => p === '/js/py-worker.mjs' || p.startsWith('/pyodide/');
+
 function headers(req, res, next) {
   res.set({
-    'Content-Security-Policy': CSP,
+    'Content-Security-Policy': isWorkerAsset(req.path) ? WORKER_CSP : CSP,
     'X-Content-Type-Options': 'nosniff',
     'X-Frame-Options': 'DENY',
     'Referrer-Policy': 'strict-origin-when-cross-origin',
@@ -61,4 +72,4 @@ function csrf(req, res, next) {
 // Pages that show personal data must never be stored by shared caches or the browser's back-forward cache on a shared PC.
 function noStore(req, res, next) { res.set('Cache-Control', 'no-store'); next(); }
 
-module.exports = { headers, parseCookies, csrf, noStore, CSP };
+module.exports = { headers, parseCookies, csrf, noStore, CSP, WORKER_CSP };

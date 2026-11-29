@@ -102,7 +102,7 @@ async function getPublishedBySlug(slug, locale = 'en') {
 async function hydrate(course, locale, { publicOnly }) {
   const [translations, modules, plans, instructors, cohorts, faqs] = await Promise.all([
     db.many(`select * from academy.course_translations where course_id = $1`, [course.id]),
-    db.many(`select * from academy.course_modules where course_id = $1 order by position`, [course.id]),
+    db.many(`select * from academy.course_modules where course_id = $1 ${publicOnly ? `and status = 'published'` : ''} order by position`, [course.id]),
     db.many(`select * from academy.course_price_plans where course_id = $1 ${publicOnly ? 'and is_active' : ''} order by kind desc`, [course.id]),
     db.many(
       `select u.id, u.full_name, ci.role, ip.headline_en, ip.headline_am, ip.bio_en, ip.bio_am, ip.photo_url, coalesce(ip.is_public, false) as is_public
@@ -193,19 +193,7 @@ async function save(q, id, v, userId) {
     }
   }
 
-  // Curriculum: matched by position so module ids stay stable (Phase 2 lessons will hang off them).
-  const existing = await q.many(`select id, position from academy.course_modules where course_id = $1 order by position`, [courseId]);
-  for (const [i, m] of v.modules.entries()) {
-    const pos = i + 1, have = existing.find(e => e.position === pos);
-    if (have) {
-      await q.query(`update academy.course_modules set title_en = $2, summary_en = $3, title_am = $4, summary_am = $5 where id = $1`,
-        [have.id, m.title_en, m.summary_en, m.title_am, m.summary_am]);
-    } else {
-      await q.query(`insert into academy.course_modules (course_id, position, title_en, summary_en, title_am, summary_am) values ($1, $2, $3, $4, $5, $6)`,
-        [courseId, pos, m.title_en, m.summary_en, m.title_am, m.summary_am]);
-    }
-  }
-  await q.query(`delete from academy.course_modules where course_id = $1 and position > $2`, [courseId, v.modules.length]);
+  // Curriculum (modules and lessons) is managed by the content builder (services/curriculum.js).
   return courseId;
 }
 

@@ -14,7 +14,7 @@ const baseCourse = {
   en_objectives: 'Clean data\nMake charts', en_prerequisites: 'A laptop',
   am_title: 'የዳታ መሰረታዊያን', am_summary: 'ለጀማሪዎች ስፕሬድሺትና ዳታ።',
   monthly_amount: '900', full_amount: '1600', full_months: '2',
-  modules_en: 'Week 1: Sheets | Getting around\nWeek 2: Charts | Visualising data', modules_am: 'ሳምንት 1 | መግቢያ',
+
 };
 
 test('the three initial programs are published from the database', async () => {
@@ -42,8 +42,9 @@ test('admin creates a course as a draft, which stays hidden until published', as
   assert.deepEqual(row.languages, ['en', 'am']);
   const plans = await h.db.many(`select kind, amount, months from academy.course_price_plans where course_id = $1 order by kind`, [id]);
   assert.deepEqual(plans.map(p => [p.kind, p.amount, p.months]), [['full_course', '1600.00', 2], ['monthly', '900.00', null]]);
-  const mods = await h.db.many(`select title_en, summary_en, title_am from academy.course_modules where course_id = $1 order by position`, [id]);
-  assert.deepEqual(mods.map(m => [m.title_en, m.summary_en, m.title_am]), [['Week 1: Sheets', 'Getting around', 'ሳምንት 1'], ['Week 2: Charts', 'Visualising data', null]]);
+  // Since Phase 2, modules are managed only by the content builder: the course form never creates or deletes them.
+  const mods = await h.db.many(`select id from academy.course_modules where course_id = $1`, [id]);
+  assert.equal(mods.length, 0);
 
   const visitor = new h.Browser(app.base);
   assert.equal((await visitor.get('/en/courses/data-basics')).status, 404);

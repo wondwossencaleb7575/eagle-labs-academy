@@ -4,6 +4,11 @@ const config = require('../config');
 const auth = require('../services/auth');
 const courses = require('../services/courses');
 const enrollments = require('../services/enrollments');
+const access = require('../services/access');
+const curriculum = require('../services/curriculum');
+const assignments = require('../services/assignments');
+const classes = require('../services/classes');
+const db = require('../db');
 const users = require('../services/users');
 const mailer = require('../services/mailer');
 const ratelimit = require('../services/ratelimit');
@@ -22,7 +27,30 @@ router.get('/dashboard', requireUser, async (req, res) => {
   const roles = req.user.roles;
   if (!roles.includes('student')) return res.redirect(res.locals.href(roles.includes('admin') ? '/admin' : '/teach'));
   const apps = await enrollments.forUser(req.user.id);
-  res.page('pages/student/dashboard', { title: res.locals.t('dashboard.title'), apps, nav: 'dashboard' }, { layout: 'layouts/app' });
+  const learning = await access.learningEnrollments(req.user.id);
+  for (const c of learning) c.progress = await curriculum.progress(c.enrollment_id, c.course_id);
+  const cohortIds = learning.filter(c => c.status === 'active').map(c => c.cohort_id);
+  const [upcoming, announcements, recent] = await Promise.all([
+    classes.upcomingFor(cohortIds, { limit: 4 }),
+    classes.announcementsForStudent(req.user.id, { limit: 4 }),
+    curriculum.recentLessons(req.user.id, 4),
+  ]);
+  // Work that needs attention: published assignments not yet submitted (or sent back for revision), soonest first.
+  const todo = [];
+  for (const c of learning.filter(x => x.status === 'active')) {
+    const list = await assignments.forStudent({ id: c.enrollment_id, cohort_id: c.cohort_id, course_id: c.course_id });
+    for (const a of list) if (!a.submission_status || a.submission_status === 'revision_requested') todo.push({ ...a, slug: c.slug });
+  }
+  todo.sort((x, y) => (x.due_at ? new Date(x.due_at) : Infinity) - (y.due_at ? new Date(y.due_at) : Infinity));
+  const week = await db.one(
+    `select (select count(*) from academy.lesson_progress p join academy.enrollments e on e.id = p.enrollment_id where e.user_id = $1 and p.completed_at > now() - interval '7 days')::int as lessons,
+            (select count(*) from academy.submissions s where s.user_id = $1 and s.submitted_at > now() - interval '7 days')::int as submissions,
+            (select count(*) from academy.exercise_attempts a where a.user_id = $1 and a.submitted_at > now() - interval '7 days')::int as exercises`, [req.user.id]);
+  const feedback = await db.many(
+    `select s.id, s.status, s.assignment_id, a.title_en, a.title_am, c.slug, g.score, a.max_score, g.graded_at from academy.submissions s
+       join academy.grades g on g.submission_id = s.id join academy.assignments a on a.id = s.assignment_id join academy.courses c on c.id = a.course_id
+      where s.user_id = $1 and s.status in ('graded', 'revision_requested') order by g.graded_at desc limit 3`, [req.user.id]);
+  res.page('pages/student/dashboard', { title: res.locals.t('dashboard.title'), apps, learning, upcoming, announcements, recent, todo: todo.slice(0, 6), week, feedback, nav: 'dashboard' }, { layout: 'layouts/app' });
 });
 
 // ---------------------------------------------------------------- applying

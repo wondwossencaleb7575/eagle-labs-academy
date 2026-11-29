@@ -12,12 +12,24 @@
     "migrate": "node --env-file-if-exists=.env scripts/migrate.js",
     "create-admin": "node --env-file-if-exists=.env scripts/create-admin.js",
     "test": "node --test --test-concurrency=1 \"tests/*.test.js\"",
-    "test:ui": "node --test --test-concurrency=1 \"tests/ui/*.test.js\""
+    "test:ui": "node --test --test-concurrency=1 \"tests/ui/*.test.js\"",
+    "build:editor": "esbuild client/editor.js --bundle --minify --format=iife --target=es2019 --outfile=public/js/editor.bundle.js --legal-comments=eof"
   },
   "dependencies": {
+    "busboy": "^1.6.0",
     "ejs": "^7.0.2",
     "express": "^5.3.0",
     "nodemailer": "^10.6.1",
     "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-python": "^6.2.1",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.2",
+    "@lezer/highlight": "^1.2.5",
+    "codemirror": "^6.0.2",
+    "esbuild": "^0.28.2"
   }
 }

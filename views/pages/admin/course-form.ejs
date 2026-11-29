@@ -84,9 +84,8 @@
 
     <section class="card form">
       <h2 class="card__title"><%= t('course.curriculum') %></h2>
-      <p class="hint"><%= t('admin.courses.modules_hint') %></p>
-      <%- include('/partials/field', { form, name: 'modules_en', label: t('admin.courses.modules_en'), type: 'textarea', rows: 8, optional: true }) %>
-      <%- include('/partials/field', { form, name: 'modules_am', label: t('admin.courses.modules_am'), type: 'textarea', rows: 8, optional: true }) %>
+      <p class="muted small"><%= t('admin.courses.curriculum_in_builder') %></p>
+      <% if (isEdit) { %><a class="btn btn--sm" href="<%= href(`/teach/courses/${course.id}`) %>"><%- icon('layers', 'icon--sm') %><%= t('builder.open') %></a><% } %>
     </section>
 
     <div class="form-actions"><button class="btn btn--primary btn--lg" type="submit"><%= isEdit ? t('common.save_changes') : t('admin.courses.create') %></button><a class="btn btn--ghost" href="<%= href('/admin/courses') %>"><%= t('common.cancel') %></a></div>

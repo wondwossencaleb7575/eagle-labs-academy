@@ -14,3 +14,5 @@ const stop = signal => {
 };
 process.on('SIGTERM', () => stop('SIGTERM'));
 process.on('SIGINT', () => stop('SIGINT'));
+// Last line of defence: log, never crash, on a stray rejected promise.
+process.on('unhandledRejection', err => console.error(JSON.stringify({ level: 'error', msg: 'unhandled rejection', err: String(err && err.message || err) })));

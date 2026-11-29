@@ -19,18 +19,29 @@ const PUBLIC = path.join(__dirname, '..', 'public');
 
 const log = (level, msg, extra = {}) => console[level === 'error' ? 'error' : 'log'](JSON.stringify({ level, msg, ...extra }));
 
+// res.page(view, data, { status, layout }) renders a page inside a layout.
+// It never rejects: a rendering error is passed to the error handler (which shows the error page), so one broken
+// template can never crash the process with an unhandled promise rejection. If the error page itself fails to
+// render, a plain-text answer is sent instead (`raw: true` is used by the error handler for that).
 function renderer(req, res) {
-  return async (view, data = {}, { status = 200, layout = 'layouts/site' } = {}) => {
-    const locals = { ...res.locals, ...data };
-    const opts = { cache: config.isProd, root: VIEWS, views: [VIEWS] };
-    const body = await ejs.renderFile(path.join(VIEWS, `${view}.ejs`), locals, opts);
-    const html = layout ? await ejs.renderFile(path.join(VIEWS, `${layout}.ejs`), { ...locals, body }, opts) : body;
-    res.status(status).type('html').send(html);
+  return async (view, data = {}, { status = 200, layout = 'layouts/site', raw = false } = {}) => {
+    try {
+      const locals = { ...res.locals, ...data };
+      const opts = { cache: config.isProd, root: VIEWS, views: [VIEWS] };
+      const body = await ejs.renderFile(path.join(VIEWS, `${view}.ejs`), locals, opts);
+      const html = layout ? await ejs.renderFile(path.join(VIEWS, `${layout}.ejs`), { ...locals, body }, opts) : body;
+      res.status(status).type('html').send(html);
+    } catch (err) {
+      if (raw) throw err;
+      if (res.headersSent) return;
+      if (typeof req.next === 'function') req.next(err);
+      else res.status(500).type('text').send('Server error');
+    }
   };
 }
 
 function localeContext(lang) {
-  return (req, res, next) => {
+  return async (req, res, next) => {
     req.lang = lang;
     Object.assign(res.locals, helpers(lang));
     res.locals.lang = lang;
@@ -47,6 +58,10 @@ function localeContext(lang) {
     res.locals.config = { contactEmail: config.contactEmail, requireEmailVerification: config.requireEmailVerification };
     if ((req.cookies || {}).lang !== lang) res.append('Set-Cookie', `lang=${lang}; Path=/; Max-Age=31536000; SameSite=Lax${config.isProd ? '; Secure' : ''}`);
     res.page = renderer(req, res);
+    res.locals.unread = 0;
+    if (req.user) {
+      try { res.locals.unread = await require('./services/notifications').unreadCount(req.user.id); } catch { res.locals.unread = 0; }
+    }
     next();
   };
 }
@@ -71,7 +86,8 @@ function createApp() {
     if (!config.cronSecret || !safeEqual(auth, `Bearer ${config.cronSecret}`)) return res.status(401).json({ ok: false });
     await authService.cleanup();
     await ratelimit.cleanup();
-    res.set('Cache-Control', 'no-store').json({ ok: true });
+    const reminders = await require('./services/reminders').sendDeadlineReminders();
+    res.set('Cache-Control', 'no-store').json({ ok: true, reminders });
   });
 
   app.use(security.parseCookies);
@@ -89,7 +105,7 @@ function createApp() {
   // eslint-disable-next-line no-unused-vars
   app.use(async (err, req, res, next) => {
     const lang = req.lang || preferredLocale(req);
-    if (!res.page) { Object.assign(res.locals, helpers(lang)); localeContext(lang)(req, res, () => {}); }
+    if (!res.page) { Object.assign(res.locals, helpers(lang)); await localeContext(lang)(req, res, () => {}); }
     let status = 500, key = 'errors.server', vars = {};
     if (err instanceof AppError) ({ status, key, vars } = err);
     else if (err.type === 'entity.too.large') { status = 413; key = 'errors.too_large'; }
@@ -105,7 +121,7 @@ function createApp() {
     if (status === 401) key = 'errors.sign_in_required';
     if (res.headersSent) return;
     try {
-      await res.page('pages/error', { status, message: translate(lang, key, vars), title: translate(lang, `errors.title_${status}`) }, { status });
+      await res.page('pages/error', { status, message: translate(lang, key, vars), title: translate(lang, `errors.title_${status}`) }, { status, raw: true });
     } catch (renderErr) {
       log('error', 'error page failed', { err: renderErr.message });
       res.status(status).type('text').send(translate(lang, key, vars));
