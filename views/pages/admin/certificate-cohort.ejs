@@ -1,0 +1,18 @@
+<a class="back-link" href="<%= href('/admin/certificates') %>"><%- icon('arrow-left', 'icon--sm') %><%= t('admin.certificates.title') %></a>
+<div class="page-title"><div><h1><%= cohort.name %></h1><p><%= cohort.course_title %></p></div>
+  <a class="btn" href="<%= href(`/admin/certificates/rules/${cohort.course_id}`) %>"><%- icon('settings', 'icon--sm') %><%= t('admin.certificates.rules') %></a></div>
+<p class="small muted mb-5"><%= t('admin.certificates.rules_summary', { lessons: rules.min_lessons_pct, assignments: rules.min_assignments_pct, exercises: rules.min_exercises_pct, attendance: rules.min_attendance_pct }) %><% if (rules.min_score_pct != null) { %> · <%= t('admin.certificates.rules_score', { score: rules.min_score_pct }) %><% } %></p>
+<% if (rows.length) { %>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th><%= t('admin.certificates.student') %></th><th><%= t('admin.certificates.progress') %></th><th><%= t('common.status') %></th><th></th></tr></thead>
+    <tbody><% for (const e of rows) { %><tr>
+      <td><%= e.full_name %><span class="cell-sub break"><%= e.email %></span></td>
+      <td><%- include('/partials/cert-criteria', { evaluation: e.evaluation }) %></td>
+      <td><%- e.certificate ? badge('valid', t('certificates.valid')) : e.evaluation.eligible ? badge('eligible', t('admin.certificates.eligible')) : badge('not_eligible', t('admin.certificates.not_eligible')) %></td>
+      <td class="nowrap"><% if (e.certificate) { %><a class="btn btn--sm" href="<%= href(`/admin/certificates/${e.certificate.id}`) %>"><%= e.certificate.serial %></a>
+        <% } else if (e.evaluation.eligible) { %><form method="post" action="<%= href(`/admin/certificates/issue/${e.id}`) %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn--primary btn--sm" type="submit" data-confirm="<%= t('admin.certificates.confirm_issue', { name: e.full_name }) %>"><%- icon('award', 'icon--sm') %><%= t('admin.certificates.issue') %></button></form><% } %></td>
+    </tr><% } %></tbody>
+  </table></div>
+<% } else { %>
+  <div class="empty"><span class="icon-tile"><%- icon('users') %></span><h3><%= t('admin.certificates.no_students') %></h3></div>
+<% } %>

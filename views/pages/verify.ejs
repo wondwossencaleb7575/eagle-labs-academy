@@ -1,0 +1,30 @@
+<section class="section">
+  <div class="container verify-card stack stack--lg">
+    <div class="stack stack--sm">
+      <span class="eyebrow"><%= t('certificates.verify_eyebrow') %></span>
+      <h1 class="h2"><%= t('certificates.verify_title') %></h1>
+      <p class="muted"><%= t('certificates.verify_intro') %></p>
+    </div>
+    <form class="form flex-row" method="get" action="<%= href('/verify') %>">
+      <label class="sr-only" for="vid"><%= t('certificates.id') %></label>
+      <input class="input mono field--grow" id="vid" name="id" value="<%= input %>" placeholder="EL-XXXX-XXXX-XXXX" maxlength="80" autocomplete="off" spellcheck="false">
+      <button class="btn btn--primary" type="submit"><%= t('certificates.verify_button') %></button>
+    </form>
+    <% if (searched && !result) { %>
+      <div class="verify-result verify-result--revoked"><h2 class="h4"><%= t('certificates.not_found') %></h2><p class="small muted"><%= t('certificates.not_found_text') %></p></div>
+    <% } else if (result) { %>
+      <div class="verify-result verify-result--<%= result.valid ? 'valid' : 'revoked' %>">
+        <%- result.valid ? badge('valid', t('certificates.valid')) : badge('revoked', t('certificates.revoked')) %>
+        <h2 class="h3"><%= result.student_name %></h2>
+        <p><%= t('certificates.completed_course', { course: result.course_title }) %></p>
+        <dl class="dl mt-3">
+          <dt><%= t('certificates.id') %></dt><dd class="mono"><%= result.serial %></dd>
+          <dt><%= t('certificates.completed') %></dt><dd><%= date(result.completed_on) %></dd>
+          <dt><%= t('certificates.issued') %></dt><dd><%= date(result.issued_at) %></dd>
+          <% if (!result.valid) { %><dt><%= t('certificates.revoked') %></dt><dd><%= date(result.revoked_at) %></dd><% } %>
+        </dl>
+        <% if (!result.valid) { %><p class="small accent"><%= t('certificates.revoked_text') %></p><% } %>
+      </div>
+    <% } %>
+  </div>
+</section>

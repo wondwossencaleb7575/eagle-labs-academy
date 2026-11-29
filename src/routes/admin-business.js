@@ -6,6 +6,7 @@ const db = require('../db');
 const payments = require('../services/payments');
 const settings = require('../services/settings');
 const providers = require('../services/providers');
+const certificates = require('../services/certificates');
 const storage = require('../services/storage');
 const documents = require('../services/documents');
 const { audit } = require('../services/audit');
@@ -13,7 +14,7 @@ const { Form, clean, isUuid, page: pageNum } = require('../lib/validate');
 const { AppError, notFound } = require('../lib/errors');
 
 const router = express.Router();
-for (const p of ['pid', 'mid']) router.param(p, (req, res, next, id) => (isUuid(id) ? next() : next(notFound())));
+for (const p of ['pid', 'mid', 'cid', 'eid', 'courseId', 'cohortId']) router.param(p, (req, res, next, id) => (isUuid(id) ? next() : next(notFound())));
 
 const app = (view, data, status = 200) => [`pages/admin/${view}`, data, { layout: 'layouts/app', status }];
 const back = (res, path) => res.redirect(303, res.locals.href(`/admin${path}`));
@@ -172,6 +173,76 @@ router.post('/settings/:group', async (req, res) => {
   const changed = await settings.save(req.user, values, { audit, req });
   res.flash('success', Object.keys(changed).length ? 'admin.settings.saved' : 'admin.settings.unchanged');
   back(res, `/settings?group=${group}`);
+});
+
+// ---------------------------------------------------------------- certificates
+const courseOptions = () => db.many(`select c.id, t.title from academy.courses c join academy.course_translations t on t.course_id = c.id and t.locale = 'en' order by t.title`);
+
+router.get('/certificates', async (req, res) => {
+  const filters = { q: clean(req.query.q).slice(0, 80), courseId: isUuid(req.query.course) ? req.query.course : '', state: ['valid', 'revoked'].includes(req.query.state) ? req.query.state : '' };
+  const page = pageNum(req.query.page);
+  const [rows, courseList, cohortList] = await Promise.all([certificates.adminList({ ...filters, page }), courseOptions(),
+    db.many(`select co.id, co.name, t.title from academy.cohorts co join academy.course_translations t on t.course_id = co.course_id and t.locale = 'en'
+             where co.status <> 'cancelled' order by co.starts_on desc nulls last limit 100`)]);
+  res.page(...app('certificates', { title: res.locals.t('admin.certificates.title'), rows: rows.slice(0, 30), hasNext: rows.length > 30, page, filters, courseList, cohortList, nav: 'admin-certificates' }));
+});
+
+router.get('/certificates/cohort/:cohortId', async (req, res) => {
+  const cohort = await db.one(`select co.*, t.title as course_title from academy.cohorts co join academy.course_translations t on t.course_id = co.course_id and t.locale = 'en' where co.id = $1`, [req.params.cohortId]);
+  if (!cohort) throw notFound();
+  const [rows, rules] = await Promise.all([certificates.cohortReport(cohort.id), certificates.rules(cohort.course_id)]);
+  res.page(...app('certificate-cohort', { title: cohort.name, cohort, rows, rules, nav: 'admin-certificates' }));
+});
+
+router.post('/certificates/issue/:eid', async (req, res) => {
+  const e = await db.one(`select cohort_id from academy.enrollments where id = $1`, [req.params.eid]);
+  if (!e) throw notFound();
+  await attempt(res, `/certificates/cohort/${e.cohort_id}`, async () => {
+    const c = await certificates.issue(req.user, req.params.eid);
+    await audit(null, req, 'certificate.issue', 'certificate', c.id, { serial: c.serial, enrollment: req.params.eid });
+    res.flash('success', 'admin.certificates.issued', { serial: c.serial });
+  });
+});
+
+router.get('/certificates/rules/:courseId', async (req, res) => {
+  const course = await db.one(`select c.id, t.title from academy.courses c join academy.course_translations t on t.course_id = c.id and t.locale = 'en' where c.id = $1`, [req.params.courseId]);
+  if (!course) throw notFound();
+  const r = await certificates.rules(course.id);
+  res.page(...app('certificate-rules', { title: course.title, course, form: { values: r, errors: {} }, nav: 'admin-certificates' }));
+});
+router.post('/certificates/rules/:courseId', async (req, res) => {
+  const course = await db.one(`select c.id, t.title from academy.courses c join academy.course_translations t on t.course_id = c.id and t.locale = 'en' where c.id = $1`, [req.params.courseId]);
+  if (!course) throw notFound();
+  const f = new Form(req.body);
+  for (const k of ['min_lessons_pct', 'min_assignments_pct', 'min_exercises_pct', 'min_attendance_pct']) f.int(k, { required: true, min: 0, max: 100 });
+  f.int('min_score_pct', { min: 0, max: 100 });
+  f.bool('requires_approval');
+  f.text('signatory_name', { max: 120 }); f.text('signatory_title', { max: 120 });
+  if (!f.ok) return res.page(...app('certificate-rules', { title: course.title, course, form: f, nav: 'admin-certificates' }, 422));
+  const before = await certificates.rules(course.id);
+  await certificates.saveRules(req.user, course.id, f.values);
+  await audit(null, req, 'certificate.rules', 'course', course.id, { from: before, to: f.values });
+  res.flash('success', 'builder.saved');
+  back(res, `/certificates/rules/${course.id}`);
+});
+
+router.get('/certificates/:cid', async (req, res) => {
+  const c = await certificates.get(req.params.cid);
+  res.page(...app('certificate', { title: c.serial, c, verifyUrl: certificates.verifyUrl(c), nav: 'admin-certificates' }));
+});
+router.post('/certificates/:cid/revoke', (req, res) => attempt(res, `/certificates/${req.params.cid}`, async () => {
+  const f = new Form(req.body);
+  const reason = f.text('reason', { required: true, min: 3, max: 1000, multiline: true });
+  if (!f.ok) throw new AppError(400, 'certificates.reason_required');
+  const c = await certificates.revoke(req.user, req.params.cid, reason);
+  await audit(null, req, 'certificate.revoke', 'certificate', c.id, { serial: c.serial, reason });
+  res.flash('success', 'admin.certificates.revoked');
+}));
+router.get('/certificates/:cid/certificate.pdf', async (req, res) => {
+  const c = await certificates.get(req.params.cid);
+  const pdf = await documents.certificatePdf(c, await settings.all(), certificates.verifyUrl(c));
+  res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="certificate-${c.serial}.pdf"` });
+  res.send(pdf);
 });
 
 module.exports = router;

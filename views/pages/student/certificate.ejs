@@ -1,0 +1,17 @@
+<a class="back-link" href="<%= href('/certificates') %>"><%- icon('arrow-left', 'icon--sm') %><%= t('certificates.title') %></a>
+<div class="page-title"><div><h1><%= c.course_title %></h1><p><%= c.student_name %> · <%= c.serial %></p></div><%- c.revoked_at ? badge('revoked', t('certificates.revoked')) : badge('valid', t('certificates.valid')) %></div>
+<div class="panel-grid">
+  <section class="card">
+    <dl class="dl">
+      <dt><%= t('certificates.id') %></dt><dd class="mono"><%= c.serial %></dd>
+      <dt><%= t('certificates.completed') %></dt><dd><%= date(c.completed_on) %></dd>
+      <dt><%= t('certificates.issued') %></dt><dd><%= date(c.issued_at) %></dd>
+      <dt><%= t('certificates.verify_link') %></dt><dd class="break"><a href="<%= verifyUrl %>"><%= verifyUrl %></a></dd>
+      <% if (c.revoked_at) { %><dt><%= t('certificates.revoked') %></dt><dd><%= date(c.revoked_at) %> · <%= c.revocation_reason %></dd><% } %>
+    </dl>
+  </section>
+  <aside class="stack">
+    <a class="btn btn--primary btn--block" href="<%= href(`/certificates/${c.id}/certificate.pdf`) %>"><%- icon('download') %><%= t('certificates.download') %></a>
+    <p class="xsmall subtle"><%= t('certificates.share_hint') %></p>
+  </aside>
+</div>

@@ -1,0 +1,20 @@
+<% const v = form.values, e = form.errors; %>
+<a class="back-link" href="<%= href('/admin/certificates') %>"><%- icon('arrow-left', 'icon--sm') %><%= t('admin.certificates.title') %></a>
+<div class="page-title"><div><h1><%= t('admin.certificates.rules') %></h1><p><%= course.title %></p></div></div>
+<form class="card form stack" method="post" action="<%= href(`/admin/certificates/rules/${course.id}`) %>" novalidate>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <p class="small muted"><%= t('admin.certificates.rules_help') %></p>
+  <div class="form-row form-row--2">
+    <% for (const k of ['min_lessons_pct', 'min_assignments_pct', 'min_exercises_pct', 'min_attendance_pct']) { %>
+      <div class="field<%= e[k] ? ' has-error' : '' %>"><label for="<%= k %>"><%= t(`admin.certificates.${k}`) %> (%)</label><input class="input" id="<%= k %>" name="<%= k %>" type="number" min="0" max="100" value="<%= v[k] ?? '' %>"><% if (e[k]) { %><p class="error-text"><%= t(e[k]) %></p><% } %></div>
+    <% } %>
+  </div>
+  <div class="field<%= e.min_score_pct ? ' has-error' : '' %>"><label for="min_score_pct"><%= t('admin.certificates.min_score_pct') %> (%) <span class="optional">(<%= t('common.optional') %>)</span></label><input class="input" id="min_score_pct" name="min_score_pct" type="number" min="0" max="100" value="<%= v.min_score_pct ?? '' %>"><p class="hint"><%= t('admin.certificates.min_score_hint') %></p></div>
+  <label class="check"><input type="checkbox" name="requires_approval" value="on"<% if (v.requires_approval) { %> checked<% } %>><span><%= t('admin.certificates.requires_approval') %></span></label>
+  <div class="form-row form-row--2">
+    <div class="field"><label for="signatory_name"><%= t('settings.certificates.signatory_name') %> <span class="optional">(<%= t('common.optional') %>)</span></label><input class="input" id="signatory_name" name="signatory_name" maxlength="120" value="<%= v.signatory_name || '' %>"></div>
+    <div class="field"><label for="signatory_title"><%= t('settings.certificates.signatory_title') %> <span class="optional">(<%= t('common.optional') %>)</span></label><input class="input" id="signatory_title" name="signatory_title" maxlength="120" value="<%= v.signatory_title || '' %>"></div>
+  </div>
+  <p class="hint"><%= t('admin.certificates.signatory_hint') %></p>
+  <div class="form-actions"><button class="btn btn--primary" type="submit"><%= t('common.save') %></button></div>
+</form>

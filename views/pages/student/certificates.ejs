@@ -1,0 +1,30 @@
+<div class="page-title"><div><h1><%= t('certificates.title') %></h1><p><%= t('certificates.subtitle') %></p></div></div>
+<% if (!rows.length) { %>
+  <div class="empty"><span class="icon-tile"><%- icon('award') %></span><h3><%= t('certificates.none') %></h3><p><%= t('certificates.none_text') %></p></div>
+<% } else { %>
+  <div class="stack stack--lg">
+    <% for (const e of rows) { const c = e.certificate; %>
+      <section class="card stack">
+        <div class="flex-between">
+          <div><h2 class="card__title"><%= lang === 'am' ? e.course_title_am : e.course_title_en %></h2><p class="xsmall subtle"><%= e.cohort_name %></p></div>
+          <% if (c && !c.revoked_at) { %><%- badge('valid', t('certificates.valid')) %><% } else if (c) { %><%- badge('revoked', t('certificates.revoked')) %><% } %>
+        </div>
+        <% if (c && !c.revoked_at) { %>
+          <p class="small"><%= t('certificates.issued_on', { date: date(c.issued_at), serial: c.serial }) %></p>
+          <div class="flex-row">
+            <a class="btn btn--primary" href="<%= href(`/certificates/${c.id}/certificate.pdf`) %>"><%- icon('download', 'icon--sm') %><%= t('certificates.download') %></a>
+            <a class="btn" href="<%= href(`/certificates/${c.id}`) %>"><%= t('certificates.details') %></a>
+          </div>
+        <% } else { %>
+          <% if (c) { %><p class="small accent"><%= t('certificates.was_revoked', { reason: c.revocation_reason }) %></p><% } %>
+          <p class="small muted"><%= e.evaluation.eligible ? (e.evaluation.rules.requires_approval ? t('certificates.eligible_wait') : t('certificates.eligible_claim')) : t('certificates.progress_intro') %></p>
+          <%- include('/partials/cert-criteria', { evaluation: e.evaluation }) %>
+          <% if (e.evaluation.eligible && !e.evaluation.rules.requires_approval) { %>
+            <form method="post" action="<%= href(`/certificates/claim/${e.id}`) %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button class="btn btn--primary" type="submit"><%- icon('award', 'icon--sm') %><%= t('certificates.claim') %></button></form>
+          <% } %>
+        <% } %>
+      </section>
+    <% } %>
+  </div>
+<% } %>

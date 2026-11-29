@@ -34,6 +34,18 @@ function write(doc, text, x, y, { size = 10, color = C.text, font = 'sans', ...o
   const runs = s.split(RUNS).filter(r => r !== '');
   doc.fontSize(size).fillColor(color);
   if (runs.length <= 1) { doc.font(fontFor(s, font)).text(s, x, y, { lineBreak: true, ...o }); return; }
+  if (o.align === 'center' || o.align === 'right') {
+    // Single line: measure each run in its own font, then place them side by side.
+    const widths = runs.map(r => doc.font(fontFor(r, font)).widthOfString(r));
+    const total = widths.reduce((a, b) => a + b, 0);
+    const box = o.width || (doc.page.width - x);
+    let cx = o.align === 'center' ? x + (box - total) / 2 : x + box - total;
+    runs.forEach((r, i) => {
+      doc.font(fontFor(r, font)).text(r, cx, y, { lineBreak: false, link: o.link });
+      cx += widths[i];
+    });
+    return;
+  }
   runs.forEach((r, i) => {
     doc.font(fontFor(r, font));
     const last = i === runs.length - 1;
@@ -172,7 +184,7 @@ async function certificatePdf(c, s, verifyUrl) {
 
   if (c.revoked_at) {
     doc.save().rotate(-18, { origin: [W / 2, H / 2] });
-    write(doc, 'REVOKED', 0, H / 2 - 40, { size: 90, color: C.bad, width: W, align: 'center', opacity: 0.25 });
+    doc.font('sans').fontSize(90).fillColor(C.bad, 0.22).text('REVOKED', 0, H / 2 - 40, { width: W, align: 'center' });
     doc.restore();
   }
   return toBuffer(doc);

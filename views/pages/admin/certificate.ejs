@@ -1,0 +1,29 @@
+<a class="back-link" href="<%= href('/admin/certificates') %>"><%- icon('arrow-left', 'icon--sm') %><%= t('admin.certificates.title') %></a>
+<div class="page-title"><div><h1><%= c.student_name %></h1><p><%= c.course_title %> · <span class="mono"><%= c.serial %></span></p></div><%- c.revoked_at ? badge('revoked', t('certificates.revoked')) : badge('valid', t('certificates.valid')) %></div>
+<div class="panel-grid">
+  <div class="stack stack--lg">
+    <section class="card"><dl class="dl">
+      <dt><%= t('certificates.completed') %></dt><dd><%= date(c.completed_on) %></dd>
+      <dt><%= t('certificates.issued') %></dt><dd><%= datetime(c.issued_at) %></dd>
+      <dt><%= t('admin.certificates.signatory') %></dt><dd><%= [c.signatory_name, c.signatory_title].filter(Boolean).join(', ') || '—' %></dd>
+      <dt><%= t('certificates.verify_link') %></dt><dd class="break"><a href="<%= verifyUrl %>"><%= verifyUrl %></a></dd>
+      <% if (c.revoked_at) { %><dt><%= t('certificates.revoked') %></dt><dd><%= datetime(c.revoked_at) %> · <%= c.revocation_reason %></dd><% } %>
+    </dl></section>
+    <% if (c.evidence && c.evidence.criteria) { %><section class="card"><h2 class="card__title mb-4"><%= t('admin.certificates.evidence') %></h2>
+      <ul class="check-list"><% for (const k of c.evidence.criteria) { %><li class="check-list__pass"><span class="check-list__name"><%= t(`admin.certificates.crit_${k.name}`) %></span><span><%= k.value %>% / <%= k.required %>%</span></li><% } %></ul></section><% } %>
+    <section class="card"><h2 class="card__title mb-4"><%= t('admin.payments.history') %></h2>
+      <ol class="history"><% for (const ev of c.events) { %><li><div><strong><%= t(`admin.certificates.event_${ev.action}`) %></strong><div class="when"><%= datetime(ev.created_at) %><% if (ev.actor_name) { %> · <%= ev.actor_name %><% } %></div><% if (ev.note) { %><p class="quote mt-2"><%= ev.note %></p><% } %></div></li><% } %></ol></section>
+  </div>
+  <aside class="stack stack--lg">
+    <a class="btn btn--block" href="<%= href(`/admin/certificates/${c.id}/certificate.pdf`) %>"><%- icon('download') %><%= t('certificates.download') %></a>
+    <% if (!c.revoked_at) { %>
+      <form class="card form stack" method="post" action="<%= href(`/admin/certificates/${c.id}/revoke`) %>">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <h2 class="card__title"><%= t('admin.certificates.revoke_title') %></h2>
+        <p class="xsmall muted"><%= t('admin.certificates.revoke_help') %></p>
+        <div class="field"><label for="rr"><%= t('admin.payments.refund_reason') %></label><textarea class="textarea" id="rr" name="reason" rows="3" maxlength="1000" required></textarea></div>
+        <button class="btn btn--danger btn--block" type="submit" data-confirm="<%= t('admin.certificates.confirm_revoke') %>"><%= t('admin.certificates.revoke') %></button>
+      </form>
+    <% } %>
+  </aside>
+</div>

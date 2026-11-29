@@ -1,0 +1,6 @@
+<%# Eligibility criteria list. Params: evaluation %>
+<ul class="flex-row">
+  <% for (const c of evaluation.criteria) { %>
+    <li class="cert-check cert-check--<%= c.ok ? 'ok' : 'no' %>" title="<%= c.detail %>"><%- icon(c.ok ? 'check-circle' : 'clock', 'icon--sm') %><%= t(`certificates.criterion_${c.name}`, { value: c.value, required: c.required }) %></li>
+  <% } %>
+</ul>

@@ -1,0 +1,28 @@
+<div class="page-title"><div><h1><%= t('admin.certificates.title') %></h1><p><%= t('admin.certificates.subtitle') %></p></div></div>
+<section class="card mb-6 stack">
+  <h2 class="card__title"><%= t('admin.certificates.issue_title') %></h2>
+  <p class="small muted"><%= t('admin.certificates.issue_help') %></p>
+  <div class="flex-row"><% for (const co of cohortList.slice(0, 12)) { %><a class="btn btn--sm" href="<%= href(`/admin/certificates/cohort/${co.id}`) %>"><%= co.name %></a><% } %></div>
+  <div class="flex-row"><span class="xsmall subtle"><%= t('admin.certificates.rules_link') %></span><% for (const c of courseList) { %><a class="xsmall" href="<%= href(`/admin/certificates/rules/${c.id}`) %>"><%= c.title %></a><% } %></div>
+</section>
+<form class="toolbar" method="get" action="<%= href('/admin/certificates') %>" data-autosubmit>
+  <div class="field field--grow"><label for="q"><%= t('common.search') %></label><div class="search-input"><%- icon('search') %><input class="input" id="q" name="q" type="search" value="<%= filters.q %>" placeholder="<%= t('admin.certificates.search_placeholder') %>"></div></div>
+  <div class="field"><label for="course"><%= t('admin.applications.course') %></label><select class="select" id="course" name="course"><option value=""><%= t('catalog.all') %></option><% for (const c of courseList) { %><option value="<%= c.id %>"<% if (filters.courseId === c.id) { %> selected<% } %>><%= c.title %></option><% } %></select></div>
+  <div class="field"><label for="state"><%= t('common.status') %></label><select class="select" id="state" name="state"><option value=""><%= t('catalog.all') %></option><option value="valid"<% if (filters.state === 'valid') { %> selected<% } %>><%= t('certificates.valid') %></option><option value="revoked"<% if (filters.state === 'revoked') { %> selected<% } %>><%= t('certificates.revoked') %></option></select></div>
+  <button class="btn" type="submit"><%= t('catalog.apply_filters') %></button>
+</form>
+<% if (rows.length) { %>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th><%= t('admin.certificates.student') %></th><th><%= t('admin.applications.course') %></th><th><%= t('certificates.id') %></th><th><%= t('certificates.issued') %></th><th><%= t('common.status') %></th></tr></thead>
+    <tbody><% for (const c of rows) { %><tr>
+      <td><a class="row-link" href="<%= href(`/admin/certificates/${c.id}`) %>"><%= c.student_name %></a><span class="cell-sub break"><%= c.email %></span></td>
+      <td><%= c.course_title %><span class="cell-sub"><%= c.cohort_name || '' %></span></td>
+      <td class="mono nowrap"><%= c.serial %></td>
+      <td class="nowrap subtle"><%= date(c.issued_at) %></td>
+      <td><%- c.revoked_at ? badge('revoked', t('certificates.revoked')) : badge('valid', t('certificates.valid')) %></td>
+    </tr><% } %></tbody>
+  </table></div>
+  <%- include('/partials/pager', { page, hasNext, base: '/admin/certificates', params: { q: filters.q, course: filters.courseId, state: filters.state } }) %>
+<% } else { %>
+  <div class="empty"><span class="icon-tile"><%- icon('award') %></span><h3><%= t('admin.certificates.none') %></h3></div>
+<% } %>
