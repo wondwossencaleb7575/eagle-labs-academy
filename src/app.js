@@ -52,7 +52,9 @@ function localeContext(lang) {
     res.locals.currentPath = req.path;
     res.locals.icon = (name, cls = '') => `<svg class="icon ${cls}" aria-hidden="true" focusable="false"><use href="#i-${String(name).replace(/[^a-z_-]/g, '')}"/></svg>`;
     const TONES = { submitted: 'blue', info_requested: 'warn', approved: 'ok', active: 'ok', completed: 'muted', rejected: 'bad', withdrawn: 'muted', cancelled: 'bad',
-      published: 'ok', draft: 'muted', archived: 'bad', planned: 'blue', open: 'ok', closed: 'muted', suspended: 'bad', new: 'blue', read: 'muted' };
+      published: 'ok', draft: 'muted', archived: 'bad', planned: 'blue', open: 'ok', closed: 'muted', suspended: 'bad', new: 'blue', read: 'muted',
+      pending: 'warn', under_review: 'blue', refunded: 'muted', valid: 'ok', revoked: 'bad', sent: 'ok', failed: 'bad', queued: 'blue', skipped: 'muted',
+      verified: 'ok', mismatch: 'bad', duplicate: 'bad', incomplete: 'warn', manual: 'warn', unreadable: 'warn', unreachable: 'warn', not_found: 'bad', eligible: 'ok', not_eligible: 'muted' };
     res.locals.badge = (status, label) => `<span class="badge badge--${TONES[status] || 'muted'}">${String(label).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]))}</span>`;
     res.locals.initials = name => String(name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
     res.locals.config = { contactEmail: config.contactEmail, requireEmailVerification: config.requireEmailVerification };
@@ -87,8 +89,11 @@ function createApp() {
     await authService.cleanup();
     await ratelimit.cleanup();
     const reminders = await require('./services/reminders').sendDeadlineReminders();
-    res.set('Cache-Control', 'no-store').json({ ok: true, reminders });
+    const paymentReminders = await require('./services/payments').sendPaymentReminders();
+    res.set('Cache-Control', 'no-store').json({ ok: true, reminders, paymentReminders });
   });
+  // Machine-to-machine endpoints (receipt relay, payment webhooks): no cookies, no sessions, their own authentication.
+  app.use('/api', require('./routes/api'));
 
   app.use(security.parseCookies);
   app.use(express.urlencoded({ extended: false, limit: '256kb', parameterLimit: 1000 }));

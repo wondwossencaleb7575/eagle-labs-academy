@@ -15,6 +15,8 @@
     ['dashboard', '/dashboard', 'grid', t('side.dashboard')],
     ['learn', '/learn', 'book', t('learn.my_courses')],
     ['playground', '/playground', 'code', t('playground.title')],
+    ['payments', '/payments', 'receipt', t('side.payments')],
+    ['certificates', '/certificates', 'award', t('side.certificates')],
     ['courses', '/courses', 'search', t('nav.browse_courses')],
   ]]);
   if (hasRole('instructor') || hasRole('admin')) groups.push([t('side.teaching'), [
@@ -32,6 +34,12 @@
     ['admin-cohorts', '/admin/cohorts', 'calendar', t('side.cohorts')],
     ['admin-categories', '/admin/categories', 'tag', t('side.categories')],
     ['admin-users', '/admin/users', 'users', t('side.users')],
+  ]], [t('side.business'), [
+    ['admin-payments', '/admin/payments', 'money', t('side.payments')],
+    ['admin-certificates', '/admin/certificates', 'award', t('side.certificates')],
+    ['admin-analytics', '/admin/analytics', 'chart', t('side.analytics')],
+    ['admin-emails', '/admin/emails', 'mail', t('side.emails')],
+    ['admin-settings', '/admin/settings', 'settings', t('side.settings')],
   ]], [t('side.content'), [
     ['admin-faqs', '/admin/faqs', 'chat', t('side.faqs')],
     ['admin-page-privacy', '/admin/pages/privacy', 'file', t('side.privacy')],

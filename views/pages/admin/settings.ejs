@@ -1,0 +1,27 @@
+<div class="page-title"><div><h1><%= t('admin.settings.title') %></h1><p><%= t('admin.settings.subtitle') %></p></div></div>
+<nav class="subnav" aria-label="<%= t('admin.settings.title') %>">
+  <% for (const g of groups) { %><a href="<%= href(`/admin/settings?group=${g}`) %>"<% if (g === group) { %> aria-current="page"<% } %>><%= t(`admin.settings.group_${g}`) %></a><% } %>
+</nav>
+<% if (group === 'payments') { %>
+  <div class="alert alert--info mb-5"><%- icon('money') %><div><%= t('admin.settings.methods_link_text') %> <a href="<%= href('/admin/payment-methods') %>"><%= t('admin.methods.title') %></a></div></div>
+<% } %>
+<form class="card form stack" method="post" action="<%= href(`/admin/settings/${group}`) %>" novalidate>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <% for (const [key, d] of Object.entries(defs)) { if (d.group !== group) continue; const field = key.replace('.', '__'); const val = values[key]; const er = errors[key]; %>
+    <div class="field<%= er ? ' has-error' : '' %>">
+      <% if (d.type === 'bool') { %>
+        <label class="check"><input type="checkbox" name="<%= field %>" value="on"<% if (val) { %> checked<% } %>><span><%= t(`settings.${key}`) %></span></label>
+      <% } else { %>
+        <label for="<%= field %>"><%= t(`settings.${key}`) %></label>
+        <% if (d.type === 'longtext') { %><textarea class="textarea" id="<%= field %>" name="<%= field %>" rows="3" maxlength="<%= d.max %>"><%= val || '' %></textarea>
+        <% } else if (d.type === 'choice') { %><select class="select" id="<%= field %>" name="<%= field %>"><% for (const c of d.choices) { %><option value="<%= c %>"<% if (val === c) { %> selected<% } %>><%= c %></option><% } %></select>
+        <% } else if (d.type === 'multi') { %><div class="flex-row" id="<%= field %>"><% for (const c of d.choices) { %><label class="check"><input type="checkbox" name="<%= field %>" value="<%= c %>"<% if ((val || []).includes(c)) { %> checked<% } %>><span><%= c %></span></label><% } %></div>
+        <% } else { %><input class="input" id="<%= field %>" name="<%= field %>" <%= d.type === 'int' ? 'type=number' : d.type === 'email' ? 'type=email' : '' %> value="<%= val ?? '' %>" <%= d.max ? `maxlength=${d.max}` : '' %>><% } %>
+      <% } %>
+      <p class="hint"><%= t(`settings_help.${key}`) %></p>
+      <% if (er) { %><p class="error-text"><%= t(er) %></p><% } %>
+    </div>
+  <% } %>
+  <div class="form-actions"><button class="btn btn--primary" type="submit"><%= t('common.save_changes') %></button></div>
+</form>
+<p class="xsmall subtle mt-5"><%= t('admin.settings.secrets_note') %></p>

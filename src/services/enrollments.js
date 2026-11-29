@@ -3,10 +3,10 @@
 //   student: apply -> submitted;  reply (info_requested -> submitted);  withdraw (submitted | info_requested | approved -> withdrawn)
 //   staff:   request_info (submitted | info_requested -> info_requested);  approve (-> approved, capacity-checked under a lock);
 //            reject (submitted | info_requested -> rejected);  cancel (approved | active -> cancelled)
-//            activate (approved -> active): an administrator confirms payment was received (recorded as a manual payment)
+//            activate (approved -> active) WITHOUT a payment: an audited override with a reason (e.g. scholarship).
+//            Normal activation happens when a payment is approved (services/payments.js).
 //            complete (active -> completed)
 // Approval does NOT grant course access. Only 'active' (and later 'completed') gives access to course content.
-// Phase 3 will set 'active' automatically when an online payment is confirmed.
 const db = require('../db');
 const config = require('../config');
 const { AppError, badRequest, conflict, notFound } = require('../lib/errors');
@@ -18,7 +18,7 @@ const STAFF_ACTIONS = {
   approve: { from: ['submitted', 'info_requested'], to: 'approved' },
   reject: { from: ['submitted', 'info_requested'], to: 'rejected' },
   cancel: { from: ['approved', 'active'], to: 'cancelled' },
-  activate: { from: ['approved'], to: 'active' },
+  activate: { from: ['approved'], to: 'active', needsMessage: true }, // override without a payment (e.g. scholarship): reason required
   complete: { from: ['active'], to: 'completed' },
 };
 const PAYMENT_METHODS = ['manual', 'cash', 'bank_transfer', 'telebirr', 'chapa'];
@@ -54,6 +54,16 @@ async function apply(user, v) {
           plan ? (plan.kind === 'monthly' ? 1 : plan.months) : null, v.preferred_language, v.experience, v.motivation, v.has_laptop]);
       await q.query(`insert into academy.enrollment_events (enrollment_id, from_status, to_status, actor_id) values ($1, null, 'submitted', $2)`,
         [row.id, user.id]);
+      // Optional (Settings > Enrollment): approve at once while a seat is free. The cohort row is locked so two
+      // simultaneous applications cannot both take the last seat.
+      if (await require('./settings').get('enrollment.auto_approve')) {
+        await q.one(`select id from academy.cohorts where id = $1 for update`, [cohort.id]);
+        const taken = (await q.one(`select count(*)::int as n from academy.enrollments where cohort_id = $1 and status in ${SEAT_STATUSES}`, [cohort.id])).n;
+        if (taken < cohort.capacity) {
+          await q.query(`update academy.enrollments set status = 'approved', decided_at = now() where id = $1`, [row.id]);
+          await q.query(`insert into academy.enrollment_events (enrollment_id, from_status, to_status, actor_id, message) values ($1, 'submitted', 'approved', null, 'Approved automatically')`, [row.id]);
+        }
+      }
       return row.id;
     });
   } catch (err) {
@@ -62,7 +72,7 @@ async function apply(user, v) {
   }
 }
 
-async function transition(actor, id, action, message, { asStaff, payment = null }) {
+async function transition(actor, id, action, message, { asStaff }) {
   const rule = (asStaff ? STAFF_ACTIONS : STUDENT_ACTIONS)[action];
   if (!rule) throw badRequest('errors.invalid_action');
   if (rule.needsMessage && !message) throw badRequest('applications.message_required');
@@ -88,19 +98,11 @@ async function transition(actor, id, action, message, { asStaff, payment = null 
       [id, rule.to, asStaff, message, decided, actor.id]);
     await q.query(`insert into academy.enrollment_events (enrollment_id, from_status, to_status, actor_id, message) values ($1, $2, $3, $4, $5)`,
       [id, e.status, rule.to, actor.id, message]);
-    // Activation can record the payment that was received outside the platform (cash, bank transfer, a Telebirr
-    // reference typed in by hand). Phase 3 will create these rows automatically for online payments.
-    if (action === 'activate' && payment && payment.amount) {
-      await q.query(
-        `insert into academy.payments (enrollment_id, user_id, amount, currency, method, status, provider_reference, months_covered, paid_at, recorded_by, metadata)
-         values ($1, $2, $3, $4, $5, 'succeeded', $6, $7, now(), $8, $9)`,
-        [id, e.user_id, payment.amount, e.quoted_currency || 'ETB', payment.method, payment.reference, payment.months, actor.id, JSON.stringify({ recorded_manually: true })]);
-    }
     return { ...e, from: e.status, status: rule.to };
   });
 }
 
-const staffAction = (actor, id, action, message, payment) => transition(actor, id, action, message, { asStaff: true, payment });
+const staffAction = (actor, id, action, message) => transition(actor, id, action, message, { asStaff: true });
 const studentAction = (actor, id, action, message) => transition(actor, id, action, message, { asStaff: false });
 
 const selectWith = (extra = '') => `

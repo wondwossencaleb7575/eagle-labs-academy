@@ -1,0 +1,15 @@
+<div class="page-title"><div><h1><%= t('payments.history') %></h1><p><%= t('payments.history_sub') %></p></div></div>
+<% if (rows.length) { %>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th><%= t('admin.applications.course') %></th><th><%= t('payments.amount') %></th><th><%= t('payments.reference') %></th><th><%= t('common.status') %></th><th><%= t('payments.receipt') %></th></tr></thead>
+    <tbody><% for (const p of rows) { %><tr>
+      <td><a class="row-link" href="<%= href(`/payments/${p.id}`) %>"><%= lang === 'am' ? p.course_title_am : p.course_title_en %></a><span class="cell-sub"><%= date(p.submitted_at) %> · <%= lang === 'am' ? (p.method_name_am || t(`payment_method.${p.method}`)) : (p.method_name_en || t(`payment_method.${p.method}`)) %></span></td>
+      <td class="nowrap"><%= money(p.amount, p.currency) %></td>
+      <td class="mono break"><%= p.provider_reference || '—' %></td>
+      <td><%- badge(p.status, t(`payment_status.${p.status}`)) %></td>
+      <td><% if (p.receipt_number) { %><a href="<%= href(`/payments/${p.id}/receipt.pdf`) %>"><%- icon('download', 'icon--sm') %> <%= p.receipt_number %></a><% } else { %><span class="subtle">—</span><% } %></td>
+    </tr><% } %></tbody>
+  </table></div>
+<% } else { %>
+  <div class="empty"><span class="icon-tile"><%- icon('receipt') %></span><h3><%= t('payments.none_yet') %></h3><p><%= t('payments.none_text') %></p></div>
+<% } %>

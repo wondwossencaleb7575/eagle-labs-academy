@@ -58,25 +58,22 @@
           </div>
         </form>
       <% } else if (a.status === 'approved') { %>
-        <form class="form" method="post" action="<%= href(`/admin/applications/${a.id}/action`) %>">
-          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-          <input type="hidden" name="action" value="activate">
-          <p class="small muted"><%= t('admin.applications.activate_help') %></p>
-          <div class="form-row form-row--2">
-            <div class="field"><label for="pa"><%= t('admin.applications.payment_amount') %> <span class="optional">(<%= t('common.optional') %>)</span></label><input class="input" id="pa" name="payment_amount" inputmode="decimal" value="<%= a.quoted_amount ? Number(a.quoted_amount) : '' %>"></div>
-            <div class="field"><label for="pm"><%= t('admin.applications.payment_method') %></label><select class="select" id="pm" name="payment_method"><% for (const m of ['cash', 'bank_transfer', 'telebirr', 'manual']) { %><option value="<%= m %>"><%= t(`payment_method.${m}`) %></option><% } %></select></div>
-          </div>
-          <div class="form-row form-row--2">
-            <div class="field"><label for="pr"><%= t('admin.applications.payment_reference') %> <span class="optional">(<%= t('common.optional') %>)</span></label><input class="input" id="pr" name="payment_reference" maxlength="120"></div>
-            <div class="field"><label for="pmo"><%= t('admin.applications.payment_months') %></label><input class="input" id="pmo" name="payment_months" type="number" min="1" max="24" value="<%= a.quoted_months || 1 %>"></div>
-          </div>
-          <div class="field"><label for="msg2"><%= t('admin.applications.message') %> <span class="optional">(<%= t('common.optional') %>)</span></label><textarea class="textarea" id="msg2" name="message" rows="3" maxlength="2000"></textarea></div>
-          <button class="btn btn--success btn--block" type="submit" data-confirm="<%= t('admin.applications.confirm_activate') %>"><%- icon('check-circle') %><%= t('admin.applications.activate') %></button>
-        </form>
+        <p class="small muted"><%= t('admin.payments.approved_help') %></p>
+        <%- include('/partials/record-payment', { a, billing, payMethods }) %>
+        <details class="override">
+          <summary class="small"><%= t('admin.payments.override_title') %></summary>
+          <form class="form mt-3" method="post" action="<%= href(`/admin/applications/${a.id}/action`) %>">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="action" value="activate">
+            <p class="xsmall muted"><%= t('admin.payments.override_help') %></p>
+            <div class="field"><label for="ovr"><%= t('admin.payments.override_reason') %></label><textarea class="textarea" id="ovr" name="message" rows="2" maxlength="2000" required></textarea></div>
+            <button class="btn btn--block" type="submit" data-confirm="<%= t('admin.payments.override_confirm') %>"><%= t('admin.payments.override_button') %></button>
+          </form>
+        </details>
         <form method="post" action="<%= href(`/admin/applications/${a.id}/action`) %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="action" value="cancel">
           <button class="btn btn--danger btn--block" type="submit" data-confirm="<%= t('admin.applications.confirm_cancel') %>"><%= t('admin.applications.cancel') %></button></form>
       <% } else if (a.status === 'active') { %>
         <p class="small muted"><%= t('admin.applications.active_help') %></p>
+        <% if (billing.payable) { %><%- include('/partials/record-payment', { a, billing, payMethods }) %><% } %>
         <form method="post" action="<%= href(`/admin/applications/${a.id}/action`) %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="action" value="complete">
           <button class="btn btn--block" type="submit" data-confirm="<%= t('admin.applications.confirm_complete') %>"><%= t('admin.applications.complete') %></button></form>
         <form method="post" action="<%= href(`/admin/applications/${a.id}/action`) %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="action" value="cancel">
@@ -88,4 +85,17 @@
     </section>
     <a class="btn btn--ghost btn--block" href="<%= href(`/admin/cohorts/${a.cohort_id}`) %>"><%= t('admin.applications.open_cohort') %></a>
   </aside>
-</div>
+</div><section class="card stack" id="payments">
+    <div class="flex-between"><h2 class="card__title"><%= t('payments.title') %></h2>
+      <span class="xsmall subtle"><%= billing.paidThrough ? t('payments.paid_through', { date: date(billing.paidThrough) }) : t('payments.nothing_paid') %></span></div>
+    <% if (payList.length) { %>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th><%= t('payments.submitted') %></th><th><%= t('payments.amount') %></th><th><%= t('payments.method') %></th><th><%= t('common.status') %></th></tr></thead>
+        <tbody><% for (const p of payList) { %>
+          <tr><td><a href="<%= href(`/admin/payments/${p.id}`) %>"><%= date(p.submitted_at) %></a><span class="cell-sub"><%= p.receipt_number || p.provider_reference || '' %></span></td>
+            <td class="nowrap"><%= money(p.amount, p.currency) %></td><td><%= p.method_name_en || t(`payment_method.${p.method}`) %></td><td><%- badge(p.status, t(`payment_status.${p.status}`)) %></td></tr>
+        <% } %></tbody></table></div>
+    <% } else { %><p class="small subtle"><%= t('payments.none_yet') %></p><% } %>
+  </section>
+
+  

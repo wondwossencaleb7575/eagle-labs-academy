@@ -27,21 +27,23 @@ after(async () => { await app.close(); await h.db.close(); });
 
 const learn = p => `/en/learn/${course.slug}${p}`;
 
-test('activation: an admin confirms payment, the student gets access and a manual payment is recorded', async () => {
+test('activation: an admin records the payment received, the student gets access, a receipt is issued', async () => {
   const s = await h.registerStudent(app.base, { name: 'Paying Student' });
   const e = await h.db.one(`insert into academy.enrollments (user_id, cohort_id, course_id, status, quoted_amount, quoted_currency, quoted_months)
     values ($1, $2, $3, 'submitted', 1000, 'ETB', 1) returning id`, [s.id, cohortId, course.id]);
   await admin.browser.get(`/en/admin/applications/${e.id}`);
-  await admin.browser.post(`/en/admin/applications/${e.id}/action`, { action: 'activate', payment_amount: '1000', payment_method: 'cash' });
-  assert.equal((await h.db.one(`select status from academy.enrollments where id = $1`, [e.id])).status, 'submitted', 'cannot activate before approval');
+  await admin.browser.post(`/en/admin/applications/${e.id}/record-payment`, { amount: '1000', method: 'k:cash' });
+  assert.equal((await h.db.one(`select status from academy.enrollments where id = $1`, [e.id])).status, 'submitted', 'cannot pay before approval');
+  assert.equal(await h.db.one(`select 1 as x from academy.payments where enrollment_id = $1`, [e.id]), null);
   await admin.browser.post(`/en/admin/applications/${e.id}/action`, { action: 'approve', message: '' });
   assert.equal((await s.browser.get(learn(''))).status, 403, 'approved is not enough');
-  const res = await admin.browser.post(`/en/admin/applications/${e.id}/action`, { action: 'activate', payment_amount: '1000', payment_method: 'cash', payment_reference: 'R-77', payment_months: '1' });
+  const res = await admin.browser.post(`/en/admin/applications/${e.id}/record-payment`, { amount: '1000', method: 'k:cash', reference: 'R-77' });
   assert.equal(res.status, 303);
   assert.equal((await h.db.one(`select status from academy.enrollments where id = $1`, [e.id])).status, 'active');
-  const pay = await h.db.one(`select amount, method, status, provider_reference, recorded_by from academy.payments where enrollment_id = $1`, [e.id]);
-  assert.deepEqual({ ...pay }, { amount: '1000.00', method: 'cash', status: 'succeeded', provider_reference: 'R-77', recorded_by: admin.id });
-  assert.match(h.lastMailTo(s.email).text, /\/en\/learn\/python-programming/);
+  const pay = await h.db.one(`select p.amount, p.method, p.status, p.provider_reference, p.verified_by, r.number from academy.payments p
+    join academy.receipts r on r.payment_id = p.id where p.enrollment_id = $1`, [e.id]);
+  assert.deepEqual({ ...pay, number: pay.number.slice(0, 3) }, { amount: '1000.00', method: 'cash', status: 'approved', provider_reference: 'R-77', verified_by: admin.id, number: 'EL-' });
+  assert.ok(await h.db.one(`select 1 as x from academy.notifications where user_id = $1 and kind = 'enrollment.active' and link like '%/learn/python-programming'`, [s.id]));
   assert.equal((await s.browser.get(learn(''))).status, 200);
 });
 

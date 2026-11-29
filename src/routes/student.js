@@ -113,7 +113,12 @@ router.post('/courses/:slug/apply', requireRole('student'), async (req, res) => 
 router.get('/applications/:id', requireUser, async (req, res) => {
   if (!isUuid(req.params.id)) throw notFound();
   const app = await enrollments.getForUser(req.params.id, req.user.id);
-  res.page('pages/student/application', { title: res.locals.t('applications.detail_title'), app, nav: 'dashboard' }, { layout: 'layouts/app' });
+  const payments = require('../services/payments');
+  const storage = require('../services/storage');
+  const [billing, allMethods, payList] = await Promise.all([payments.billing(app), payments.methods({ activeOnly: true }), payments.listForEnrollment(app.id)]);
+  const payMethods = allMethods.filter(m => m.currency === (app.quoted_currency || 'ETB') && m.kind !== 'chapa');
+  res.page('pages/student/application', { title: res.locals.t('applications.detail_title'), app, billing, payMethods, payList,
+    maxMb: storage.MAX_UPLOAD_MB, uploadsEnabled: storage.enabled(), nav: 'dashboard' }, { layout: 'layouts/app' });
 });
 
 router.post('/applications/:id/:action', requireUser, async (req, res) => {

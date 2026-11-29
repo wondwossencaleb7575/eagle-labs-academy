@@ -12,6 +12,10 @@ const LIMITS = {
   verify_resend: [4, 3600],
   contact_ip: [6, 3600],
   apply_user: [12, 3600],
+  payment_submit: [10, 3600],  // payment reports per student per hour
+  cert_verify_ip: [60, 600],   // public certificate lookups per network address per 10 minutes
+  relay: [600, 600],           // receipt relay calls per 10 minutes
+  webhook_ip: [300, 600],
   admin_action: [600, 600],
 };
 

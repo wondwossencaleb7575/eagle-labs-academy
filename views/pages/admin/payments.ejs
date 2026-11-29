@@ -1,0 +1,32 @@
+<div class="page-title"><div><h1><%= t('admin.payments.title') %></h1><p><%= t('admin.payments.subtitle') %></p></div>
+  <a class="btn" href="<%= href('/admin/payment-methods') %>"><%- icon('settings', 'icon--sm') %><%= t('admin.methods.title') %></a></div>
+<div class="stat-grid mb-6">
+  <a class="stat" href="<%= href('/admin/payments?status=pending') %>"><span class="stat__label"><%= t('payment_status.pending') %></span><span class="stat__value"><%= counts.pending %></span></a>
+  <a class="stat" href="<%= href('/admin/payments?status=under_review') %>"><span class="stat__label"><%= t('payment_status.under_review') %></span><span class="stat__value"><%= counts.under_review %></span></a>
+  <div class="stat"><span class="stat__label"><%= t('admin.payments.approved_30d') %></span><span class="stat__value"><%= counts.approved_30d %></span></div>
+</div>
+<form class="toolbar" method="get" action="<%= href('/admin/payments') %>" data-autosubmit>
+  <div class="field field--grow"><label for="q"><%= t('common.search') %></label><div class="search-input"><%- icon('search') %><input class="input" id="q" name="q" type="search" value="<%= filters.q %>" placeholder="<%= t('admin.payments.search_placeholder') %>"></div></div>
+  <div class="field"><label for="status"><%= t('common.status') %></label><select class="select" id="status" name="status"><option value=""><%= t('catalog.all') %></option><% for (const s of ['pending', 'under_review', 'approved', 'rejected', 'cancelled', 'refunded']) { %><option value="<%= s %>"<% if (filters.status === s) { %> selected<% } %>><%= t(`payment_status.${s}`) %></option><% } %></select></div>
+  <div class="field"><label for="course"><%= t('admin.applications.course') %></label><select class="select" id="course" name="course"><option value=""><%= t('catalog.all') %></option><% for (const c of courseList) { %><option value="<%= c.id %>"<% if (filters.courseId === c.id) { %> selected<% } %>><%= c.title %></option><% } %></select></div>
+  <div class="field"><label for="method"><%= t('payments.method') %></label><select class="select" id="method" name="method"><option value=""><%= t('catalog.all') %></option><% for (const m of ['bank_transfer', 'telebirr', 'cash', 'chapa', 'other', 'manual']) { %><option value="<%= m %>"<% if (filters.method === m) { %> selected<% } %>><%= t(`payment_method.${m}`) %></option><% } %></select></div>
+  <div class="field"><label for="from"><%= t('admin.analytics.from') %></label><input class="input" id="from" name="from" type="date" value="<%= filters.from %>"></div>
+  <div class="field"><label for="to"><%= t('admin.analytics.to') %></label><input class="input" id="to" name="to" type="date" value="<%= filters.to %>"></div>
+  <button class="btn" type="submit"><%= t('catalog.apply_filters') %></button>
+</form>
+<% if (rows.length) { %>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th><%= t('admin.applications.applicant') %></th><th><%= t('admin.applications.course') %></th><th><%= t('payments.amount') %></th><th><%= t('payments.method') %></th><th><%= t('common.status') %></th><th><%= t('payments.submitted') %></th></tr></thead>
+    <tbody><% for (const p of rows) { %><tr>
+      <td><a class="row-link" href="<%= href(`/admin/payments/${p.id}`) %>"><%= p.full_name %></a><span class="cell-sub break"><%= p.email %></span></td>
+      <td><%= p.course_title_en %><span class="cell-sub"><%= p.cohort_name %></span></td>
+      <td class="nowrap"><%= money(p.amount, p.currency) %><% if (Number(p.refunded_amount) > 0) { %><span class="cell-sub"><%= t('admin.payments.refunded_n', { amount: money(p.refunded_amount, p.currency) }) %></span><% } %></td>
+      <td><%= p.method_name_en || t(`payment_method.${p.method}`) %><span class="cell-sub mono"><%= p.provider_reference || '' %></span></td>
+      <td><%- badge(p.status, t(`payment_status.${p.status}`)) %><% if (p.check_outcome && ['pending', 'under_review'].includes(p.status)) { %><span class="cell-sub"><%- badge(p.check_outcome, t(`check_outcome.${p.check_outcome}`)) %></span><% } %></td>
+      <td class="nowrap subtle"><%= datetime(p.submitted_at) %><span class="cell-sub"><%= p.receipt_number || '' %></span></td>
+    </tr><% } %></tbody>
+  </table></div>
+  <%- include('/partials/pager', { page, hasNext, base: '/admin/payments', params: { q: filters.q, status: filters.status, course: filters.courseId, method: filters.method, from: filters.from, to: filters.to } }) %>
+<% } else { %>
+  <div class="empty"><span class="icon-tile"><%- icon('money') %></span><h3><%= t('admin.payments.none') %></h3></div>
+<% } %>

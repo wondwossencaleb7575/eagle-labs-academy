@@ -10,6 +10,7 @@ const enrollments = require('../services/enrollments');
 const users = require('../services/users');
 const content = require('../services/content');
 const stats = require('../services/stats');
+const payments = require('../services/payments');
 const mailer = require('../services/mailer');
 const ratelimit = require('../services/ratelimit');
 const { audit, list: auditList } = require('../services/audit');
@@ -393,24 +394,20 @@ router.get('/applications', async (req, res) => {
 router.get('/applications/:id', async (req, res) => {
   const a = await enrollments.get(req.params.id);
   if (!a) throw notFound();
-  res.page(...app('application', { title: a.full_name, a, nav: 'admin-applications' }));
+  const [billing, payMethods, payList] = await Promise.all([
+    payments.billing({ ...a, quoted_months: a.quoted_months, starts_on: a.starts_on, ends_on: a.ends_on }),
+    payments.methods(), payments.listForEnrollment(a.id),
+  ]);
+  res.page(...app('application', { title: a.full_name, a, billing, payMethods, payList, nav: 'admin-applications' }));
 });
 
 router.post('/applications/:id/action', (req, res) => attempt(res, `/applications/${req.params.id}`, async () => {
   const f = new Form(req.body);
   const action = f.oneOf('action', Object.keys(enrollments.STAFF_ACTIONS));
   const message = f.text('message', { max: 2000, multiline: true });
-  let payment = null;
-  if (action === 'activate') {
-    const amount = f.money('payment_amount', { max: 1000000 });
-    const method = f.oneOf('payment_method', enrollments.PAYMENT_METHODS, { fallback: 'manual' });
-    const reference = f.text('payment_reference', { max: 120 });
-    const months = f.int('payment_months', { min: 1, max: 24 });
-    if (amount != null) payment = { amount, method, reference, months };
-  }
   if (!f.ok) throw new AppError(400, Object.values(f.errors)[0] || 'validation.invalid');
-  const result = await enrollments.staffAction(req.user, req.params.id, action, message, payment);
-  await audit(null, req, `enrollment.${action}`, 'enrollment', req.params.id, { from: result.from, to: result.status, payment: payment ? { amount: payment.amount, method: payment.method } : undefined });
+  const result = await enrollments.staffAction(req.user, req.params.id, action, message);
+  await audit(null, req, action === 'activate' ? 'enrollment.activate_override' : `enrollment.${action}`, 'enrollment', req.params.id, { from: result.from, to: result.status, reason: action === 'activate' ? message : undefined });
   // Tell the student, in their own language.
   const student = await db.one(`select u.email, u.full_name, u.locale from academy.users u where u.id = $1`, [result.user_id]);
   const slug = (await db.one(`select slug from academy.courses where id = $1`, [result.course_id])).slug;
@@ -426,6 +423,21 @@ router.post('/applications/:id/action', (req, res) => attempt(res, `/application
     }),
   });
   res.flash('success', sent ? `admin.applications.done_${action}` : `admin.applications.done_${action}_no_email`);
+}));
+
+// Payment received outside the platform: recorded and approved at once (activates an approved enrollment, issues a receipt).
+router.post('/applications/:id/record-payment', (req, res) => attempt(res, `/applications/${req.params.id}`, async () => {
+  const f = new Form(req.body);
+  const amount = f.money('amount', { required: true, max: 10000000 });
+  const reference = f.text('reference', { max: 120 });
+  const note = f.text('note', { max: 1000 });
+  const m = clean(req.body.method);
+  const methodId = m.startsWith('m:') && isUuid(m.slice(2)) ? m.slice(2) : null;
+  const kind = m.startsWith('k:') ? m.slice(2) : null;
+  if (!f.ok) throw new AppError(400, Object.values(f.errors)[0]);
+  const r = await payments.recordManual(req.user, req.params.id, { methodId, kind, amount, reference, note });
+  await audit(null, req, 'payment.record_manual', 'payment', r.p.id, { enrollment: req.params.id, amount: r.p.amount, currency: r.p.currency, receipt: r.number, activated: r.activated });
+  res.flash('success', 'admin.payments.recorded', { number: r.number });
 }));
 
 router.post('/applications/:id/note', (req, res) => attempt(res, `/applications/${req.params.id}`, async () => {
@@ -549,5 +561,7 @@ router.get('/audit', async (req, res) => {
   const rows = await auditList({ page });
   res.page(...app('audit', { title: res.locals.t('admin.audit.title'), rows: rows.slice(0, 50), hasNext: rows.length > 50, page, nav: 'admin-audit' }));
 });
+
+router.use(require('./admin-business'));
 
 module.exports = router;

@@ -112,7 +112,8 @@
     "pagination": "Pagination",
     "page": "Page {n}",
     "previous": "Previous",
-    "next": "Next"
+    "next": "Next",
+    "status": "Status"
   },
   "nav": {
     "home": "Home",
@@ -154,7 +155,13 @@
     "account": "Account",
     "sections": "Sections",
     "dashboard": "Dashboard",
-    "teaching_overview": "Teaching overview"
+    "teaching_overview": "Teaching overview",
+    "payments": "Payments",
+    "certificates": "Certificates",
+    "business": "Business",
+    "analytics": "Analytics",
+    "emails": "Email log",
+    "settings": "Settings"
   },
   "footer": {
     "about": "The education division of Eagle Labs. Practical, instructor-led technology courses, starting in Ethiopia.",
@@ -992,6 +999,121 @@
       "attendance_by_cohort": "Attendance by intake",
       "sessions_held": "Classes held",
       "rate": "Attendance"
+    },
+    "payments": {
+      "title": "Payments",
+      "subtitle": "Verify payments, issue receipts and record refunds.",
+      "detail": "Payment",
+      "details": "Details",
+      "approved_30d": "Verified in the last 30 days",
+      "search_placeholder": "Name, email, reference or receipt number",
+      "refunded_n": "{amount} refunded",
+      "refunded": "Refunded",
+      "none": "No payments match these filters.",
+      "decided": "Decided",
+      "rejection_reason": "Reason for rejection",
+      "rejection_hint": "The student sees this reason.",
+      "reference_seen": "The same reference was used by another student:",
+      "check_title": "Automatic receipt check",
+      "check_receipt": "Receipt shows payer {payer} and receiver {receiver}.",
+      "checks_off": "Automatic receipt checks are turned off.",
+      "check_waiting": "Waiting for the receipt relay in Ethiopia to read the official receipt.",
+      "check_none": "No automatic check has run yet.",
+      "check_expect": "Expected: {amount} to {receiver}",
+      "open_official": "Open the official receipt",
+      "check_again": "Check again",
+      "check_disclaimer": "The check reads the public receipt page of Telebirr or CBE. It helps you decide; it never approves anything by itself.",
+      "history": "History",
+      "refund_of": "Refund of {amount}",
+      "note_hint": "Only staff see this note.",
+      "decision": "Decision",
+      "decision_help": "Approve only when the money has really arrived in the academy's account.",
+      "approve": "Approve payment",
+      "confirm_approve": "Confirm that {amount} was received? This activates the enrollment and issues a receipt.",
+      "reject": "Reject",
+      "mark_review": "Mark as under review",
+      "unmark_review": "Back to waiting",
+      "cancel": "Cancel this payment report",
+      "confirm_cancel": "Cancel this payment report?",
+      "refund_title": "Record a refund",
+      "refund_help": "Up to {amount} can still be refunded. Record a refund only after the money was sent back.",
+      "refund_reason": "Reason",
+      "refund_cancel_enrollment": "Also cancel the enrollment (removes course access)",
+      "confirm_refund": "Record this refund? It cannot be undone.",
+      "refund_button": "Record refund",
+      "final": "This payment is {status}. No further action is possible.",
+      "done_approve": "Payment approved. Receipt {number} issued.",
+      "done_reject": "Payment rejected. The student was notified.",
+      "done_review": "Marked as under review.",
+      "done_unreview": "Back to waiting for verification.",
+      "done_cancel": "Payment report cancelled.",
+      "done_refund": "Refund recorded.",
+      "note_saved": "Note saved.",
+      "no_checker": "This payment method has no automatic receipt check.",
+      "check_done": "Receipt checked.",
+      "check_queued": "Check queued for the receipt relay.",
+      "recorded": "Payment recorded and verified. Receipt {number} issued.",
+      "approved_help": "Approved: the seat is held. Course access opens when a payment is verified.",
+      "record_title": "Record a payment received",
+      "record_help": "For cash or transfers you confirmed yourself. Covers {from} to {to}. A receipt is issued.",
+      "record_confirm": "Record this payment as received and verified?",
+      "record_button": "Record payment",
+      "override_title": "Activate without payment",
+      "override_help": "For scholarships or agreed exceptions only. The reason is recorded in the audit log.",
+      "override_reason": "Reason",
+      "override_confirm": "Give course access without a verified payment?",
+      "override_button": "Activate without payment"
+    },
+    "methods": {
+      "title": "Payment methods",
+      "subtitle": "What students see when they pay: accounts and instructions.",
+      "new": "New payment method",
+      "honesty": "Students see exactly what you enter here. Only add accounts that belong to the academy and that you have checked.",
+      "name": "Name",
+      "account": "Account",
+      "checker": "Automatic receipt check",
+      "checker_none": "None (verify by hand)",
+      "checker_telebirr": "Telebirr receipt",
+      "checker_cbe": "CBE receipt",
+      "checker_hint": "Reads the official Telebirr or CBE receipt and compares receiver, amount and date. The account name and number above are what the receipt must show.",
+      "checker_needs_account": "Enter the account name or number that receipts must show.",
+      "active": "Shown to students",
+      "hidden": "Hidden",
+      "none": "No payment methods yet",
+      "none_text": "Add the academy's bank account or Telebirr number so students know how to pay.",
+      "form_help": "Accounts and instructions shown to students on the payment step.",
+      "kind": "Type",
+      "currency": "Currency",
+      "name_en": "Name (English)",
+      "name_am": "Name (Amharic)",
+      "name_placeholder": "For example: CBE bank transfer",
+      "account_name": "Account holder name",
+      "account_number": "Account or phone number",
+      "account_hint": "Shown to students exactly as written.",
+      "instructions_en": "Instructions (English)",
+      "instructions_am": "Instructions (Amharic)",
+      "requires_reference": "Students must enter a transaction reference",
+      "requires_evidence": "Students must attach a screenshot or PDF of the receipt",
+      "is_active": "Show this method to students",
+      "position": "Order",
+      "confirm_delete": "Delete this payment method?"
+    },
+    "settings": {
+      "title": "Settings",
+      "subtitle": "Academy information and how the platform behaves.",
+      "group_academy": "Academy",
+      "group_payments": "Payments",
+      "group_enrollment": "Enrollment",
+      "group_certificates": "Certificates",
+      "group_email": "Email",
+      "methods_link_text": "Bank accounts, Telebirr numbers and payment instructions are managed under",
+      "secrets_note": "Passwords and keys (database, email, storage, payment providers) are never stored here. They are set as environment variables on the server.",
+      "saved": "Settings saved.",
+      "unchanged": "Nothing changed."
+    },
+    "analytics": {
+      "from": "From",
+      "to": "To"
     }
   },
   "emails": {
@@ -1035,7 +1157,8 @@
     "cash": "Cash",
     "bank_transfer": "Bank transfer",
     "telebirr": "Telebirr (reference entered by hand)",
-    "chapa": "Chapa"
+    "chapa": "Chapa",
+    "other": "Other"
   },
   "submission_status": {
     "not_submitted": "Not submitted",
@@ -1569,7 +1692,16 @@
     "session_cancelled": "Class on {date} cancelled",
     "session_cancelled_body": "Your class for {cohort} has been cancelled.",
     "deadline": "Due soon: {title}",
-    "deadline_body": "This assignment is due within two days and you have not submitted it yet."
+    "deadline_body": "This assignment is due within two days and you have not submitted it yet.",
+    "payment_submitted": "New payment to verify: {name}, {amount} {currency}",
+    "payment_approved": "Payment verified: {amount} {currency}",
+    "payment_approved_body": "Receipt {number} for {course} is ready to download.",
+    "enrollment_active": "You are enrolled in {course}",
+    "enrollment_active_body": "Your place in {cohort} is confirmed. Your course is now open.",
+    "payment_rejected": "We could not verify your payment of {amount} {currency}",
+    "payment_refunded": "Refund recorded: {amount} {currency}",
+    "payment_due": "Your next payment is due by {date}",
+    "payment_due_body": "To keep your access, pay {amount} {currency} and send the payment details from your application page."
   },
   "announce": {
     "title": "Announcements",
@@ -1589,5 +1721,167 @@
     "choose_target": "Choose the intake or course.",
     "archive": "Archive",
     "confirm_archive": "Archive this announcement? Students will no longer see it."
+  },
+  "payment_status": {
+    "pending": "Waiting for verification",
+    "under_review": "Under review",
+    "approved": "Verified",
+    "rejected": "Rejected",
+    "cancelled": "Cancelled",
+    "refunded": "Refunded"
+  },
+  "payment_help": {
+    "pending": "We received your payment details. Our team will check them with the bank or Telebirr and confirm. You will be notified.",
+    "under_review": "Our team is checking this payment. You will be notified as soon as it is confirmed.",
+    "approved": "This payment was verified. Your receipt is ready to download.",
+    "rejected": "This payment could not be verified. The reason is below. You can submit the correct details again.",
+    "cancelled": "This payment report was cancelled.",
+    "refunded": "This payment was refunded."
+  },
+  "check_outcome": {
+    "verified": "Receipt matches",
+    "mismatch": "Receipt does not match",
+    "incomplete": "Check by hand",
+    "not_found": "Receipt not found",
+    "unreadable": "Receipt unreadable",
+    "unreachable": "Provider unreachable",
+    "manual": "Open by hand",
+    "invalid_reference": "Invalid reference",
+    "duplicate": "Reference already used"
+  },
+  "check_name": {
+    "reference": "Reference",
+    "receiver": "Receiver",
+    "amount": "Amount",
+    "currency": "Currency",
+    "status": "Status",
+    "date": "Date"
+  },
+  "payments": {
+    "title": "Payment",
+    "history": "My payments",
+    "history_sub": "Every payment you reported, its status and your receipts.",
+    "detail": "Payment",
+    "paid_through": "Paid until {date}",
+    "nothing_paid": "No verified payment yet",
+    "none_yet": "No payments yet",
+    "none_text": "Payments you report for your applications will appear here.",
+    "submitted": "Submitted",
+    "verified": "Verified",
+    "amount": "Amount",
+    "method": "Payment method",
+    "reference": "Transaction reference",
+    "period": "Covers",
+    "evidence": "Proof of payment",
+    "receipt": "Receipt",
+    "download_receipt": "Download receipt (PDF)",
+    "admin_note": "Staff note",
+    "paid_in_full": "This course is paid in full. Thank you!",
+    "being_verified": "Your payment details are being verified. You will be notified when they are confirmed.",
+    "amount_due": "Amount due",
+    "covers": "Covers {from} to {to}",
+    "no_methods": "Payment instructions will appear here soon. Please contact us if you would like to pay now.",
+    "step_choose": "1. Choose how you paid",
+    "needs_reference": "Transaction reference required",
+    "needs_evidence": "Transaction reference and a screenshot or PDF of the receipt required",
+    "step_reference": "2. Transaction reference",
+    "reference_hint": "From your SMS or bank receipt, e.g. the Telebirr transaction number (like CK12AB34CD) or the CBE receipt link.",
+    "step_evidence": "3. Proof of payment",
+    "evidence_when": "if the method asks for it",
+    "evidence_hint": "Screenshot or PDF of the receipt, up to {mb} MB.",
+    "trust_note": "Our team checks every payment before your course opens. Eagle Labs Academy will never ask for your PIN or password.",
+    "submit": "Send payment details",
+    "after_approval": "You can pay once your application is approved.",
+    "cancel": "Cancel this payment report",
+    "cancel_confirm": "Cancel this payment report? You can submit new details afterwards.",
+    "open_application": "Open the application",
+    "submitted_ok": "Thank you! We received your payment details and will verify them.",
+    "cancelled_ok": "The payment report was cancelled.",
+    "method_in_use": "This method was used for payments, so it cannot be deleted. Hide it instead.",
+    "already_paid": "This course is already paid in full.",
+    "not_payable": "This application cannot be paid right now.",
+    "open_exists": "A payment for this application is already waiting for verification.",
+    "choose_method": "Choose how you paid.",
+    "method_currency": "This payment method does not accept the currency of your course price.",
+    "use_checkout": "Use the online checkout for this method.",
+    "bad_telebirr_ref": "That is not a Telebirr transaction number. It looks like CK12AB34CD (from your Telebirr SMS).",
+    "bad_cbe_ref": "Enter the receipt link from the CBE app (mbreciept.cbe.com.et/...) or the FT reference.",
+    "bad_reference": "Enter the transaction reference exactly as it appears on your receipt.",
+    "reference_required": "Enter the transaction reference from your receipt.",
+    "evidence_required": "Attach a screenshot or PDF of your receipt.",
+    "evidence_type": "The proof of payment must be a PDF, PNG, JPG or WebP file.",
+    "reference_used": "This transaction reference was already used for another payment.",
+    "wrong_status": "This payment cannot be changed in its current state.",
+    "enrollment_not_payable": "The application is no longer approved or active, so this payment cannot be approved. Reject it or refund it.",
+    "reason_required": "Please give a reason.",
+    "refund_amount": "Enter the amount to refund.",
+    "refund_too_much": "You can refund at most {max}.",
+    "amount_required": "Enter the amount received."
+  },
+  "settings": {
+    "academy": {
+      "name": "Academy name",
+      "legal_name": "Legal name (for receipts)",
+      "tin": "TIN (for receipts)"
+    },
+    "contact": {
+      "email": "Contact email",
+      "phone": "Contact phone",
+      "address": "Address"
+    },
+    "site": {
+      "timezone": "Time zone"
+    },
+    "payments": {
+      "currencies": "Accepted currencies",
+      "receipt_max_age_days": "Oldest receipt accepted (days)",
+      "receipt_note": "Note printed on receipts",
+      "reminder_days": "Payment reminder (days before due)"
+    },
+    "enrollment": {
+      "auto_approve": "Approve applications automatically when a seat is free"
+    },
+    "certificates": {
+      "issuer_line": "Issuer line on certificates",
+      "signatory_name": "Default signatory name",
+      "signatory_title": "Default signatory title"
+    },
+    "email": {
+      "from_name": "Sender name",
+      "footer": "Email footer text"
+    }
+  },
+  "settings_help": {
+    "academy": {
+      "name": "Shown on receipts, certificates and emails.",
+      "legal_name": "The registered business name, if different.",
+      "tin": "Leave empty if not registered for tax."
+    },
+    "contact": {
+      "email": "Public contact address.",
+      "phone": "Optional, with country code.",
+      "address": "Optional. Printed on receipts."
+    },
+    "site": {
+      "timezone": "Used for dates on documents and reports."
+    },
+    "payments": {
+      "currencies": "Prices in other currencies are not accepted. Totals are always reported per currency.",
+      "receipt_max_age_days": "Receipts older than this are flagged by the automatic check.",
+      "receipt_note": "Optional, e.g. refund policy.",
+      "reminder_days": "0 turns reminders off."
+    },
+    "enrollment": {
+      "auto_approve": "Off: every application is reviewed by a person (recommended)."
+    },
+    "certificates": {
+      "issuer_line": "Small line above the title.",
+      "signatory_name": "Used when a course has no signatory of its own.",
+      "signatory_title": "For example: Director, Eagle Labs Academy"
+    },
+    "email": {
+      "from_name": "The name students see as the sender.",
+      "footer": "Optional text at the end of every email."
+    }
   }
 }

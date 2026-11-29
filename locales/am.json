@@ -112,7 +112,8 @@
     "pagination": "ገጾች",
     "page": "ገጽ {n}",
     "previous": "ቀዳሚ",
-    "next": "ቀጣይ"
+    "next": "ቀጣይ",
+    "status": "ሁኔታ"
   },
   "nav": {
     "home": "መነሻ",
@@ -154,7 +155,13 @@
     "account": "አካውንት",
     "sections": "ክፍሎች",
     "dashboard": "ዳሽቦርድ",
-    "teaching_overview": "የማስተማር አጠቃላይ እይታ"
+    "teaching_overview": "የማስተማር አጠቃላይ እይታ",
+    "payments": "ክፍያዎች",
+    "certificates": "ሰርተፊኬቶች",
+    "business": "ንግድ",
+    "analytics": "ትንታኔ",
+    "emails": "የኢሜይል መዝገብ",
+    "settings": "ቅንብሮች"
   },
   "footer": {
     "about": "የኢግል ላብስ የትምህርት ክፍል። ተግባራዊና በአሰልጣኝ የሚመሩ የቴክኖሎጂ ኮርሶች፣ ከኢትዮጵያ ጀምሮ።",
@@ -992,6 +999,121 @@
       "attendance_by_cohort": "መገኘት በዙር",
       "sessions_held": "የተካሄዱ ክፍለ ጊዜዎች",
       "rate": "መገኘት"
+    },
+    "payments": {
+      "title": "ክፍያዎች",
+      "subtitle": "ክፍያዎችን ያረጋግጡ፣ ደረሰኞችን ይስጡ፣ ተመላሾችን ይመዝግቡ።",
+      "detail": "ክፍያ",
+      "details": "ዝርዝሮች",
+      "approved_30d": "ባለፉት 30 ቀናት የተረጋገጡ",
+      "search_placeholder": "ስም፣ ኢሜይል፣ ማጣቀሻ ወይም የደረሰኝ ቁጥር",
+      "refunded_n": "{amount} ተመላሽ ተደርጓል",
+      "refunded": "ተመላሽ የተደረገ",
+      "none": "ከእነዚህ ማጣሪያዎች ጋር የሚዛመድ ክፍያ የለም።",
+      "decided": "የተወሰነበት",
+      "rejection_reason": "ውድቅ የተደረገበት ምክንያት",
+      "rejection_hint": "ተማሪው ይህን ምክንያት ያያል።",
+      "reference_seen": "ይኸው ማጣቀሻ በሌላ ተማሪ ጥቅም ላይ ውሏል፦",
+      "check_title": "ራስ-ሰር የደረሰኝ ማረጋገጫ",
+      "check_receipt": "ደረሰኙ ከፋይ {payer}፣ ተቀባይ {receiver} ያሳያል።",
+      "checks_off": "ራስ-ሰር የደረሰኝ ማረጋገጫ ጠፍቷል።",
+      "check_waiting": "በኢትዮጵያ ያለው የደረሰኝ ማስተላለፊያ ኦፊሴላዊውን ደረሰኝ እስኪያነብ በመጠበቅ ላይ።",
+      "check_none": "እስካሁን ራስ-ሰር ማረጋገጫ አልተካሄደም።",
+      "check_expect": "የሚጠበቀው፦ {amount} ወደ {receiver}",
+      "open_official": "ኦፊሴላዊውን ደረሰኝ ይክፈቱ",
+      "check_again": "እንደገና ያረጋግጡ",
+      "check_disclaimer": "ማረጋገጫው የቴሌብር ወይም የንግድ ባንክ ይፋዊ የደረሰኝ ገጽ ያነባል። ለውሳኔዎ ይረዳል እንጂ በራሱ ምንም አያፀድቅም።",
+      "history": "ታሪክ",
+      "refund_of": "የ{amount} ተመላሽ",
+      "note_hint": "ይህን ማስታወሻ የሚያዩት ሰራተኞች ብቻ ናቸው።",
+      "decision": "ውሳኔ",
+      "decision_help": "ያፅድቁ ገንዘቡ በእርግጥ ወደ አካዳሚው ሂሳብ ሲገባ ብቻ ነው።",
+      "approve": "ክፍያውን ያፅድቁ",
+      "confirm_approve": "{amount} መቀበሉን ያረጋግጣሉ? ይህ ምዝገባውን ያነቃል፣ ደረሰኝም ይሰጣል።",
+      "reject": "ውድቅ ያድርጉ",
+      "mark_review": "በግምገማ ላይ ብለው ምልክት ያድርጉ",
+      "unmark_review": "ወደ መጠበቅ ይመልሱ",
+      "cancel": "ይህን የክፍያ ሪፖርት ይሰርዙ",
+      "confirm_cancel": "ይህ የክፍያ ሪፖርት ይሰረዝ?",
+      "refund_title": "ተመላሽ ይመዝግቡ",
+      "refund_help": "እስከ {amount} ድረስ ተመላሽ ማድረግ ይቻላል። ተመላሽ የሚመዘገበው ገንዘቡ ከተመለሰ በኋላ ብቻ ነው።",
+      "refund_reason": "ምክንያት",
+      "refund_cancel_enrollment": "ምዝገባውንም ይሰርዙ (የኮርስ መዳረሻን ያስወግዳል)",
+      "confirm_refund": "ይህ ተመላሽ ይመዝገብ? መቀልበስ አይቻልም።",
+      "refund_button": "ተመላሽ ይመዝግቡ",
+      "final": "ይህ ክፍያ {status} ነው። ተጨማሪ እርምጃ አይቻልም።",
+      "done_approve": "ክፍያው ፀድቋል። ደረሰኝ {number} ተሰጥቷል።",
+      "done_reject": "ክፍያው ውድቅ ተደርጓል። ተማሪው ተነግሮታል።",
+      "done_review": "በግምገማ ላይ ተብሎ ምልክት ተደርጓል።",
+      "done_unreview": "ወደ ማረጋገጫ መጠበቅ ተመልሷል።",
+      "done_cancel": "የክፍያ ሪፖርቱ ተሰርዟል።",
+      "done_refund": "ተመላሹ ተመዝግቧል።",
+      "note_saved": "ማስታወሻው ተቀምጧል።",
+      "no_checker": "ይህ የክፍያ ዘዴ ራስ-ሰር የደረሰኝ ማረጋገጫ የለውም።",
+      "check_done": "ደረሰኙ ተረጋግጧል።",
+      "check_queued": "ማረጋገጫው ለደረሰኝ ማስተላለፊያው ተሰልፏል።",
+      "recorded": "ክፍያው ተመዝግቦ ተረጋግጧል። ደረሰኝ {number} ተሰጥቷል።",
+      "approved_help": "ፀድቋል፦ ቦታው ተይዟል። የኮርስ መዳረሻ የሚከፈተው ክፍያ ሲረጋገጥ ነው።",
+      "record_title": "የተቀበሉትን ክፍያ ይመዝግቡ",
+      "record_help": "እርስዎ ራስዎ ላረጋገጡት ጥሬ ገንዘብ ወይም ዝውውር። ከ{from} እስከ {to} ይሸፍናል። ደረሰኝ ይሰጣል።",
+      "record_confirm": "ይህ ክፍያ እንደተቀበሉትና እንደተረጋገጠ ይመዝገብ?",
+      "record_button": "ክፍያውን ይመዝግቡ",
+      "override_title": "ያለ ክፍያ ያንቁ",
+      "override_help": "ለነፃ የትምህርት ዕድል ወይም ለተስማሙ ልዩ ሁኔታዎች ብቻ። ምክንያቱ በኦዲት መዝገብ ይቀመጣል።",
+      "override_reason": "ምክንያት",
+      "override_confirm": "ያለ የተረጋገጠ ክፍያ የኮርስ መዳረሻ ይሰጥ?",
+      "override_button": "ያለ ክፍያ ያንቁ"
+    },
+    "methods": {
+      "title": "የክፍያ ዘዴዎች",
+      "subtitle": "ተማሪዎች ሲከፍሉ የሚያዩት፦ ሂሳቦችና መመሪያዎች።",
+      "new": "አዲስ የክፍያ ዘዴ",
+      "honesty": "ተማሪዎች እዚህ ያስገቡትን በትክክል ያያሉ። የአካዳሚው የሆኑና ያረጋገጧቸውን ሂሳቦች ብቻ ያክሉ።",
+      "name": "ስም",
+      "account": "ሂሳብ",
+      "checker": "ራስ-ሰር የደረሰኝ ማረጋገጫ",
+      "checker_none": "የለም (በእጅ ይረጋገጣል)",
+      "checker_telebirr": "የቴሌብር ደረሰኝ",
+      "checker_cbe": "የንግድ ባንክ ደረሰኝ",
+      "checker_hint": "ኦፊሴላዊውን የቴሌብር ወይም የንግድ ባንክ ደረሰኝ አንብቦ ተቀባይን፣ መጠንንና ቀንን ያነፃፅራል። ከላይ ያሉት የሂሳብ ስምና ቁጥር ደረሰኙ ማሳየት ያለበት ናቸው።",
+      "checker_needs_account": "ደረሰኞች ማሳየት ያለባቸውን የሂሳብ ስም ወይም ቁጥር ያስገቡ።",
+      "active": "ለተማሪዎች ይታያል",
+      "hidden": "የተደበቀ",
+      "none": "እስካሁን የክፍያ ዘዴ የለም",
+      "none_text": "ተማሪዎች እንዴት እንደሚከፍሉ እንዲያውቁ የአካዳሚውን የባንክ ሂሳብ ወይም የቴሌብር ቁጥር ያክሉ።",
+      "form_help": "በክፍያ ደረጃው ለተማሪዎች የሚታዩ ሂሳቦችና መመሪያዎች።",
+      "kind": "አይነት",
+      "currency": "ገንዘብ",
+      "name_en": "ስም (እንግሊዝኛ)",
+      "name_am": "ስም (አማርኛ)",
+      "name_placeholder": "ለምሳሌ፦ የንግድ ባንክ ዝውውር",
+      "account_name": "የሂሳብ ባለቤት ስም",
+      "account_number": "የሂሳብ ወይም የስልክ ቁጥር",
+      "account_hint": "ለተማሪዎች እንደተፃፈው በትክክል ይታያል።",
+      "instructions_en": "መመሪያዎች (እንግሊዝኛ)",
+      "instructions_am": "መመሪያዎች (አማርኛ)",
+      "requires_reference": "ተማሪዎች የግብይት ማጣቀሻ ቁጥር ማስገባት አለባቸው",
+      "requires_evidence": "ተማሪዎች የደረሰኙን ፎቶ ወይም PDF ማያያዝ አለባቸው",
+      "is_active": "ይህን ዘዴ ለተማሪዎች አሳይ",
+      "position": "ቅደም ተከተል",
+      "confirm_delete": "ይህ የክፍያ ዘዴ ይሰረዝ?"
+    },
+    "settings": {
+      "title": "ቅንብሮች",
+      "subtitle": "የአካዳሚው መረጃና መድረኩ እንዴት እንደሚሰራ።",
+      "group_academy": "አካዳሚ",
+      "group_payments": "ክፍያዎች",
+      "group_enrollment": "ምዝገባ",
+      "group_certificates": "ሰርተፊኬቶች",
+      "group_email": "ኢሜይል",
+      "methods_link_text": "የባንክ ሂሳቦች፣ የቴሌብር ቁጥሮችና የክፍያ መመሪያዎች የሚተዳደሩት በ",
+      "secrets_note": "የይለፍ ቃሎችና ቁልፎች (ዳታቤዝ፣ ኢሜይል፣ ማከማቻ፣ የክፍያ አቅራቢዎች) እዚህ በፍጹም አይቀመጡም። በሰርቨሩ ላይ እንደ environment variables ይዘጋጃሉ።",
+      "saved": "ቅንብሮቹ ተቀምጠዋል።",
+      "unchanged": "ምንም አልተቀየረም።"
+    },
+    "analytics": {
+      "from": "ከ",
+      "to": "እስከ"
     }
   },
   "emails": {
@@ -1035,7 +1157,8 @@
     "cash": "ጥሬ ገንዘብ",
     "bank_transfer": "የባንክ ዝውውር",
     "telebirr": "ቴሌብር (ማጣቀሻው በእጅ የገባ)",
-    "chapa": "ቻፓ"
+    "chapa": "ቻፓ",
+    "other": "ሌላ"
   },
   "submission_status": {
     "not_submitted": "አልገባም",
@@ -1569,7 +1692,16 @@
     "session_cancelled": "የ{date} ክፍለ ጊዜ ተሰርዟል",
     "session_cancelled_body": "የ{cohort} ክፍለ ጊዜዎ ተሰርዟል።",
     "deadline": "የመጨረሻ ቀኑ ቀርቧል፦ {title}",
-    "deadline_body": "የዚህ የቤት ስራ የመጨረሻ ቀን በሁለት ቀናት ውስጥ ነው፤ እስካሁን አላስገቡም።"
+    "deadline_body": "የዚህ የቤት ስራ የመጨረሻ ቀን በሁለት ቀናት ውስጥ ነው፤ እስካሁን አላስገቡም።",
+    "payment_submitted": "የሚረጋገጥ አዲስ ክፍያ፦ {name}፣ {amount} {currency}",
+    "payment_approved": "ክፍያ ተረጋግጧል፦ {amount} {currency}",
+    "payment_approved_body": "ለ{course} ደረሰኝ {number} ለማውረድ ዝግጁ ነው።",
+    "enrollment_active": "በ{course} ተመዝግበዋል",
+    "enrollment_active_body": "በ{cohort} ያለዎት ቦታ ተረጋግጧል። ኮርስዎ አሁን ተከፍቷል።",
+    "payment_rejected": "የ{amount} {currency} ክፍያዎን ማረጋገጥ አልቻልንም",
+    "payment_refunded": "ተመላሽ ተመዝግቧል፦ {amount} {currency}",
+    "payment_due": "ቀጣዩ ክፍያዎ እስከ {date} ድረስ መከፈል አለበት",
+    "payment_due_body": "መዳረሻዎን ለመቀጠል {amount} {currency} ይክፈሉና የክፍያ መረጃውን ከማመልከቻ ገጽዎ ይላኩ።"
   },
   "announce": {
     "title": "ማስታወቂያዎች",
@@ -1589,5 +1721,167 @@
     "choose_target": "ዙሩን ወይም ኮርሱን ይምረጡ።",
     "archive": "በማህደር አስቀምጥ",
     "confirm_archive": "ይህን ማስታወቂያ በማህደር ማስቀመጥ ይፈልጋሉ? ተማሪዎች ከእንግዲህ አያዩትም።"
+  },
+  "payment_status": {
+    "pending": "ማረጋገጫ በመጠበቅ ላይ",
+    "under_review": "በግምገማ ላይ",
+    "approved": "ተረጋግጧል",
+    "rejected": "ተቀባይነት አላገኘም",
+    "cancelled": "ተሰርዟል",
+    "refunded": "ተመላሽ ተደርጓል"
+  },
+  "payment_help": {
+    "pending": "የክፍያ መረጃዎን ተቀብለናል። ቡድናችን ከባንኩ ወይም ከቴሌብር ጋር አረጋግጦ ያሳውቅዎታል።",
+    "under_review": "ቡድናችን ይህን ክፍያ እያጣራ ነው። እንደተረጋገጠ ወዲያውኑ ይነገርዎታል።",
+    "approved": "ይህ ክፍያ ተረጋግጧል። ደረሰኝዎን ማውረድ ይችላሉ።",
+    "rejected": "ይህ ክፍያ ሊረጋገጥ አልቻለም። ምክንያቱ ከታች ተገልጿል። ትክክለኛውን መረጃ እንደገና መላክ ይችላሉ።",
+    "cancelled": "ይህ የክፍያ ሪፖርት ተሰርዟል።",
+    "refunded": "ይህ ክፍያ ተመላሽ ተደርጓል።"
+  },
+  "check_outcome": {
+    "verified": "ደረሰኙ ይዛመዳል",
+    "mismatch": "ደረሰኙ አይዛመድም",
+    "incomplete": "በእጅ ያረጋግጡ",
+    "not_found": "ደረሰኙ አልተገኘም",
+    "unreadable": "ደረሰኙ ሊነበብ አልቻለም",
+    "unreachable": "አገልግሎቱ አልተገኘም",
+    "manual": "በእጅ ይክፈቱ",
+    "invalid_reference": "ልክ ያልሆነ ማጣቀሻ",
+    "duplicate": "ማጣቀሻው ቀደም ብሎ ጥቅም ላይ ውሏል"
+  },
+  "check_name": {
+    "reference": "ማጣቀሻ",
+    "receiver": "ተቀባይ",
+    "amount": "መጠን",
+    "currency": "ገንዘብ",
+    "status": "ሁኔታ",
+    "date": "ቀን"
+  },
+  "payments": {
+    "title": "ክፍያ",
+    "history": "ክፍያዎቼ",
+    "history_sub": "ያሳወቋቸው ክፍያዎች በሙሉ፣ ሁኔታቸውና ደረሰኞችዎ።",
+    "detail": "ክፍያ",
+    "paid_through": "እስከ {date} ተከፍሏል",
+    "nothing_paid": "እስካሁን የተረጋገጠ ክፍያ የለም",
+    "none_yet": "እስካሁን ክፍያ የለም",
+    "none_text": "ለማመልከቻዎችዎ ያሳወቋቸው ክፍያዎች እዚህ ይታያሉ።",
+    "submitted": "የተላከበት",
+    "verified": "የተረጋገጠበት",
+    "amount": "መጠን",
+    "method": "የክፍያ ዘዴ",
+    "reference": "የግብይት ማጣቀሻ ቁጥር",
+    "period": "የሚሸፍነው ጊዜ",
+    "evidence": "የክፍያ ማስረጃ",
+    "receipt": "ደረሰኝ",
+    "download_receipt": "ደረሰኙን ያውርዱ (PDF)",
+    "admin_note": "የሰራተኞች ማስታወሻ",
+    "paid_in_full": "የዚህ ኮርስ ክፍያ ሙሉ በሙሉ ተከፍሏል። እናመሰግናለን!",
+    "being_verified": "የክፍያ መረጃዎ እየተረጋገጠ ነው። ሲረጋገጥ ይነገርዎታል።",
+    "amount_due": "የሚከፈል መጠን",
+    "covers": "ከ{from} እስከ {to} ይሸፍናል",
+    "no_methods": "የክፍያ መመሪያዎች በቅርቡ እዚህ ይታያሉ። አሁን መክፈል ከፈለጉ እባክዎ ያግኙን።",
+    "step_choose": "1. እንዴት እንደከፈሉ ይምረጡ",
+    "needs_reference": "የግብይት ማጣቀሻ ቁጥር ያስፈልጋል",
+    "needs_evidence": "የግብይት ማጣቀሻ ቁጥርና የደረሰኙ ፎቶ ወይም PDF ያስፈልጋል",
+    "step_reference": "2. የግብይት ማጣቀሻ ቁጥር",
+    "reference_hint": "ከኤስኤምኤስዎ ወይም ከባንክ ደረሰኝዎ፤ ለምሳሌ የቴሌብር የግብይት ቁጥር (እንደ CK12AB34CD) ወይም የንግድ ባንክ ደረሰኝ ሊንክ።",
+    "step_evidence": "3. የክፍያ ማስረጃ",
+    "evidence_when": "ዘዴው የሚጠይቅ ከሆነ",
+    "evidence_hint": "የደረሰኙ ፎቶ ወይም PDF፣ እስከ {mb} MB።",
+    "trust_note": "ኮርስዎ ከመከፈቱ በፊት ቡድናችን እያንዳንዱን ክፍያ ያረጋግጣል። ኢግል ላብስ አካዳሚ የሚስጥር ቁጥርዎን ወይም የይለፍ ቃልዎን በፍጹም አይጠይቅም።",
+    "submit": "የክፍያ መረጃ ይላኩ",
+    "after_approval": "ማመልከቻዎ ሲፀድቅ መክፈል ይችላሉ።",
+    "cancel": "ይህን የክፍያ ሪፖርት ይሰርዙ",
+    "cancel_confirm": "ይህን የክፍያ ሪፖርት ይሰረዝ? ከዚያ በኋላ አዲስ መረጃ መላክ ይችላሉ።",
+    "open_application": "ማመልከቻውን ይክፈቱ",
+    "submitted_ok": "እናመሰግናለን! የክፍያ መረጃዎን ተቀብለናል፣ እናረጋግጣለን።",
+    "cancelled_ok": "የክፍያ ሪፖርቱ ተሰርዟል።",
+    "method_in_use": "ይህ ዘዴ ለክፍያዎች ጥቅም ላይ ስለዋለ ሊሰረዝ አይችልም። በምትኩ ይደብቁት።",
+    "already_paid": "የዚህ ኮርስ ክፍያ ሙሉ በሙሉ ተከፍሏል።",
+    "not_payable": "ይህ ማመልከቻ አሁን ሊከፈል አይችልም።",
+    "open_exists": "ለዚህ ማመልከቻ ማረጋገጫ የሚጠብቅ ክፍያ አለ።",
+    "choose_method": "እንዴት እንደከፈሉ ይምረጡ።",
+    "method_currency": "ይህ የክፍያ ዘዴ የኮርስዎን ዋጋ ገንዘብ አይቀበልም።",
+    "use_checkout": "ለዚህ ዘዴ የመስመር ላይ ክፍያውን ይጠቀሙ።",
+    "bad_telebirr_ref": "ይህ የቴሌብር የግብይት ቁጥር አይደለም። እንደ CK12AB34CD ያለ ነው (ከቴሌብር ኤስኤምኤስዎ)።",
+    "bad_cbe_ref": "ከንግድ ባንክ መተግበሪያ የደረሰኝ ሊንክ (mbreciept.cbe.com.et/...) ወይም የFT ማጣቀሻውን ያስገቡ።",
+    "bad_reference": "የግብይት ማጣቀሻውን በደረሰኝዎ ላይ እንዳለው በትክክል ያስገቡ።",
+    "reference_required": "ከደረሰኝዎ ላይ የግብይት ማጣቀሻ ቁጥሩን ያስገቡ።",
+    "evidence_required": "የደረሰኝዎን ፎቶ ወይም PDF ያያይዙ።",
+    "evidence_type": "የክፍያ ማስረጃው PDF፣ PNG፣ JPG ወይም WebP ፋይል መሆን አለበት።",
+    "reference_used": "ይህ የግብይት ማጣቀሻ ለሌላ ክፍያ ጥቅም ላይ ውሏል።",
+    "wrong_status": "ይህ ክፍያ አሁን ባለበት ሁኔታ ሊቀየር አይችልም።",
+    "enrollment_not_payable": "ማመልከቻው ከአሁን በኋላ የፀደቀ ወይም ንቁ ስላልሆነ ይህ ክፍያ ሊፀድቅ አይችልም። ውድቅ ያድርጉት ወይም ተመላሽ ያድርጉ።",
+    "reason_required": "እባክዎ ምክንያት ይስጡ።",
+    "refund_amount": "ተመላሽ የሚደረገውን መጠን ያስገቡ።",
+    "refund_too_much": "ቢበዛ {max} ተመላሽ ማድረግ ይችላሉ።",
+    "amount_required": "የተቀበሉትን መጠን ያስገቡ።"
+  },
+  "settings": {
+    "academy": {
+      "name": "የአካዳሚው ስም",
+      "legal_name": "ሕጋዊ ስም (ለደረሰኞች)",
+      "tin": "የግብር ከፋይ መለያ ቁጥር (ለደረሰኞች)"
+    },
+    "contact": {
+      "email": "የመገናኛ ኢሜይል",
+      "phone": "የመገናኛ ስልክ",
+      "address": "አድራሻ"
+    },
+    "site": {
+      "timezone": "የሰዓት ቀጠና"
+    },
+    "payments": {
+      "currencies": "ተቀባይነት ያላቸው ገንዘቦች",
+      "receipt_max_age_days": "ተቀባይነት ያለው በጣም የቆየ ደረሰኝ (ቀናት)",
+      "receipt_note": "በደረሰኞች ላይ የሚታተም ማስታወሻ",
+      "reminder_days": "የክፍያ ማስታወሻ (ከመድረሱ ስንት ቀን በፊት)"
+    },
+    "enrollment": {
+      "auto_approve": "ቦታ ሲኖር ማመልከቻዎችን በራስ-ሰር አፅድቅ"
+    },
+    "certificates": {
+      "issuer_line": "በሰርተፊኬቶች ላይ ያለው የሰጪ መስመር",
+      "signatory_name": "ነባሪ የፈራሚ ስም",
+      "signatory_title": "ነባሪ የፈራሚ ማዕረግ"
+    },
+    "email": {
+      "from_name": "የላኪ ስም",
+      "footer": "የኢሜይል ግርጌ ጽሑፍ"
+    }
+  },
+  "settings_help": {
+    "academy": {
+      "name": "በደረሰኞች፣ በሰርተፊኬቶችና በኢሜይሎች ላይ ይታያል።",
+      "legal_name": "የተመዘገበው የንግድ ስም፣ የተለየ ከሆነ።",
+      "tin": "ለግብር ካልተመዘገቡ ባዶ ይተዉት።"
+    },
+    "contact": {
+      "email": "ለሕዝብ የሚታይ የመገናኛ አድራሻ።",
+      "phone": "አማራጭ፣ ከአገር ኮድ ጋር።",
+      "address": "አማራጭ። በደረሰኞች ላይ ይታተማል።"
+    },
+    "site": {
+      "timezone": "በሰነዶችና በሪፖርቶች ላይ ለሚታዩ ቀናት ያገለግላል።"
+    },
+    "payments": {
+      "currencies": "በሌሎች ገንዘቦች የተቀመጡ ዋጋዎች ተቀባይነት የላቸውም። ድምሮች ሁልጊዜ በየገንዘቡ ይቀርባሉ።",
+      "receipt_max_age_days": "ከዚህ በላይ የቆዩ ደረሰኞች በራስ-ሰር ማረጋገጫው ምልክት ይደረግባቸዋል።",
+      "receipt_note": "አማራጭ፤ ለምሳሌ የተመላሽ ፖሊሲ።",
+      "reminder_days": "0 ማስታወሻዎችን ያጠፋል።"
+    },
+    "enrollment": {
+      "auto_approve": "ጠፍቶ ከሆነ፦ እያንዳንዱ ማመልከቻ በሰው ይገመገማል (የሚመከር)።"
+    },
+    "certificates": {
+      "issuer_line": "ከርዕሱ በላይ ያለ ትንሽ መስመር።",
+      "signatory_name": "ኮርሱ የራሱ ፈራሚ ከሌለው ጥቅም ላይ ይውላል።",
+      "signatory_title": "ለምሳሌ፦ ዳይሬክተር፣ ኢግል ላብስ አካዳሚ"
+    },
+    "email": {
+      "from_name": "ተማሪዎች እንደ ላኪ የሚያዩት ስም።",
+      "footer": "በእያንዳንዱ ኢሜይል መጨረሻ የሚገባ አማራጭ ጽሑፍ።"
+    }
   }
 }

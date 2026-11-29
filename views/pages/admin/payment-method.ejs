@@ -1,0 +1,36 @@
+<% const v = form.values, e = form.errors; const err = k => e[k] ? `<p class="error-text">${t(e[k])}</p>` : ''; %>
+<a class="back-link" href="<%= href('/admin/payment-methods') %>"><%- icon('arrow-left', 'icon--sm') %><%= t('admin.methods.title') %></a>
+<div class="page-title"><div><h1><%= m && m.name_en ? m.name_en : t('admin.methods.new') %></h1><p><%= t('admin.methods.form_help') %></p></div></div>
+<form class="card form stack" method="post" action="<%= href(m ? `/admin/payment-methods/${m.id}` : '/admin/payment-methods') %>" novalidate>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="form-row form-row--2">
+    <div class="field"><label for="kind"><%= t('admin.methods.kind') %></label><select class="select" id="kind" name="kind"><% for (const k of ['bank_transfer', 'telebirr', 'cash', 'other']) { %><option value="<%= k %>"<% if (v.kind === k) { %> selected<% } %>><%= t(`payment_method.${k}`) %></option><% } %></select></div>
+    <div class="field"><label for="currency"><%= t('admin.methods.currency') %></label><select class="select" id="currency" name="currency"><% for (const c of ['ETB', 'USD']) { %><option value="<%= c %>"<% if (v.currency === c) { %> selected<% } %>><%= c %></option><% } %></select></div>
+  </div>
+  <div class="form-row form-row--2">
+    <div class="field<%= e.name_en ? ' has-error' : '' %>"><label for="name_en"><%= t('admin.methods.name_en') %></label><input class="input" id="name_en" name="name_en" maxlength="80" value="<%= v.name_en || '' %>" placeholder="<%= t('admin.methods.name_placeholder') %>"><%- err('name_en') %></div>
+    <div class="field"><label for="name_am"><%= t('admin.methods.name_am') %> <span class="optional">(<%= t('common.optional') %>)</span></label><input class="input" id="name_am" name="name_am" maxlength="80" value="<%= v.name_am || '' %>"></div>
+  </div>
+  <div class="form-row form-row--2">
+    <div class="field<%= e.account_name ? ' has-error' : '' %>"><label for="account_name"><%= t('admin.methods.account_name') %></label><input class="input" id="account_name" name="account_name" maxlength="120" value="<%= v.account_name || '' %>"><%- err('account_name') %></div>
+    <div class="field"><label for="account_number"><%= t('admin.methods.account_number') %></label><input class="input mono" id="account_number" name="account_number" maxlength="60" value="<%= v.account_number || '' %>"></div>
+  </div>
+  <p class="hint"><%= t('admin.methods.account_hint') %></p>
+  <div class="field"><label for="instructions_en"><%= t('admin.methods.instructions_en') %></label><textarea class="textarea" id="instructions_en" name="instructions_en" rows="4" maxlength="4000"><%= v.instructions_en || '' %></textarea></div>
+  <div class="field"><label for="instructions_am"><%= t('admin.methods.instructions_am') %> <span class="optional">(<%= t('common.optional') %>)</span></label><textarea class="textarea" id="instructions_am" name="instructions_am" rows="4" maxlength="4000"><%= v.instructions_am || '' %></textarea></div>
+  <div class="field"><label for="checker"><%= t('admin.methods.checker') %></label><select class="select" id="checker" name="checker">
+    <option value=""><%= t('admin.methods.checker_none') %></option>
+    <% for (const c of ['telebirr', 'cbe']) { %><option value="<%= c %>"<% if (v.checker === c) { %> selected<% } %>><%= t(`admin.methods.checker_${c}`) %></option><% } %></select>
+    <p class="hint"><%= t('admin.methods.checker_hint') %></p></div>
+  <div class="stack stack--sm">
+    <label class="check"><input type="checkbox" name="requires_reference" value="on"<% if (v.requires_reference) { %> checked<% } %>><span><%= t('admin.methods.requires_reference') %></span></label>
+    <label class="check"><input type="checkbox" name="requires_evidence" value="on"<% if (v.requires_evidence) { %> checked<% } %>><span><%= t('admin.methods.requires_evidence') %></span></label>
+    <label class="check"><input type="checkbox" name="is_active" value="on"<% if (v.is_active) { %> checked<% } %>><span><%= t('admin.methods.is_active') %></span></label>
+  </div>
+  <div class="field"><label for="position"><%= t('admin.methods.position') %></label><input class="input" id="position" name="position" type="number" min="0" max="999" value="<%= v.position ?? 0 %>"></div>
+  <div class="form-actions"><button class="btn btn--primary" type="submit"><%= t('common.save') %></button></div>
+</form>
+<% if (m && m.id) { %>
+  <form class="mt-5" method="post" action="<%= href(`/admin/payment-methods/${m.id}/delete`) %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <button class="btn btn--danger btn--sm" type="submit" data-confirm="<%= t('admin.methods.confirm_delete') %>"><%- icon('trash', 'icon--sm') %><%= t('common.delete') %></button></form>
+<% } %>

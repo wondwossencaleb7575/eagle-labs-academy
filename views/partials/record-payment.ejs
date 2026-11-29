@@ -1,0 +1,17 @@
+<%# Admin: record a payment received outside the platform (cash, bank, Telebirr typed in by hand). Approves it at once,
+    activates an approved enrollment and issues a receipt. Params: a (application), billing, payMethods %>
+<form class="form stack stack--sm" method="post" action="<%= href(`/admin/applications/${a.id}/record-payment`) %>">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <h3 class="h4"><%= t('admin.payments.record_title') %></h3>
+  <p class="xsmall muted"><%= t('admin.payments.record_help', { from: date(billing.nextStart), to: date(billing.nextEnd) }) %></p>
+  <div class="form-row form-row--2">
+    <div class="field"><label for="rp-amount"><%= t('payments.amount') %> (<%= billing.currency %>)</label><input class="input" id="rp-amount" name="amount" inputmode="decimal" required value="<%= billing.amount != null ? billing.amount : '' %>"></div>
+    <div class="field"><label for="rp-method"><%= t('payments.method') %></label><select class="select" id="rp-method" name="method">
+      <% for (const m of payMethods) { %><option value="m:<%= m.id %>"><%= m.name_en %></option><% } %>
+      <% for (const k of ['cash', 'bank_transfer', 'telebirr', 'other']) { %><option value="k:<%= k %>"><%= t(`payment_method.${k}`) %></option><% } %>
+    </select></div>
+  </div>
+  <div class="field"><label for="rp-ref"><%= t('payments.reference') %> <span class="optional">(<%= t('common.optional') %>)</span></label><input class="input" id="rp-ref" name="reference" maxlength="120"></div>
+  <div class="field"><label for="rp-note"><%= t('payments.admin_note') %> <span class="optional">(<%= t('common.optional') %>)</span></label><input class="input" id="rp-note" name="note" maxlength="1000"></div>
+  <button class="btn btn--success btn--block" type="submit" data-confirm="<%= t('admin.payments.record_confirm') %>"><%- icon('check-circle') %><%= t('admin.payments.record_button') %></button>
+</form>

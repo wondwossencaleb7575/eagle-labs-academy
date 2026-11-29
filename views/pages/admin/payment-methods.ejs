@@ -1,0 +1,17 @@
+<a class="back-link" href="<%= href('/admin/settings?group=payments') %>"><%- icon('arrow-left', 'icon--sm') %><%= t('admin.settings.title') %></a>
+<div class="page-title"><div><h1><%= t('admin.methods.title') %></h1><p><%= t('admin.methods.subtitle') %></p></div>
+  <a class="btn btn--primary" href="<%= href('/admin/payment-methods/new') %>"><%- icon('plus', 'icon--sm') %><%= t('admin.methods.new') %></a></div>
+<div class="alert alert--info mb-5"><%- icon('shield') %><div><%= t('admin.methods.honesty') %></div></div>
+<% if (rows.length) { %>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th><%= t('admin.methods.name') %></th><th><%= t('admin.methods.account') %></th><th><%= t('admin.methods.checker') %></th><th><%= t('common.status') %></th></tr></thead>
+    <tbody><% for (const m of rows) { %><tr>
+      <td><a class="row-link" href="<%= href(`/admin/payment-methods/${m.id}`) %>"><%= m.name_en %></a><span class="cell-sub"><%= t(`payment_method.${m.kind}`) %> · <%= m.currency %></span></td>
+      <td><%= m.account_name || '—' %><span class="cell-sub mono"><%= m.account_number || '' %></span></td>
+      <td><%= m.checker ? t(`admin.methods.checker_${m.checker}`) : t('admin.methods.checker_none') %></td>
+      <td><%- badge(m.is_active ? 'open' : 'closed', m.is_active ? t('admin.methods.active') : t('admin.methods.hidden')) %></td>
+    </tr><% } %></tbody>
+  </table></div>
+<% } else { %>
+  <div class="empty"><span class="icon-tile"><%- icon('money') %></span><h3><%= t('admin.methods.none') %></h3><p><%= t('admin.methods.none_text') %></p></div>
+<% } %>

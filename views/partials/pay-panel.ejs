@@ -1,0 +1,64 @@
+<%# Student: payment status and the form to report a payment. Params: app, billing, payMethods, payList, maxMb, uploadsEnabled %>
+<section class="card stack" id="pay">
+  <div class="flex-between">
+    <h2 class="card__title"><%= t('payments.title') %></h2>
+    <% if (billing.paidThrough) { %><span class="xsmall subtle"><%= t('payments.paid_through', { date: date(billing.paidThrough) }) %></span><% } %>
+  </div>
+
+  <% if (payList.length) { %>
+    <ul class="pay-list">
+      <% for (const p of payList) { %>
+        <li class="pay-row">
+          <div><a href="<%= href(`/payments/${p.id}`) %>"><strong><%= money(p.amount, p.currency) %></strong></a>
+            <span class="cell-sub"><%= lang === 'am' ? (p.method_name_am || t(`payment_method.${p.method}`)) : (p.method_name_en || t(`payment_method.${p.method}`)) %> · <%= date(p.submitted_at) %><% if (p.provider_reference) { %> · <span class="mono"><%= p.provider_reference %></span><% } %></span></div>
+          <div class="pay-row__end"><%- badge(p.status, t(`payment_status.${p.status}`)) %>
+            <% if (p.receipt_number) { %><a class="btn btn--sm" href="<%= href(`/payments/${p.id}/receipt.pdf`) %>"><%- icon('download', 'icon--sm') %><%= t('payments.receipt') %></a><% } %></div>
+        </li>
+      <% } %>
+    </ul>
+  <% } %>
+
+  <% if (billing.fullyPaid) { %>
+    <div class="alert alert--success"><%- icon('check-circle') %><div><%= t('payments.paid_in_full') %></div></div>
+  <% } else if (billing.hasOpen) { %>
+    <div class="alert alert--info"><%- icon('clock') %><div><%= t('payments.being_verified') %></div></div>
+  <% } else if (billing.payable) { %>
+    <div class="pay-due">
+      <div><span class="eyebrow"><%= t('payments.amount_due') %></span>
+        <div class="pay-due__amount"><%= money(billing.amount, billing.currency) %></div>
+        <p class="xsmall subtle"><%= t('payments.covers', { from: date(billing.nextStart), to: date(billing.nextEnd) }) %></p></div>
+    </div>
+    <% if (!payMethods.length) { %>
+      <p class="small muted"><%= t('payments.no_methods') %></p>
+    <% } else { %>
+      <form class="form stack" method="post" action="<%= href(`/applications/${app.id}/pay`) %>" enctype="multipart/form-data" data-upload>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <fieldset class="stack stack--sm"><legend class="label"><%= t('payments.step_choose') %></legend>
+          <% payMethods.forEach((m, i) => { %>
+            <label class="pay-method">
+              <input type="radio" name="method_id" value="<%= m.id %>"<% if (i === 0) { %> checked<% } %> required>
+              <span class="pay-method__body">
+                <strong><%= lang === 'am' && m.name_am ? m.name_am : m.name_en %></strong>
+                <% if (m.account_name || m.account_number) { %><span class="pay-method__acct"><%= m.account_name || '' %><% if (m.account_number) { %> · <span class="mono"><%= m.account_number %></span><% } %></span><% } %>
+                <% const ins = lang === 'am' && m.instructions_am ? m.instructions_am : m.instructions_en; if (ins) { %><span class="pay-method__ins"><%= ins %></span><% } %>
+                <span class="xsmall subtle"><%= m.requires_evidence ? t('payments.needs_evidence') : m.requires_reference ? t('payments.needs_reference') : '' %></span>
+              </span>
+            </label>
+          <% }) %>
+        </fieldset>
+        <div class="field"><label for="pay-ref"><%= t('payments.step_reference') %></label>
+          <input class="input mono" id="pay-ref" name="reference" maxlength="200" autocomplete="off" spellcheck="false">
+          <p class="hint"><%= t('payments.reference_hint') %></p></div>
+        <% if (uploadsEnabled) { %>
+          <div class="field"><label for="pay-file"><%= t('payments.step_evidence') %> <span class="optional">(<%= t('payments.evidence_when') %>)</span></label>
+            <input class="input" id="pay-file" name="evidence" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp">
+            <p class="hint"><%= t('payments.evidence_hint', { mb: maxMb }) %></p></div>
+        <% } %>
+        <div class="alert alert--info"><%- icon('shield') %><div><%= t('payments.trust_note') %></div></div>
+        <div class="form-actions"><button class="btn btn--primary" type="submit"><%= t('payments.submit') %></button></div>
+      </form>
+    <% } %>
+  <% } else if (!['approved', 'active'].includes(app.status)) { %>
+    <p class="small subtle"><%= t('payments.after_approval') %></p>
+  <% } %>
+</section>

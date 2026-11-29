@@ -1,0 +1,103 @@
+<% const open = ['pending', 'under_review'].includes(p.status); const left = Number(p.amount) - Number(p.refunded_amount); %>
+<a class="back-link" href="<%= href('/admin/payments') %>"><%- icon('arrow-left', 'icon--sm') %><%= t('admin.payments.title') %></a>
+<div class="page-title">
+  <div><h1><%= money(p.amount, p.currency) %></h1><p><%= p.full_name %> · <%= p.course_title_en %> · <%= p.cohort_name %></p></div>
+  <%- badge(p.status, t(`payment_status.${p.status}`)) %>
+</div>
+
+<div class="panel-grid">
+  <div class="stack stack--lg">
+    <section class="card">
+      <h2 class="card__title mb-4"><%= t('admin.payments.details') %></h2>
+      <dl class="dl">
+        <dt><%= t('admin.applications.applicant') %></dt><dd><a href="<%= href(`/admin/applications/${p.enrollment_id}`) %>"><%= p.full_name %></a> <span class="subtle break"><%= p.email %></span></dd>
+        <dt><%= t('payments.period') %></dt><dd><%= p.period_start ? `${date(p.period_start)} – ${date(p.period_end)}` : '—' %></dd>
+        <dt><%= t('payments.method') %></dt><dd><%= p.method_name_en || t(`payment_method.${p.method}`) %></dd>
+        <dt><%= t('payments.reference') %></dt><dd class="mono break"><%= p.provider_reference || '—' %><% if (p.provider_transaction_id && p.provider_transaction_id !== p.provider_reference) { %> <span class="subtle">(<%= p.provider_transaction_id %>)</span><% } %></dd>
+        <dt><%= t('payments.submitted') %></dt><dd><%= datetime(p.submitted_at) %></dd>
+        <% if (p.verified_at) { %><dt><%= t('admin.payments.decided') %></dt><dd><%= datetime(p.verified_at) %><% if (p.verified_by_name) { %> · <%= p.verified_by_name %><% } %></dd><% } %>
+        <% if (p.rejection_reason) { %><dt><%= t('admin.payments.rejection_reason') %></dt><dd><%= p.rejection_reason %></dd><% } %>
+        <% if (p.receipt_number) { %><dt><%= t('payments.receipt') %></dt><dd><a href="<%= href(`/admin/payments/${p.id}/receipt.pdf`) %>"><%- icon('download', 'icon--sm') %> <%= p.receipt_number %></a></dd><% } %>
+        <% if (Number(p.refunded_amount) > 0) { %><dt><%= t('admin.payments.refunded') %></dt><dd><%= money(p.refunded_amount, p.currency) %></dd><% } %>
+        <% if (p.evidence_key) { %><dt><%= t('payments.evidence') %></dt><dd><a href="<%= href(`/admin/payments/${p.id}/evidence`) %>" target="_blank" rel="noopener"><%- icon('file', 'icon--sm') %> <%= p.evidence_name %></a></dd><% } %>
+      </dl>
+    </section>
+
+    <% if (others.length) { %>
+      <div class="alert alert--error"><%- icon('alert') %><div><strong><%= t('admin.payments.reference_seen') %></strong>
+        <% for (const o of others) { %><div><a href="<%= href(`/admin/payments/${o.id}`) %>"><%= datetime(o.submitted_at) %></a> · <%= t(`payment_status.${o.status}`) %></div><% } %></div></div>
+    <% } %>
+
+    <% if (p.checker) { %>
+      <section class="card stack">
+        <div class="flex-between"><h2 class="card__title"><%= t('admin.payments.check_title') %></h2>
+          <% if (p.check_outcome) { %><%- badge(p.check_outcome, t(`check_outcome.${p.check_outcome}`)) %><% } %></div>
+        <% const r = p.check_result; %>
+        <% if (r) { %>
+          <p class="small"><%= r.message %></p>
+          <% if (r.checks) { %><ul class="check-list"><% for (const c of r.checks) { %><li class="check-list__<%= c.state %>"><span class="check-list__name"><%= t(`check_name.${c.name}`) %></span><span><%= c.detail %></span></li><% } %></ul><% } %>
+          <% if (r.receipt) { %><p class="xsmall subtle"><%= t('admin.payments.check_receipt', { payer: r.receipt.payerName || '?', receiver: r.receipt.receiverName || r.receipt.bankAccountName || '?' }) %></p><% } %>
+        <% } else { %>
+          <p class="small muted"><%= checkMode === 'off' ? t('admin.payments.checks_off') : p.checks.length ? t('admin.payments.check_waiting') : t('admin.payments.check_none') %></p>
+        <% } %>
+        <p class="xsmall subtle"><%= t('admin.payments.check_expect', { amount: money(expect.amount, expect.currency), receiver: [expect.receiverNames.join(', '), expect.receiverAccounts.join(', ')].filter(Boolean).join(' · ') || '—' }) %></p>
+        <div class="flex-row">
+          <% if (r && r.link) { %><a class="btn btn--sm" href="<%= r.link %>" target="_blank" rel="noopener noreferrer"><%- icon('external', 'icon--sm') %><%= t('admin.payments.open_official') %></a><% } %>
+          <% if (open && checkMode !== 'off') { %><form method="post" action="<%= href(`/admin/payments/${p.id}/check`) %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn--sm" type="submit"><%= t('admin.payments.check_again') %></button></form><% } %>
+        </div>
+        <p class="xsmall subtle"><%= t('admin.payments.check_disclaimer') %></p>
+      </section>
+    <% } %>
+
+    <section class="card">
+      <h2 class="card__title mb-4"><%= t('admin.payments.history') %></h2>
+      <ol class="history">
+        <% for (const ev of p.events) { %><li><div><strong><%= t(`payment_status.${ev.to_status}`) %></strong><div class="when"><%= datetime(ev.created_at) %><% if (ev.actor_name) { %> · <%= ev.actor_name %><% } %></div><% if (ev.note) { %><p class="quote mt-2"><%= ev.note %></p><% } %></div></li><% } %>
+        <% for (const rf of p.refunds) { %><li><div><strong><%= t('admin.payments.refund_of', { amount: money(rf.amount, rf.currency) }) %></strong><div class="when"><%= datetime(rf.created_at) %><% if (rf.actor_name) { %> · <%= rf.actor_name %><% } %></div><p class="quote mt-2"><%= rf.reason %></p></div></li><% } %>
+      </ol>
+    </section>
+
+    <form class="card form" method="post" action="<%= href(`/admin/payments/${p.id}/note`) %>">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <h2 class="card__title"><%= t('payments.admin_note') %></h2>
+      <div class="field"><label for="anote" class="sr-only"><%= t('payments.admin_note') %></label><textarea class="textarea" id="anote" name="admin_note" rows="3" maxlength="4000"><%= p.admin_note || '' %></textarea><p class="hint"><%= t('admin.payments.note_hint') %></p></div>
+      <div class="form-actions"><button class="btn btn--sm" type="submit"><%= t('common.save') %></button></div>
+    </form>
+  </div>
+
+  <aside class="stack stack--lg">
+    <% if (open) { %>
+      <section class="card stack">
+        <h2 class="card__title"><%= t('admin.payments.decision') %></h2>
+        <p class="xsmall muted"><%= t('admin.payments.decision_help') %></p>
+        <form class="form stack stack--sm" method="post" action="<%= href(`/admin/payments/${p.id}/approve`) %>">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="field"><label for="apn"><%= t('payments.admin_note') %> <span class="optional">(<%= t('common.optional') %>)</span></label><input class="input" id="apn" name="note" maxlength="1000"></div>
+          <button class="btn btn--success btn--block" type="submit" data-confirm="<%= t('admin.payments.confirm_approve', { amount: money(p.amount, p.currency) }) %>"><%- icon('check-circle') %><%= t('admin.payments.approve') %></button>
+        </form>
+        <form class="form stack stack--sm" method="post" action="<%= href(`/admin/payments/${p.id}/reject`) %>">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="field"><label for="rjr"><%= t('admin.payments.rejection_reason') %></label><textarea class="textarea" id="rjr" name="reason" rows="2" maxlength="1000" required></textarea><p class="hint"><%= t('admin.payments.rejection_hint') %></p></div>
+          <button class="btn btn--danger btn--block" type="submit"><%- icon('close') %><%= t('admin.payments.reject') %></button>
+        </form>
+        <form method="post" action="<%= href(`/admin/payments/${p.id}/${p.status === 'pending' ? 'review' : 'unreview'}`) %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="btn btn--block" type="submit"><%= p.status === 'pending' ? t('admin.payments.mark_review') : t('admin.payments.unmark_review') %></button></form>
+        <form method="post" action="<%= href(`/admin/payments/${p.id}/cancel`) %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="btn btn--ghost btn--block" type="submit" data-confirm="<%= t('admin.payments.confirm_cancel') %>"><%= t('admin.payments.cancel') %></button></form>
+      </section>
+    <% } else if (p.status === 'approved') { %>
+      <form class="card form stack" method="post" action="<%= href(`/admin/payments/${p.id}/refund`) %>">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <h2 class="card__title"><%= t('admin.payments.refund_title') %></h2>
+        <p class="xsmall muted"><%= t('admin.payments.refund_help', { amount: money(left, p.currency) }) %></p>
+        <div class="field"><label for="rfa"><%= t('payments.amount') %> (<%= p.currency %>)</label><input class="input" id="rfa" name="amount" inputmode="decimal" required value="<%= left.toFixed(2) %>"></div>
+        <div class="field"><label for="rfr"><%= t('admin.payments.refund_reason') %></label><textarea class="textarea" id="rfr" name="reason" rows="2" maxlength="1000" required></textarea></div>
+        <div class="field"><label for="rfref"><%= t('payments.reference') %> <span class="optional">(<%= t('common.optional') %>)</span></label><input class="input" id="rfref" name="reference" maxlength="120"></div>
+        <label class="check"><input type="checkbox" name="cancel_enrollment" value="on"><span><%= t('admin.payments.refund_cancel_enrollment') %></span></label>
+        <button class="btn btn--danger btn--block" type="submit" data-confirm="<%= t('admin.payments.confirm_refund') %>"><%= t('admin.payments.refund_button') %></button>
+      </form>
+    <% } else { %>
+      <div class="card"><p class="small subtle"><%= t('admin.payments.final', { status: t(`payment_status.${p.status}`) }) %></p></div>
+    <% } %>
+  </aside>
+</div>

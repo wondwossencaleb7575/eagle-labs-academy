@@ -5,7 +5,7 @@
   "outputDirectory": "public",
   "functions": {
     "api/index.js": {
-      "includeFiles": "{views,locales,migrations}/**",
+      "includeFiles": "{assets/**,public/img/brand/emblem-192.png,views/**,locales/**,migrations/**}",
       "maxDuration": 10
     }
   },

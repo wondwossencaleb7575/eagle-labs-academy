@@ -21,6 +21,8 @@
       </div>
     <% } %>
 
+    <%- include('/partials/pay-panel', { app, billing, payMethods, payList, maxMb, uploadsEnabled }) %>
+
     <% if (app.status === 'info_requested') { %>
       <form class="card form" method="post" action="<%= href(`/applications/${app.id}/reply`) %>">
         <input type="hidden" name="_csrf" value="<%= csrfToken %>">

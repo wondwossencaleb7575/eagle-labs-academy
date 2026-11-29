@@ -1,0 +1,30 @@
+<a class="back-link" href="<%= href('/payments') %>"><%- icon('arrow-left', 'icon--sm') %><%= t('payments.history') %></a>
+<div class="page-title"><div><h1><%= money(p.amount, p.currency) %></h1><p><%= lang === 'am' ? p.course_title_am : p.course_title_en %> · <%= p.cohort_name %></p></div><%- badge(p.status, t(`payment_status.${p.status}`)) %></div>
+<div class="panel-grid">
+  <div class="stack stack--lg">
+    <div class="alert alert--<%= { approved: 'success', rejected: 'error', refunded: 'info', cancelled: 'info' }[p.status] || 'info' %>"><%- icon(p.status === 'approved' ? 'check-circle' : 'info') %><div><%= t(`payment_help.${p.status}`) %><% if (p.rejection_reason) { %><p class="quote mt-2"><%= p.rejection_reason %></p><% } %></div></div>
+    <section class="card">
+      <dl class="dl">
+        <dt><%= t('payments.period') %></dt><dd><%= p.period_start ? `${date(p.period_start)} – ${date(p.period_end)}` : '—' %></dd>
+        <dt><%= t('payments.method') %></dt><dd><%= lang === 'am' ? (p.method_name_am || t(`payment_method.${p.method}`)) : (p.method_name_en || t(`payment_method.${p.method}`)) %></dd>
+        <dt><%= t('payments.reference') %></dt><dd class="mono break"><%= p.provider_reference || '—' %></dd>
+        <dt><%= t('payments.submitted') %></dt><dd><%= datetime(p.submitted_at) %></dd>
+        <% if (p.verified_at && p.status !== 'cancelled') { %><dt><%= t('payments.verified') %></dt><dd><%= datetime(p.verified_at) %></dd><% } %>
+        <% if (p.evidence_key) { %><dt><%= t('payments.evidence') %></dt><dd><a href="<%= href(`/payments/${p.id}/evidence`) %>" target="_blank" rel="noopener"><%= p.evidence_name %></a></dd><% } %>
+        <% if (Number(p.refunded_amount) > 0) { %><dt><%= t('admin.payments.refunded') %></dt><dd><%= money(p.refunded_amount, p.currency) %></dd><% } %>
+      </dl>
+    </section>
+    <section class="card"><h2 class="card__title mb-4"><%= t('admin.payments.history') %></h2>
+      <ol class="history"><% for (const ev of p.events) { %><li><div><strong><%= t(`payment_status.${ev.to_status}`) %></strong><div class="when"><%= datetime(ev.created_at) %></div></div></li><% } %>
+        <% for (const rf of p.refunds) { %><li><div><strong><%= t('admin.payments.refund_of', { amount: money(rf.amount, rf.currency) }) %></strong><div class="when"><%= datetime(rf.created_at) %></div><p class="quote mt-2"><%= rf.reason %></p></div></li><% } %></ol>
+    </section>
+  </div>
+  <aside class="stack stack--lg">
+    <% if (p.receipt_number) { %><a class="btn btn--primary btn--block" href="<%= href(`/payments/${p.id}/receipt.pdf`) %>"><%- icon('download') %><%= t('payments.download_receipt') %></a><% } %>
+    <% if (['pending', 'under_review'].includes(p.status)) { %>
+      <form method="post" action="<%= href(`/payments/${p.id}/cancel`) %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button class="btn btn--ghost btn--block" type="submit" data-confirm="<%= t('payments.cancel_confirm') %>"><%= t('payments.cancel') %></button></form>
+    <% } %>
+    <a class="btn btn--block" href="<%= href(`/applications/${p.enrollment_id}`) %>"><%= t('payments.open_application') %></a>
+  </aside>
+</div>

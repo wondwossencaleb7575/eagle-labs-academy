@@ -801,3 +801,41 @@ textarea.code-fallback:focus { outline: none; box-shadow: inset var(--ring); }
 .card-link.flex-between { height: auto; } /* standalone link cards in a column, not grid cells */
 /* Exercise builder: only the answer fields for the chosen question type are shown (when JavaScript runs). */
 [data-for][hidden] { display: none !important; }
+
+/* ===================== Phase 3: payments, certificates, analytics ===================== */
+.flex-row { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
+.pay-list { list-style: none; display: grid; gap: var(--s2); }
+.pay-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s3); align-items: center; padding: var(--s3) var(--s4); border: 1px solid var(--line); border-radius: var(--r); background: var(--bg-raise); }
+.pay-row > div { min-width: 0; }
+.pay-row__end { display: flex; gap: var(--s2); align-items: center; flex-wrap: wrap; }
+.pay-due { padding: var(--s5); border-radius: var(--r-lg); border: 1px solid var(--blue-line); background: radial-gradient(90% 140% at 100% 0%, rgba(61, 92, 255, 0.16), transparent 60%), var(--surface); }
+.pay-due__amount { font-size: var(--fs-2xl); font-weight: 600; letter-spacing: -0.03em; margin: var(--s1) 0; font-variant-numeric: tabular-nums; }
+.pay-method { display: flex; gap: var(--s3); align-items: flex-start; padding: var(--s4); border: 1px solid var(--line); border-radius: var(--r); cursor: pointer; transition: border-color .15s, background-color .15s; }
+.pay-method:hover { border-color: var(--line-2); }
+.pay-method:has(input:checked) { border-color: var(--blue-line); background: var(--blue-soft); }
+.pay-method input { margin-top: 4px; accent-color: var(--blue); flex: none; }
+.pay-method__body { display: grid; gap: 4px; min-width: 0; }
+.pay-method__acct { font-size: var(--fs-sm); color: var(--text-2); overflow-wrap: anywhere; }
+.pay-method__ins { font-size: var(--fs-sm); color: var(--text-3); white-space: pre-line; overflow-wrap: anywhere; }
+.check-list { list-style: none; display: grid; gap: 6px; font-size: var(--fs-sm); }
+.check-list li { display: grid; grid-template-columns: 96px 1fr; gap: var(--s3); padding: 6px var(--s3); border-radius: var(--r-sm, 8px); background: var(--bg-raise); }
+.check-list li > span { min-width: 0; overflow-wrap: anywhere; }
+.check-list__name { color: var(--text-3); text-transform: capitalize; }
+.check-list__pass { box-shadow: inset 3px 0 0 var(--ok); }
+.check-list__fail { box-shadow: inset 3px 0 0 var(--bad); }
+.check-list__unknown { box-shadow: inset 3px 0 0 var(--warn); }
+.override { border-top: 1px solid var(--line); padding-top: var(--s3); }
+.override summary { cursor: pointer; color: var(--text-3); }
+.bar { display: block; height: 8px; border-radius: 999px; background: var(--surface-3); overflow: hidden; min-width: 60px; }
+.bar > i { display: block; height: 100%; background: var(--blue); border-radius: inherit; }
+.bar--ok > i { background: var(--ok); }
+.month-bars { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(24px, 1fr); gap: 6px; align-items: end; height: 160px; padding-top: var(--s3); overflow-x: auto; }
+.month-bars__col { display: grid; grid-template-rows: 1fr auto; gap: 6px; height: 100%; text-align: center; font-size: 11px; color: var(--text-3); }
+.month-bars__bar { align-self: end; background: linear-gradient(180deg, var(--blue), rgba(61, 92, 255, 0.55)); border-radius: 6px 6px 2px 2px; min-height: 2px; }
+.cert-check { display: inline-flex; gap: 4px; align-items: center; font-size: var(--fs-xs); }
+.cert-check--ok { color: var(--ok); }
+.cert-check--no { color: var(--text-3); }
+.verify-card { max-width: 640px; margin: 0 auto; }
+.verify-result { display: grid; gap: var(--s2); padding: var(--s6); border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--surface); }
+.verify-result--valid { border-color: rgba(70, 211, 154, 0.45); box-shadow: 0 0 0 4px rgba(70, 211, 154, 0.08); }
+.verify-result--revoked { border-color: rgba(255, 122, 122, 0.5); box-shadow: 0 0 0 4px rgba(255, 122, 122, 0.08); }
