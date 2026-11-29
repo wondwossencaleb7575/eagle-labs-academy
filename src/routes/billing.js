@@ -3,6 +3,7 @@
 // A student only ever sees their own payments (anything else is a 404).
 const express = require('express');
 const payments = require('../services/payments');
+const providers = require('../services/providers');
 const settings = require('../services/settings');
 const storage = require('../services/storage');
 const documents = require('../services/documents');
@@ -15,7 +16,7 @@ const { requireUser } = require('../middleware/auth');
 const { noStore } = require('../middleware/security');
 
 const router = express.Router();
-router.use(['/payments', '/applications/:id/pay'], noStore, requireUser);
+router.use(['/payments', '/applications/:id/pay', '/applications/:id/checkout'], noStore, requireUser);
 router.param('pid', (req, res, next, id) => (isUuid(id) ? next() : next(notFound())));
 
 router.post('/applications/:id/pay', multipart({ maxFiles: 1 }), async (req, res) => {
@@ -34,6 +35,32 @@ router.post('/applications/:id/pay', multipart({ maxFiles: 1 }), async (req, res
     res.flash('error', err.key, err.vars);
   }
   res.redirect(303, back);
+});
+
+// Online payment (Chapa): create a checkout and send the student there. The amount comes from the quote.
+router.post('/applications/:id/checkout', async (req, res) => {
+  if (!isUuid(req.params.id)) throw notFound();
+  try {
+    await ratelimit.hit('payment_submit', req.user.id);
+    const url = await providers.start(req.user, req.params.id, req.lang);
+    await audit(null, req, 'payment.checkout_started', 'enrollment', req.params.id, { provider: 'chapa' });
+    return res.redirect(303, url);
+  } catch (err) {
+    if (!(err instanceof AppError) || err.status === 404) throw err;
+    res.flash('error', err.key, err.vars);
+    return res.redirect(303, res.locals.href(`/applications/${req.params.id}#pay`));
+  }
+});
+
+// Where Chapa sends the student back. The redirect itself proves nothing: we verify with Chapa's API here.
+router.get('/payments/return', async (req, res) => {
+  const txRef = clean(req.query.tx_ref);
+  if (!/^[A-Za-z0-9._-]{8,64}$/.test(txRef)) throw notFound();
+  const tx = await require('../db').one(`select t.*, e.user_id from academy.provider_transactions t join academy.enrollments e on e.id = t.enrollment_id where t.tx_ref = $1`, [txRef]);
+  if (!tx || tx.user_id !== req.user.id) throw notFound();
+  let state = 'pending';
+  try { state = (await providers.finalize(txRef)).state; } catch (err) { if (!(err instanceof providers.chapa.ChapaError)) throw err; }
+  res.page('pages/student/payment-return', { title: res.locals.t('payments.return_title'), state, enrollmentId: tx.enrollment_id, nav: 'payments' }, { layout: 'layouts/app' });
 });
 
 router.get('/payments', async (req, res) => {

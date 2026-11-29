@@ -23,6 +23,7 @@ const DEFINITIONS = {
   'payments.receipt_max_age_days': { group: 'payments', type: 'int', min: 1, max: 365, default: 45 },
   'payments.receipt_note': { group: 'payments', type: 'longtext', max: 600, default: '' },
   'payments.reminder_days': { group: 'payments', type: 'int', min: 0, max: 30, default: 5 },
+  'payments.chapa_enabled': { group: 'payments', type: 'bool', default: false },
 
   'enrollment.auto_approve': { group: 'enrollment', type: 'bool', default: false },
 

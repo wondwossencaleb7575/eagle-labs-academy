@@ -1114,6 +1114,17 @@
     "analytics": {
       "from": "ከ",
       "to": "እስከ"
+    },
+    "providers": {
+      "title": "የመስመር ላይ የክፍያ አቅራቢዎች",
+      "chapa_live": "የቀጥታ ቁልፎች",
+      "chapa_test": "የሙከራ ቁልፎች (እውነተኛ ገንዘብ የለም)",
+      "chapa_not_configured": "አልተዘጋጀም",
+      "webhook_missing": "የዌብሁክ ሚስጥር የለም፦ ማረጋገጫዎች በመመለሻ ገጹና በዕለታዊ ፍተሻዎች ላይ ይመሰረታሉ።",
+      "telebirr_not_connected": "አልተገናኘም",
+      "receipt_checks": "የደረሰኝ ፍተሻዎች",
+      "receipt_checks_text": "የቴሌብርና የንግድ ባንክ ዝውውሮች ከኦፊሴላዊው ደረሰኝ ጋር ይፈተሻሉ (በኢትዮጵያ ባለው ማስተላለፊያ)።",
+      "help": "ቁልፎች በሰርቨሩ ላይ እንደ environment variables ይዘጋጃሉ እንጂ እዚህ አይደሉም። የቴሌብር የነጋዴ ኤፒአይ የኢትዮ ቴሌኮም የነጋዴ ምዝገባና ኦፊሴላዊ ሰነዶቹን ይፈልጋል።"
     }
   },
   "emails": {
@@ -1816,7 +1827,22 @@
     "reason_required": "እባክዎ ምክንያት ይስጡ።",
     "refund_amount": "ተመላሽ የሚደረገውን መጠን ያስገቡ።",
     "refund_too_much": "ቢበዛ {max} ተመላሽ ማድረግ ይችላሉ።",
-    "amount_required": "የተቀበሉትን መጠን ያስገቡ።"
+    "amount_required": "የተቀበሉትን መጠን ያስገቡ።",
+    "online_unavailable": "ለዚህ ኮርስ የመስመር ላይ ክፍያ አይገኝም።",
+    "online_failed": "የመስመር ላይ ክፍያው ሊጀመር አልቻለም። እባክዎ ቆይተው ይሞክሩ ወይም ሌላ የክፍያ ዘዴ ይጠቀሙ።",
+    "pay_online": "በቻፓ በመስመር ላይ ይክፈሉ",
+    "pay_online_hint": "ቴሌብር፣ ሲቢኢ ብር፣ ካርዶችና ሌሎችም። በራስ-ሰር ይረጋገጣል፣ ኮርስዎ ወዲያውኑ ይከፈታል።",
+    "pay_online_button": "በመስመር ላይ ይክፈሉ",
+    "or_manual": "ወይም በዝውውር ከፍለው መረጃውን ከታች ይላኩ፦",
+    "return_title": "የመስመር ላይ ክፍያ",
+    "return_succeeded": "ክፍያው ተረጋግጧል",
+    "return_succeeded_text": "ቻፓ ክፍያዎን አረጋግጧል። ደረሰኝዎ ዝግጁ ነው፣ ኮርስዎም ተከፍቷል።",
+    "return_pending": "ማረጋገጫ በመጠበቅ ላይ",
+    "return_pending_text": "ቻፓ ይህን ክፍያ እስካሁን አላረጋገጠም። ይህ ገጽ ክፍት መሆን አያስፈልገውም፦ እንደተረጋገጠ ይነገርዎታል።",
+    "return_failed": "ክፍያው አልተጠናቀቀም",
+    "return_failed_text": "ቻፓ ይህ ክፍያ እንዳልተሳካ ገልጿል። ለዚህ ሙከራ ምንም ገንዘብ አልተወሰደም። እንደገና መሞከር ይችላሉ።",
+    "return_mismatch": "ክፍያው መፈተሽ ያስፈልገዋል",
+    "return_mismatch_text": "የቻፓ መዝገብ ከዚህ ክፍያ ጋር አይዛመድም። ቡድናችን አይቶ ያገኝዎታል።"
   },
   "settings": {
     "academy": {
@@ -1836,7 +1862,8 @@
       "currencies": "ተቀባይነት ያላቸው ገንዘቦች",
       "receipt_max_age_days": "ተቀባይነት ያለው በጣም የቆየ ደረሰኝ (ቀናት)",
       "receipt_note": "በደረሰኞች ላይ የሚታተም ማስታወሻ",
-      "reminder_days": "የክፍያ ማስታወሻ (ከመድረሱ ስንት ቀን በፊት)"
+      "reminder_days": "የክፍያ ማስታወሻ (ከመድረሱ ስንት ቀን በፊት)",
+      "chapa_enabled": "በቻፓ የመስመር ላይ ክፍያ አቅርብ"
     },
     "enrollment": {
       "auto_approve": "ቦታ ሲኖር ማመልከቻዎችን በራስ-ሰር አፅድቅ"
@@ -1869,7 +1896,8 @@
       "currencies": "በሌሎች ገንዘቦች የተቀመጡ ዋጋዎች ተቀባይነት የላቸውም። ድምሮች ሁልጊዜ በየገንዘቡ ይቀርባሉ።",
       "receipt_max_age_days": "ከዚህ በላይ የቆዩ ደረሰኞች በራስ-ሰር ማረጋገጫው ምልክት ይደረግባቸዋል።",
       "receipt_note": "አማራጭ፤ ለምሳሌ የተመላሽ ፖሊሲ።",
-      "reminder_days": "0 ማስታወሻዎችን ያጠፋል።"
+      "reminder_days": "0 ማስታወሻዎችን ያጠፋል።",
+      "chapa_enabled": "በሰርቨሩ ላይ CHAPA_SECRET_KEY እና CHAPA_WEBHOOK_SECRET ያስፈልጋሉ (የማሰማሪያ መመሪያውን ይመልከቱ)።"
     },
     "enrollment": {
       "auto_approve": "ጠፍቶ ከሆነ፦ እያንዳንዱ ማመልከቻ በሰው ይገመገማል (የሚመከር)።"

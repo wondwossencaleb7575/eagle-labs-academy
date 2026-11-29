@@ -5,6 +5,7 @@ const express = require('express');
 const db = require('../db');
 const payments = require('../services/payments');
 const settings = require('../services/settings');
+const providers = require('../services/providers');
 const storage = require('../services/storage');
 const documents = require('../services/documents');
 const { audit } = require('../services/audit');
@@ -158,7 +159,7 @@ router.post('/payment-methods/:mid/delete', (req, res) => attempt(res, '/payment
 // ---------------------------------------------------------------- settings
 router.get('/settings', async (req, res) => {
   const group = settings.GROUPS.includes(req.query.group) ? req.query.group : 'academy';
-  res.page(...app('settings', { title: res.locals.t('admin.settings.title'), group, groups: settings.GROUPS, defs: settings.DEFINITIONS, values: await settings.all(), errors: {}, nav: 'admin-settings' }));
+  res.page(...app('settings', { title: res.locals.t('admin.settings.title'), group, groups: settings.GROUPS, defs: settings.DEFINITIONS, values: await settings.all(), errors: {}, providerStatus: providers.status(), nav: 'admin-settings' }));
 });
 router.post('/settings/:group', async (req, res) => {
   const group = settings.GROUPS.includes(req.params.group) ? req.params.group : null;
@@ -166,7 +167,7 @@ router.post('/settings/:group', async (req, res) => {
   const { values, errors } = settings.validate(group, req.body);
   if (Object.keys(errors).length) {
     return res.page(...app('settings', { title: res.locals.t('admin.settings.title'), group, groups: settings.GROUPS, defs: settings.DEFINITIONS,
-      values: { ...(await settings.all()), ...values }, errors, nav: 'admin-settings' }, 422));
+      values: { ...(await settings.all()), ...values }, errors, providerStatus: providers.status(), nav: 'admin-settings' }, 422));
   }
   const changed = await settings.save(req.user, values, { audit, req });
   res.flash('success', Object.keys(changed).length ? 'admin.settings.saved' : 'admin.settings.unchanged');

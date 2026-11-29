@@ -90,6 +90,7 @@ function createApp() {
     await ratelimit.cleanup();
     const reminders = await require('./services/reminders').sendDeadlineReminders();
     const paymentReminders = await require('./services/payments').sendPaymentReminders();
+    await require('./services/providers').expireStale();
     res.set('Cache-Control', 'no-store').json({ ok: true, reminders, paymentReminders });
   });
   // Machine-to-machine endpoints (receipt relay, payment webhooks): no cookies, no sessions, their own authentication.

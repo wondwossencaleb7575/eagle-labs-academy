@@ -839,3 +839,5 @@ textarea.code-fallback:focus { outline: none; box-shadow: inset var(--ring); }
 .verify-result { display: grid; gap: var(--s2); padding: var(--s6); border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--surface); }
 .verify-result--valid { border-color: rgba(70, 211, 154, 0.45); box-shadow: 0 0 0 4px rgba(70, 211, 154, 0.08); }
 .verify-result--revoked { border-color: rgba(255, 122, 122, 0.5); box-shadow: 0 0 0 4px rgba(255, 122, 122, 0.08); }
+.pay-online { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; justify-content: space-between; padding: var(--s4); border-radius: var(--r); border: 1px solid var(--blue-line); background: var(--blue-soft); }
+.verify-result--pending { border-color: rgba(243, 183, 79, 0.45); }

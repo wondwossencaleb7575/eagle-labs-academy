@@ -1114,6 +1114,17 @@
     "analytics": {
       "from": "From",
       "to": "To"
+    },
+    "providers": {
+      "title": "Online payment providers",
+      "chapa_live": "Live keys",
+      "chapa_test": "Test keys (no real money)",
+      "chapa_not_configured": "Not configured",
+      "webhook_missing": "Webhook secret missing: confirmations rely on the return page and daily checks.",
+      "telebirr_not_connected": "Not connected",
+      "receipt_checks": "Receipt checks",
+      "receipt_checks_text": "Telebirr and CBE transfers are checked against the official receipt (relay in Ethiopia).",
+      "help": "Keys are set as environment variables on the server, never here. The Telebirr merchant API needs Ethio Telecom merchant onboarding and its official documentation."
     }
   },
   "emails": {
@@ -1816,7 +1827,22 @@
     "reason_required": "Please give a reason.",
     "refund_amount": "Enter the amount to refund.",
     "refund_too_much": "You can refund at most {max}.",
-    "amount_required": "Enter the amount received."
+    "amount_required": "Enter the amount received.",
+    "online_unavailable": "Online payment is not available for this course.",
+    "online_failed": "The online payment could not be started. Please try again later or use another payment method.",
+    "pay_online": "Pay online with Chapa",
+    "pay_online_hint": "Telebirr, CBE Birr, cards and more. Confirmed automatically, your course opens right away.",
+    "pay_online_button": "Pay online",
+    "or_manual": "Or pay by transfer and send the details below:",
+    "return_title": "Online payment",
+    "return_succeeded": "Payment confirmed",
+    "return_succeeded_text": "Chapa confirmed your payment. Your receipt is ready and your course is open.",
+    "return_pending": "Waiting for confirmation",
+    "return_pending_text": "Chapa has not confirmed this payment yet. This page does not need to stay open: you will be notified as soon as it is confirmed.",
+    "return_failed": "Payment not completed",
+    "return_failed_text": "Chapa reports that this payment did not go through. No money was taken for this attempt. You can try again.",
+    "return_mismatch": "Payment needs a check",
+    "return_mismatch_text": "Chapa's record does not match this payment. Our team will look at it and contact you."
   },
   "settings": {
     "academy": {
@@ -1836,7 +1862,8 @@
       "currencies": "Accepted currencies",
       "receipt_max_age_days": "Oldest receipt accepted (days)",
       "receipt_note": "Note printed on receipts",
-      "reminder_days": "Payment reminder (days before due)"
+      "reminder_days": "Payment reminder (days before due)",
+      "chapa_enabled": "Offer online payment with Chapa"
     },
     "enrollment": {
       "auto_approve": "Approve applications automatically when a seat is free"
@@ -1869,7 +1896,8 @@
       "currencies": "Prices in other currencies are not accepted. Totals are always reported per currency.",
       "receipt_max_age_days": "Receipts older than this are flagged by the automatic check.",
       "receipt_note": "Optional, e.g. refund policy.",
-      "reminder_days": "0 turns reminders off."
+      "reminder_days": "0 turns reminders off.",
+      "chapa_enabled": "Needs CHAPA_SECRET_KEY and CHAPA_WEBHOOK_SECRET on the server (see the deployment guide)."
     },
     "enrollment": {
       "auto_approve": "Off: every application is reviewed by a person (recommended)."

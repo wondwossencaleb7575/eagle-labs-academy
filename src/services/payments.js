@@ -277,25 +277,32 @@ async function nextReceiptNumber(q) {
   return `EL-${year}-${String(n).padStart(6, '0')}`;
 }
 
+// Inside a transaction, for a payment that is now approved: activate the enrollment if it was waiting for payment, and
+// issue the receipt. `actor` may be null for payments verified with a provider's API (Chapa).
+async function activateAndReceipt(q, actor, p) {
+  const e = await q.one(`select * from academy.enrollments where id = $1 for update`, [p.enrollment_id]);
+  let activated = false;
+  if (e.status === 'approved') {
+    await q.query(`update academy.enrollments set status = 'active', decided_by = coalesce($2, decided_by), decided_at = now() where id = $1`, [e.id, actor?.id || null]);
+    await q.query(`insert into academy.enrollment_events (enrollment_id, from_status, to_status, actor_id, message) values ($1, 'approved', 'active', $2, $3)`,
+      [e.id, actor?.id || null, 'Payment verified']);
+    activated = true;
+  }
+  const number = await nextReceiptNumber(q);
+  await q.query(`insert into academy.receipts (payment_id, number, issued_by) values ($1, $2, $3)`, [p.id, number, actor?.id || null]);
+  return { activated, number, enrollment: e };
+}
+
 // Inside a transaction, with the payment row locked: approve, activate the enrollment if needed, issue the receipt.
 async function approveLocked(q, actor, p, note) {
   if (!OPEN.includes(p.status)) throw conflict('payments.wrong_status');
-  const e = await q.one(`select * from academy.enrollments where id = $1 for update`, [p.enrollment_id]);
+  const e = await q.one(`select status from academy.enrollments where id = $1 for update`, [p.enrollment_id]);
   if (!['approved', 'active', 'completed'].includes(e.status)) throw conflict('payments.enrollment_not_payable');
   await asActor(q, actor.id, note);
   await q.query(
     `update academy.payments set status = 'approved', verified_at = now(), verified_by = $2, paid_at = coalesce(paid_at, now()),
             admin_note = coalesce($3, admin_note) where id = $1`, [p.id, actor.id, note]);
-  let activated = false;
-  if (e.status === 'approved') {
-    await q.query(`update academy.enrollments set status = 'active', decided_by = $2, decided_at = now() where id = $1`, [e.id, actor.id]);
-    await q.query(`insert into academy.enrollment_events (enrollment_id, from_status, to_status, actor_id, message) values ($1, 'approved', 'active', $2, $3)`,
-      [e.id, actor.id, 'Payment verified']);
-    activated = true;
-  }
-  const number = await nextReceiptNumber(q);
-  await q.query(`insert into academy.receipts (payment_id, number, issued_by) values ($1, $2, $3)`, [p.id, number, actor.id]);
-  return { activated, number, enrollment: e };
+  return activateAndReceipt(q, actor, p);
 }
 
 async function afterApproval(p, { activated, number }) {
@@ -514,6 +521,7 @@ async function sendPaymentReminders() {
 }
 
 module.exports = {
+  activateAndReceipt, afterApproval, asActor, nextReceiptNumber,
   STATUSES, OPEN, KINDS, EVIDENCE_TYPES, money, methods, method, saveMethod, deleteMethod, billing, enrollmentFor, submit, cancelOwn,
   checkMode, queueCheck, runCheck, claimChecks, completeCheck, expectationFor, approve, reject, setUnderReview, cancelByAdmin, setNote,
   refund, recordManual, listForUser, listForEnrollment, get, adminList, counts, evidenceFor, sendPaymentReminders, ENROLLMENT_SELECT,

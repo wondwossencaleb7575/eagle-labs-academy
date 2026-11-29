@@ -117,7 +117,8 @@ router.get('/applications/:id', requireUser, async (req, res) => {
   const storage = require('../services/storage');
   const [billing, allMethods, payList] = await Promise.all([payments.billing(app), payments.methods({ activeOnly: true }), payments.listForEnrollment(app.id)]);
   const payMethods = allMethods.filter(m => m.currency === (app.quoted_currency || 'ETB') && m.kind !== 'chapa');
-  res.page('pages/student/application', { title: res.locals.t('applications.detail_title'), app, billing, payMethods, payList,
+  const online = await require('../services/providers').chapaAvailable(app.quoted_currency || 'ETB');
+  res.page('pages/student/application', { title: res.locals.t('applications.detail_title'), app, billing, payMethods, payList, online,
     maxMb: storage.MAX_UPLOAD_MB, uploadsEnabled: storage.enabled(), nav: 'dashboard' }, { layout: 'layouts/app' });
 });
 

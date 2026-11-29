@@ -28,8 +28,17 @@
         <div class="pay-due__amount"><%= money(billing.amount, billing.currency) %></div>
         <p class="xsmall subtle"><%= t('payments.covers', { from: date(billing.nextStart), to: date(billing.nextEnd) }) %></p></div>
     </div>
-    <% if (!payMethods.length) { %>
+    <% if (online) { %>
+      <form class="pay-online" method="post" action="<%= href(`/applications/${app.id}/checkout`) %>">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div><strong><%= t('payments.pay_online') %></strong><p class="xsmall subtle"><%= t('payments.pay_online_hint') %></p></div>
+        <button class="btn btn--primary" type="submit"><%- icon('shield', 'icon--sm') %><%= t('payments.pay_online_button') %></button>
+      </form>
+      <% if (payMethods.length) { %><p class="xsmall subtle"><%= t('payments.or_manual') %></p><% } %>
+    <% } %>
+    <% if (!payMethods.length && !online) { %>
       <p class="small muted"><%= t('payments.no_methods') %></p>
+    <% } else if (!payMethods.length) { %>
     <% } else { %>
       <form class="form stack" method="post" action="<%= href(`/applications/${app.id}/pay`) %>" enctype="multipart/form-data" data-upload>
         <input type="hidden" name="_csrf" value="<%= csrfToken %>">

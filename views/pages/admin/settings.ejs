@@ -4,6 +4,16 @@
 </nav>
 <% if (group === 'payments') { %>
   <div class="alert alert--info mb-5"><%- icon('money') %><div><%= t('admin.settings.methods_link_text') %> <a href="<%= href('/admin/payment-methods') %>"><%= t('admin.methods.title') %></a></div></div>
+  <section class="card mb-5">
+    <h2 class="card__title mb-4"><%= t('admin.providers.title') %></h2>
+    <dl class="dl">
+      <dt>Chapa</dt><dd><%- badge(providerStatus.chapa === 'live' ? 'open' : providerStatus.chapa === 'test' ? 'pending' : 'closed', t(`admin.providers.chapa_${providerStatus.chapa}`)) %>
+        <% if (providerStatus.chapa !== 'not_configured' && !providerStatus.chapaWebhook) { %><span class="xsmall subtle"> <%= t('admin.providers.webhook_missing') %></span><% } %></dd>
+      <dt>Telebirr (merchant API)</dt><dd><%- badge('closed', t('admin.providers.telebirr_not_connected')) %></dd>
+      <dt><%= t('admin.providers.receipt_checks') %></dt><dd><%= t('admin.providers.receipt_checks_text') %></dd>
+    </dl>
+    <p class="xsmall subtle mt-3"><%= t('admin.providers.help') %></p>
+  </section>
 <% } %>
 <form class="card form stack" method="post" action="<%= href(`/admin/settings/${group}`) %>" novalidate>
   <input type="hidden" name="_csrf" value="<%= csrfToken %>">

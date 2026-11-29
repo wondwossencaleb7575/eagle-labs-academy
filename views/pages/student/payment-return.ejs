@@ -1,0 +1,11 @@
+<div class="verify-card stack stack--lg">
+  <div class="verify-result verify-result--<%= state === 'succeeded' ? 'valid' : state === 'failed' || state === 'mismatch' ? 'revoked' : 'pending' %>">
+    <span class="eyebrow"><%= t('payments.return_title') %></span>
+    <h1 class="h2"><%= t(`payments.return_${['succeeded', 'failed', 'mismatch'].includes(state) ? state : 'pending'}`) %></h1>
+    <p class="muted"><%= t(`payments.return_${['succeeded', 'failed', 'mismatch'].includes(state) ? state : 'pending'}_text`) %></p>
+  </div>
+  <div class="flex-row">
+    <a class="btn btn--primary" href="<%= href(`/applications/${enrollmentId}#pay`) %>"><%= t('payments.open_application') %></a>
+    <a class="btn" href="<%= href('/payments') %>"><%= t('payments.history') %></a>
+  </div>
+</div>
