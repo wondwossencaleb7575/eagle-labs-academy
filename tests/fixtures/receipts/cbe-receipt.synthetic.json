@@ -1,0 +1,12 @@
+{
+  "id": "FT26333ABC12",
+  "debitAccountHolder": "ABEBE KEBEDE TADESSE",
+  "debitAccountNo": "1000****1111",
+  "creditAccountHolder": "TIGIST ALEMU BEKELE",
+  "creditAccountNo": "1000****9876",
+  "amountDebited": "1,500.00",
+  "amountCredited": "1,500.00",
+  "creditCurrency": "ETB",
+  "dateTimes": ["2026-11-28T11:05:00Z"],
+  "paymentDetails": ["Academy fee"]
+}

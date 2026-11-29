@@ -13,7 +13,8 @@
     "create-admin": "node --env-file-if-exists=.env scripts/create-admin.js",
     "test": "node --test --test-concurrency=1 \"tests/*.test.js\"",
     "test:ui": "node --test --test-concurrency=1 \"tests/ui/*.test.js\"",
-    "build:editor": "esbuild client/editor.js --bundle --minify --format=iife --target=es2019 --outfile=public/js/editor.bundle.js --legal-comments=eof"
+    "build:editor": "esbuild client/editor.js --bundle --minify --format=iife --target=es2019 --outfile=public/js/editor.bundle.js --legal-comments=eof",
+    "check-payment": "node scripts/check-payment.js"
   },
   "dependencies": {
     "busboy": "^1.6.0",
