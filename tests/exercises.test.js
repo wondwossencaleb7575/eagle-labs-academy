@@ -145,7 +145,9 @@ test('code questions: hidden tests stay secret, browser results are never truste
   assert.equal(q.options.tests.length, 2);
   const page = await student.browser.get(learn(`/exercises/${xid}`));
   assert.match(page.text, /editor\.bundle\.js/);
-  assert.doesNotMatch(page.text, /Secret|>21<|42/, 'hidden test is not sent to the browser');
+  assert.doesNotMatch(page.text, /Secret/, 'hidden test is not sent to the browser');
+  const shipped = JSON.parse(page.text.match(/<script type="application\/json" data-tests>([^<]*)<\/script>/)[1]);
+  assert.deepEqual(shipped.map(t => t.expected), ['4'], 'only the visible test (and its answer) reaches the browser');
 
   // 1) No runner configured: the claimed browser results do not grade anything
   const claimed = JSON.stringify([{ name: 'Two', passed: true }, { name: 'Secret', passed: true }]);

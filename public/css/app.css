@@ -789,3 +789,11 @@ textarea.code-fallback:focus { outline: none; box-shadow: inset var(--ring); }
 @media (min-width: 1000px) { .split-even { grid-template-columns: 1fr 1fr; align-items: start; } }
 .split-even > *, .workspace > *, .lesson-layout > * { min-width: 0; }
 .hide-mobile { display: none; } @media (min-width: 1200px) { .hide-mobile { display: block; } }
+
+/* Small phones, signed in: language switch shrinks to its globe (its label stays for screen readers), tighter gaps. */
+@media (max-width: 479px) {
+  .header-actions { gap: 6px; }
+  .lang-switch { padding: 0; width: 40px; justify-content: center; }
+  .lang-switch span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .dropdown__trigger .icon--sm { display: none; }
+}

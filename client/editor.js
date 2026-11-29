@@ -46,18 +46,21 @@ function create(textarea, { readOnly = false } = {}) {
         indentOnInput(), bracketMatching(), indentUnit.of('    '), python(),
         syntaxHighlighting(highlight), theme,
         keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
+        EditorView.cspNonce.of((document.querySelector('meta[name="csp-nonce"]') || {}).content || ''),
         EditorState.readOnly.of(readOnly), EditorView.editable.of(!readOnly),
         EditorView.contentAttributes.of({ 'aria-label': textarea.getAttribute('aria-label') || 'Code editor', spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off' }),
         EditorView.updateListener.of(u => { if (u.docChanged) textarea.value = u.state.doc.toString(); }),
       ],
     }),
   });
-  return {
+  const api = {
     view,
     getValue: () => view.state.doc.toString(),
     setValue: value => view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: value } }),
     focus: () => view.focus(),
   };
+  textarea.eagleEditor = api; // lets page scripts (and browser tests) reach the editor behind a textarea
+  return api;
 }
 
 window.EagleEditor = { create };

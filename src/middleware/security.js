@@ -8,10 +8,12 @@ const { FRAME_HOSTS } = require('../lib/markdown');
 
 // Strict Content Security Policy: no inline scripts, no third-party scripts. Only four video/document hosts may be
 // embedded in frames (lesson videos and slides), and the site itself can never be framed.
-const CSP = [
+// Styles: our stylesheet, plus <style> elements carrying this response's nonce (the code editor injects its own styles
+// that way). Inline style attributes and scripts stay forbidden.
+const cspFor = nonce => [
   "default-src 'self'",
   "script-src 'self'",
-  "style-src 'self'",
+  `style-src 'self' 'nonce-${nonce}'`,
   "img-src 'self' data: https:",
   "font-src 'self'",
   "connect-src 'self'",
@@ -23,6 +25,7 @@ const CSP = [
   "base-uri 'none'",
   "object-src 'none'",
 ].join('; ');
+const CSP = cspFor('none-static'); // for documentation/tests; real responses get a fresh nonce
 
 // The Python runtime (a Web Worker) is the only code allowed to compile WebAssembly. It may load its own files from
 // this site and nothing else; it removes its network functions before running any student code (public/js/py-worker.mjs).
@@ -30,8 +33,10 @@ const WORKER_CSP = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; co
 const isWorkerAsset = p => p === '/js/py-worker.mjs' || p.startsWith('/pyodide/');
 
 function headers(req, res, next) {
+  const nonce = randomToken(16);
+  res.locals.cspNonce = nonce;
   res.set({
-    'Content-Security-Policy': isWorkerAsset(req.path) ? WORKER_CSP : CSP,
+    'Content-Security-Policy': isWorkerAsset(req.path) ? WORKER_CSP : cspFor(nonce),
     'X-Content-Type-Options': 'nosniff',
     'X-Frame-Options': 'DENY',
     'Referrer-Policy': 'strict-origin-when-cross-origin',

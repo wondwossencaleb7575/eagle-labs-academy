@@ -4,23 +4,32 @@
 //  * Student code runs in the student's own browser, never on the Eagle Labs server.
 //  * This worker is served with its own Content-Security-Policy: it may only load scripts from this site and
 //    compile WebAssembly; it cannot run eval()-style JavaScript.
-//  * After Python has loaded, every network API of the worker (fetch, XMLHttpRequest, WebSocket, importScripts...)
-//    is removed, so code typed by a student cannot make web requests, not even to this site.
+//  * After Python has loaded, every network API of the worker (fetch, XMLHttpRequest, WebSocket, nested Workers...)
+//    is deleted, so code typed by a student cannot make web requests, not even to this site. If that cannot be
+//    done, Python refuses to start.
 //  * The page kills the whole worker if a run exceeds its time limit (infinite loops), and output is capped.
 import { loadPyodide } from '/pyodide/pyodide.mjs';
 
 const OUTPUT_LIMIT = 100000;
 let py = null;
 
+// Removes every way for the worker to talk to the network or start another (unlocked) JavaScript context. Each name is
+// deleted wherever it lives on the global object's prototype chain; anything that cannot be deleted is pinned to
+// undefined. Verified by tests/ui/learning.test.js, which tries to call them from Python.
+const BLOCKED = ['fetch', 'XMLHttpRequest', 'WebSocket', 'WebSocketStream', 'EventSource', 'WebTransport', 'importScripts', 'Request',
+  'BroadcastChannel', 'Worker', 'SharedWorker', 'indexedDB', 'caches', 'cookieStore', 'FileSystemHandle', 'RTCPeerConnection'];
 function lockDown() {
-  const names = ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'importScripts', 'Request', 'BroadcastChannel', 'WebTransport', 'indexedDB', 'caches'];
   for (let scope = self; scope && scope !== Object.prototype; scope = Object.getPrototypeOf(scope)) {
-    for (const name of names) {
+    for (const name of BLOCKED) {
+      if (!Object.prototype.hasOwnProperty.call(scope, name)) continue;
+      try { delete scope[name]; } catch { /* fall through */ }
       if (Object.prototype.hasOwnProperty.call(scope, name)) {
-        try { Object.defineProperty(scope, name, { value: undefined, configurable: false, writable: false }); } catch { /* not configurable: ignore */ }
+        try { Object.defineProperty(scope, name, { value: undefined, configurable: false, writable: false }); } catch { /* ignore */ }
       }
     }
   }
+  const left = BLOCKED.filter(n => typeof self[n] !== 'undefined');
+  if (left.length) throw new Error(`Sandbox could not be locked (${left.join(', ')}).`);
 }
 
 const RUNNER = `

@@ -1,4 +1,5 @@
 <meta charset="utf-8">
+<% if (typeof cspNonce !== 'undefined') { %><meta name="csp-nonce" content="<%= cspNonce %>"><% } %>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title><%= typeof title !== 'undefined' && title ? `${title} · ${t('brand.name')}` : `${t('brand.name')}: ${t('brand.tagline')}` %></title>
 <meta name="description" content="<%= typeof description !== 'undefined' && description ? description : t('meta.description') %>">
