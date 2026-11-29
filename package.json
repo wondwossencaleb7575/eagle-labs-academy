@@ -4,7 +4,7 @@
   "private": true,
   "description": "Eagle Labs Academy: courses, cohorts, enrollment and accounts. Build. Solve. Launch.",
   "engines": {
-    "node": ">=22.13"
+    "node": "22.x"
   },
   "scripts": {
     "start": "node --env-file-if-exists=.env server.js",

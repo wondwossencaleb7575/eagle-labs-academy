@@ -8,8 +8,21 @@ const bool = (v, dflt) => (v === undefined || v === '' ? dflt : /^(1|true|yes|on
 const int = (v, dflt, lo, hi) => { const n = Number(v); return v && Number.isInteger(n) && n >= lo && n <= hi ? n : dflt; };
 
 const appSecret = env.APP_SECRET || '';
-if (isProd && appSecret.length < 32) {
-  throw new Error('APP_SECRET must be set to a random string of at least 32 characters in production.');
+// Production refuses to start with a missing or unsafe setting. The error names the variable (never its value) so a
+// deployment problem can be fixed without digging through logs.
+if (isProd) {
+  const problems = [];
+  if (appSecret.length < 32) problems.push('APP_SECRET must be a random string of at least 32 characters.');
+  if (!env.DATABASE_URL) problems.push('DATABASE_URL is not set.');
+  else if (!/^postgres(ql)?:\/\//.test(env.DATABASE_URL)) problems.push('DATABASE_URL must start with postgresql://');
+  else if (/\[|\]/.test(env.DATABASE_URL)) problems.push('DATABASE_URL still contains [ ] placeholder brackets.');
+  if (env.DATABASE_SSL && !['verify', 'no-verify', 'off'].includes(env.DATABASE_SSL)) problems.push('DATABASE_SSL must be verify, no-verify or off.');
+  if ((env.DATABASE_SSL || 'verify') === 'verify' && !env.DATABASE_CA) problems.push('DATABASE_SSL is "verify" (the default) but DATABASE_CA is empty: set DATABASE_SSL=no-verify, or paste the Supabase CA certificate into DATABASE_CA.');
+  if (problems.length) {
+    const err = new Error(`Configuration problem: ${problems.join(' ')}`);
+    err.code = 'ACADEMY_CONFIG';
+    throw err;
+  }
 }
 
 const smtpUser = env.SMTP_USER || env.GMAIL_USER || '';
