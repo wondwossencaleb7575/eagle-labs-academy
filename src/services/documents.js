@@ -2,7 +2,10 @@
 // PDF documents: payment receipts and certificates. Generated on request from database records (never stored), so a
 // document always reflects the current state (e.g. a refund or a revocation).
 const path = require('path');
-const PDFDocument = require('pdfkit');
+// pdfkit is loaded as an ES module: its CommonJS build require()s fontkit, which is ESM-only, and some Node runtimes
+// (Vercel's included) cannot require() ES modules. Loaded once, on the first PDF.
+let pdfkit = null;
+const loadPdfKit = () => (pdfkit ||= import('pdfkit').then(m => m.default));
 const QRCode = require('qrcode');
 
 const ROOT = path.join(__dirname, '..', '..', 'public');
@@ -18,7 +21,8 @@ const C = { ink: '#0b0d12', text: '#1d2230', muted: '#5b6475', line: '#dfe3ea', 
 
 const ETHIOPIC = /[ሀ-፿ᎀ-᎟ⶀ-⷟]/;
 
-function newDoc(opts) {
+async function newDoc(opts) {
+  const PDFDocument = await loadPdfKit();
   const doc = new PDFDocument({ autoFirstPage: true, margin: 0, info: { Producer: 'Eagle Labs Academy', Creator: 'Eagle Labs Academy' }, ...opts });
   doc.registerFont('sans', FONTS.sans);
   doc.registerFont('mono', FONTS.mono);
@@ -65,7 +69,7 @@ const fmtDate = d => (d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeri
 // ---------------------------------------------------------------- receipt
 // p: payment row (with receipt_number, course/cohort names), s: settings map, money: formatter
 async function receiptPdf(p, s, money) {
-  const doc = newDoc({ size: 'A4' });
+  const doc = await newDoc({ size: 'A4' });
   const W = doc.page.width, M = 50;
   const academy = s['academy.name'];
 
@@ -141,7 +145,7 @@ async function receiptPdf(p, s, money) {
 // ---------------------------------------------------------------- certificate
 // c: certificate row, s: settings, verifyUrl: public verification address
 async function certificatePdf(c, s, verifyUrl) {
-  const doc = newDoc({ size: 'A4', layout: 'landscape' });
+  const doc = await newDoc({ size: 'A4', layout: 'landscape' });
   const W = doc.page.width, H = doc.page.height;
 
   // background and frame
