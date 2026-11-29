@@ -97,9 +97,10 @@ const ATTENDANCE = ['present', 'absent', 'late', 'excused'];
 // marks: [{ enrollmentId, status, note }]. Unchanged rows are left alone; every change is recorded in the history.
 async function markAttendance(actor, sessionId, marks) {
   return db.tx(async q => {
-    const s = await q.one(`select id, cohort_id, status from academy.class_sessions where id = $1 for update`, [sessionId]);
+    const s = await q.one(`select id, cohort_id, status, now() >= starts_at - interval '30 minutes' as open from academy.class_sessions where id = $1 for update`, [sessionId]);
     if (!s) throw notFound();
     if (s.status === 'cancelled') throw conflict('classes.cancelled_locked');
+    if (!s.open) throw conflict('classes.attendance_not_open'); // opens 30 minutes before the class starts
     const allowed = new Set((await q.many(`select id from academy.enrollments where cohort_id = $1 and status in ('active', 'completed')`, [s.cohort_id])).map(r => r.id));
     let changed = 0;
     for (const m of marks) {

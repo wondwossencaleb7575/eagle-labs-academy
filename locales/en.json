@@ -1512,6 +1512,7 @@
     "created": "Session created.",
     "duplicate_time": "This intake already has a session starting at that time.",
     "cancelled_locked": "This session was cancelled and can no longer be changed.",
+    "attendance_not_open": "Attendance opens 30 minutes before the class starts.",
     "need_dates": "Set the intake's start and end dates first.",
     "need_slots": "Set the intake's weekly schedule first.",
     "marked": "{n} of {total} marked",

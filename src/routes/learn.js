@@ -187,7 +187,7 @@ router.get('/learn/:slug/classes', async (req, res) => {
   const sessionResources = sessions.length
     ? await db.many(`select * from academy.materials where session_id = any($1::uuid[]) and status = 'published' order by position, created_at`, [sessions.map(s => s.id)]) : [];
   for (const s of sessions) s.resources = sessionResources.filter(r => r.session_id === s.id);
-  page(res, 'classes', { title: res.locals.t('learn.classes'), course, enrollment, sessions, attendance, nav: 'learn' });
+  page(res, 'classes', { title: res.locals.t('learn.classes'), course, enrollment, preview: false, sessions, attendance, nav: 'learn' });
 });
 
 // ---------------------------------------------------------------- Resources library

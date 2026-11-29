@@ -304,3 +304,22 @@ test('daily cron sends one deadline reminder per student and assignment', async 
   const rows = await h.db.many(`select id from academy.notifications where user_id = $1 and kind = 'deadline.reminder' and title like '%Due tomorrow%'`, [student.id]);
   assert.equal(rows.length, 1);
 });
+
+test('file uploads are CSRF-protected like every other form', async () => {
+  const b = student.browser;
+  const url = `${app.base}${learn(`/assignments/${assignmentId}/submit`)}`;
+  const send = async (fields, headers = {}) => {
+    const fd = new FormData();
+    for (const [k, v] of Object.entries(fields)) fd.append(k, v);
+    fd.append('files', new Blob(['print(1)']), 'x.py');
+    return (await fetch(url, { method: 'POST', body: fd, redirect: 'manual', headers: { cookie: b.cookieHeader(), 'x-forwarded-for': b.ip, ...headers } })).status;
+  };
+  assert.equal(await send({ text_body: 'no token' }), 403);
+  assert.equal(await send({ text_body: 'wrong', _csrf: 'x'.repeat(32) }), 403);
+  assert.equal(await send({ text_body: 'cross-site', _csrf: b.csrf }, { origin: 'https://evil.example' }), 403);
+  // a multipart body sent to a route that does not take files is parsed, CSRF-checked and its files ignored
+  assert.equal(await (async () => {
+    const fd = new FormData(); fd.append('text_body', 'x');
+    return (await fetch(`${app.base}${learn(`/lessons/${lessonA}/complete`)}`, { method: 'POST', body: fd, redirect: 'manual', headers: { cookie: b.cookieHeader(), 'x-forwarded-for': b.ip } })).status;
+  })(), 403);
+});

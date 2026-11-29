@@ -1,4 +1,4 @@
-<% const locked = s.status === 'cancelled'; %>
+<% const locked = s.status === 'cancelled'; const attOpen = new Date(s.starts_at).getTime() - 30 * 60e3 <= Date.now(); const attLocked = locked || !attOpen; %>
 <a class="back-link" href="<%= href(`/teach/cohorts/${s.cohort_id}#sessions`) %>"><%- icon('arrow-left', 'icon--sm') %><%= s.cohort_name %></a>
 <div class="page-title">
   <div><h1><%= datetime(s.starts_at) %></h1><p><%= s.title || t('classes.session') %> · <%= s.cohort_name %><% if (s.previous_starts_at) { %> · <%= t('classes.moved_from', { date: datetime(s.previous_starts_at) }) %><% } %></p></div>
@@ -15,13 +15,14 @@
         <div class="table-wrap"><table class="table"><thead><tr><th><%= t('teach.student') %></th><th><%= t('admin.users.status') %></th><th><%= t('classes.note') %></th></tr></thead><tbody>
           <% for (const r of roster) { %>
             <tr><td><%= r.full_name %><span class="cell-sub"><%= r.marked_at ? t('classes.marked_at', { date: datetime(r.marked_at) }) : t('attendance.unmarked') %></span></td>
-              <td><fieldset class="att-choices" aria-label="<%= r.full_name %>"<% if (locked) { %> disabled<% } %>>
+              <td><fieldset class="att-choices" aria-label="<%= r.full_name %>"<% if (attLocked) { %> disabled<% } %>>
                 <% for (const st of statuses) { %><label class="att-choice"><input type="radio" name="status_<%= r.enrollment_id %>" value="<%= st %>"<% if (r.status === st) { %> checked<% } %>><span><%= t(`attendance.${st}`) %></span></label><% } %>
               </fieldset></td>
-              <td><label class="sr-only" for="n-<%= r.enrollment_id %>"><%= t('classes.note') %></label><input class="input" id="n-<%= r.enrollment_id %>" name="note_<%= r.enrollment_id %>" value="<%= r.note || '' %>" maxlength="500"<% if (locked) { %> disabled<% } %>></td></tr>
+              <td><label class="sr-only" for="n-<%= r.enrollment_id %>"><%= t('classes.note') %></label><input class="input" id="n-<%= r.enrollment_id %>" name="note_<%= r.enrollment_id %>" value="<%= r.note || '' %>" maxlength="500"<% if (attLocked) { %> disabled<% } %>></td></tr>
           <% } %>
         </tbody></table></div>
-        <% if (!locked) { %><div class="form-actions"><button class="btn btn--primary" type="submit"><%= t('classes.save_attendance') %></button><span class="xsmall subtle"><%= t('classes.attendance_history_note') %></span></div><% } %>
+        <% if (!locked && !attOpen) { %><p class="xsmall subtle"><%= t('classes.attendance_not_open') %></p><% } %>
+        <% if (!attLocked) { %><div class="form-actions"><button class="btn btn--primary" type="submit"><%= t('classes.save_attendance') %></button><span class="xsmall subtle"><%= t('classes.attendance_history_note') %></span></div><% } %>
       <% } else { %><p class="small subtle"><%= t('teach.no_learners') %></p><% } %>
     </form>
 

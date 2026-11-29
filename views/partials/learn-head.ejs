@@ -1,6 +1,6 @@
 <%# Course header + sub-navigation inside the learning environment. Params: course, enrollment, preview, active, prog (optional) %>
 <% const ctitle = lang === 'am' ? course.title_am : course.title_en; %>
-<% if (preview) { %>
+<% if (typeof preview !== 'undefined' && preview) { %>
   <div class="preview-bar"><span><%- icon('eye', 'icon--sm') %> <%= t('learn.preview_mode') %></span><a class="btn btn--sm" href="<%= href(`/teach/courses/${course.id}`) %>"><%= t('builder.open') %></a></div>
 <% } %>
 <a class="back-link" href="<%= href('/learn') %>"><%- icon('arrow-left', 'icon--sm') %><%= t('learn.my_courses') %></a>
